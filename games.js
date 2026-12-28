@@ -184,7 +184,7 @@ V.cross=i=>{world(LEVELS[i].world);const {put,cells}=weave(choose(i,10,x=>x.w.le
    them can skip the lessons. A level whose three words are all right first go is done.
    Miss 1 clears the wrong letters, miss 2 shows them faintly, miss 3 leaves the word for another day. ---------- */
 /* the next Year 1 levels that have not been checked, taught or beaten */
-const checkSet=i=>LEVELS.filter(l=>l.i>=i&&l.g===1&&!open(l.i)&&!lvl(l.i).chk&&!lvl(l.i).story).slice(0,3).map(l=>l.i);
+const checkSet=i=>LEVELS.filter(l=>l.i>=i&&l.g===1&&!skip(l)&&!open(l.i)&&!lvl(l.i).chk&&!lvl(l.i).story).slice(0,3).map(l=>l.i);
 let DU=null;
 /* a check asks three words from each of three levels, and up to two old words that need another go */
 const checkWords=set=>{const d=today(),b=shuf(WORDS.filter(x=>!set.includes(x.l)&&status(x.w)==='needs'&&S.w[x.w].d<=d)).slice(0,2);return shuf([...set.flatMap(j=>shuf(LEVELS[j].w).slice(0,3)),...b])};

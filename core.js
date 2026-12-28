@@ -32,7 +32,7 @@ function flush(){clearTimeout(dbT);return dirty&&dbRef?send(dbRef,S):null}
 const saveWho=()=>{write(WHO,who);whoRef?.set({json:JSON.stringify(who.list)}).catch(()=>{})};
 function use(id){if(id===who.cur)return;flush();mem[who.cur]=S;S=peek(id);who.cur=id;dirty=false;dbRef=null;write(WHO,who);if(refOf)attach()}
 /* a new player starts in the next colour, so the children can tell their snakes apart */
-function addPlayer(n='',s){const p={id:'p'+Date.now().toString(36)+(Math.random()*1296|0).toString(36),n,u:Date.now()};who.list.push(p);const k=Object.keys(SKINS),c=k[(players().length-1)%k.length];mem[p.id]=s||{...blank(),prizes:S.prizes.map(q=>({...q})),pu:Date.now(),skin:c,own:{...blank().own,[c]:1}};write(slot(p.id),mem[p.id]);saveWho();return p}
+function addPlayer(n='',s,g=1){const p={id:'p'+Date.now().toString(36)+(Math.random()*1296|0).toString(36),n,u:Date.now()};who.list.push(p);const k=Object.keys(SKINS),c=k[(players().length-1)%k.length];mem[p.id]=s||{...blank(),prizes:S.prizes.map(q=>({...q})),pu:Date.now(),skin:c,own:{...blank().own,[c]:1},from:g};write(slot(p.id),mem[p.id]);saveWho();return p}
 async function dropPlayer(id){const p=who.list.find(q=>q.id===id);if(!p||!many())return;const sent=id===who.cur?flush():null;p.x=1;p.n='';p.u=Date.now();if(id===who.cur){dirty=false;use(players()[0].id)}delete mem[id];try{localStorage.removeItem(slot(id))}catch{}saveWho();try{await sent;await refOf?.(id).delete()}catch{}}
 /* the same player list on two devices: the newest word on each player wins */
 function mergeWho(l){const m=new Map(who.list.map(p=>[p.id,p]));for(const p of l)if(!m.has(p.id)||(p.u||0)>(m.get(p.id).u||0))m.set(p.id,p);const was=who.cur;who.list=[...m.values()];
@@ -46,7 +46,7 @@ function merge(o){const n=(o.u||0)>(S.u||0)?o:S,r={...blank(),...n};
  for(const k of['own','claim','given'])r[k]={...S[k],...o[k]};
  r.days={...S.days};for(const k in o.days||{}){const a=r.days[k]||[0,0],b=o.days[k];r.days[k]=[Math.max(a[0],b[0]),Math.max(a[1],b[1])]}
  r.best={...S.best};for(const k in o.best||{})r.best[k]=Math.max(r.best[k]||0,o.best[k]);
- const p=(o.pu||0)>(S.pu||0)?o:S;r.prizes=p.prizes;r.pu=p.pu;r.all=p.all;r.skip1=p.skip1;return r}
+ const p=(o.pu||0)>(S.pu||0)?o:S;r.prizes=p.prizes;r.pu=p.pu;r.all=p.all;r.skip1=p.skip1;r.from=p.from;return r}
 async function pull(r){const id=who.cur;try{const s=await r.get();if(s.metadata?.fromCache||id!==who.cur)return;if(s.exists)S=merge(JSON.parse(s.data().json));local();return true}catch{}}
 /* start saving the current player online, but only once what is there has been read and merged */
 async function attach(){const id=who.cur,r=refOf(id);if(await pull(r)&&id===who.cur){dbRef=r;push();if(['home','level','book','map','rewards','who'].includes(at[0]))go(...at);return true}}
@@ -71,8 +71,11 @@ const due=()=>{const d=today();return WORDS.filter(x=>{const r=S.w[x.w];return r
 const lvl=i=>S.lv[LEVELS[i].id]||={},open=i=>!!S.lv[LEVELS[i].id]?.open;
 /* A Year 1 level is checked with a few of its words. If one is wrong the level waits, and Play moves on:
    its missed words come back among other words until they are right, and then its monster is caught. */
-const waiting=()=>LEVELS.filter(l=>l.g===1&&!S.skip1&&!open(l.i)&&(lvl(l.i).chk||lvl(l.i).story)).map(l=>l.i);
-const nowLevel=()=>{const l=LEVELS.filter(l=>!open(l.i)&&!(S.skip1&&l.g===1)),n=l.find(l=>l.g===1&&!lvl(l.i).chk&&!lvl(l.i).story)||l[0];return n?n.i:LEVELS.length-1};
+/* the school year a child starts at. Levels from earlier years are left out of Play */
+const from=(s=S)=>s.from||(s.skip1?2:1),skip=l=>l.g<from();
+function setFrom(id,g){const s=peek(id);s.from=g;s.pu=Date.now();if(id===who.cur)save();else{s.u=Date.now();write(slot(id),s)}}
+const waiting=()=>LEVELS.filter(l=>l.g===1&&!skip(l)&&!open(l.i)&&(lvl(l.i).chk||lvl(l.i).story)).map(l=>l.i);
+const nowLevel=()=>{const l=LEVELS.filter(l=>!open(l.i)&&!skip(l)),n=l.find(l=>l.g===1&&!lvl(l.i).chk&&!lvl(l.i).story)||l[0];return n?n.i:LEVELS.length-1};
 const unlocked=i=>S.all||open(i)||i===nowLevel()||!!(lvl(i).chk||lvl(i).story);
 const beaten=()=>LEVELS.filter(l=>open(l.i)).length;
 /* The one Play button: old words first, then the next step of the next level. */
@@ -149,7 +152,7 @@ const V={};let at=['home'],keyFn=null,act={},stops=[];
 const later=(f,ms)=>{const t=setTimeout(f,ms);stops.push(()=>clearTimeout(t));return t};
 function go(v,...a){stops.forEach(f=>f());stops=[];keyFn=null;act={};hush();$('flash').innerHTML='';at=[v,...a];TM=null;if(v in NAMES)TW=0;V[v](...a);if(v in NAMES)ring();scrollTo(0,0)}
 const world=w=>{const s=document.documentElement.style,W=WORLDS[w];s.setProperty('--sky',W.sky);s.setProperty('--mid',W.mid);s.setProperty('--deep',W.deep);s.setProperty('--dark',W.ink)};
-const show=h=>{$('app').innerHTML=h;ring()};
+const show=h=>{$('app').innerHTML=h;ring();SC.wake()};
 const bar=(title,back='home',right='<span style="width:64px"></span>',html)=>`<div class="bar"><div class="in"><button data-go="${back}">Back</button><b>${html?title:esc(title)}</b>${right}</div></div>`;
 /* keys act the moment a finger lands, not when it lifts */
 const down=new Map,lift=e=>{const b=down.get(e.pointerId);if(b){down.delete(e.pointerId);setTimeout(()=>b.classList.remove('dn'),70)}};

@@ -10,11 +10,12 @@ A spelling game for Year 2 children, with a Year 1 refresh first and Year 3 word
 | `arcade.js` | Bonus games |
 | `screens.js` | Home, map, stories, results, the egg and babies, rewards, and the report for grown-ups |
 | `snake3d.js` | Sssid, his skins, hats and reactions, his eggs and the babies |
+| `scene.js` | The living places: moving water, trees and sky, day turning to night, and the animals that cross. `LIVE` says who lives where |
 | `art.js` | The monster and place pictures, small flat drawings, and the babies' names, tricks and colours |
-| `img/` | Pictures of the 50 monsters (`m`), six places (`w` wide, `p` tall), snake boards (`b`), rocks (`r`) and the cauldron (`c0`). An `x` after a monster's number is its blink and surprise faces side by side. Made by `tools/` |
+| `img/` | Pictures of the 50 monsters (`m`), six places (`w` wide, `p` tall), each by day, at sunset (`e`), at night (`n`) and with a mask of what moves (`k`), snake boards (`b`), rocks (`r`), animals (`a`, eight steps side by side) and the cauldron (`c0`). An `x` after a monster's number is its blink and surprise faces side by side. Made by `tools/` |
 | `voice/`, `voice.js` | Recordings, and where each clip starts. Made by `tools/` |
 | `tools/voice.py`, `tools/sfx.py` | Make the recordings and sound effects. Run them again after changing words or stories |
-| `tools/monsters.py`, `tools/worlds.py`, `tools/pack.py` | Model and render the pictures with Blender, then shrink them into `img/` |
+| `tools/monsters.py`, `tools/worlds.py`, `tools/critters.py`, `tools/pack.py` | Model and render the pictures with Blender, then shrink them into `img/` |
 | `sw.js`, `manifest.webmanifest`, `icons/` | The Home Screen icon, and playing without internet |
 | `tools/offline.py` | Lists every file in `sw.js`. **Run it last, after changing any file**, or devices keep the old version |
 | `fonts/` | Andika and Grandstander (Open Font License), Latin letters only |
@@ -22,21 +23,28 @@ A spelling game for Year 2 children, with a Year 1 refresh first and Year 3 word
 
 The recorded voice is made with Kokoro 82M (Apache 2.0), British voice `bf_emma`. To use a person's voice instead, replace the files in `voice/` and the times in `voice.js`.
 
-The pictures are rendered ahead of time, so a phone only has to show them. To make them again, install `bpy==5.3.1` and Pillow with Python 3.13, then run (about 25 minutes on four cores):
+The pictures are rendered ahead of time, so a phone only has to show them. To make them again, install `bpy==5.3.1` and Pillow with Python 3.13, then run (about an hour and a half on four cores):
 
 ```
 python tools/monsters.py mon 440 24
-python tools/worlds.py big 1280 40
-python tools/worlds.py big 960 32 30 31 32 33 34 35
+python tools/worlds.py big 1000 20
+python tools/worlds.py big 720 20 30 31 32 33 34 35
 python tools/worlds.py small 640 32 10 11 12 13 14 15
 python tools/worlds.py small 160 32 20 21 22 23 24 25
 python tools/worlds.py small 480 32 40
-python tools/pack.py mon big small
+python tools/critters.py crit 200 24
+python tools/pack.py mon big small crit
 ```
 
 A word turns golden after it is spelt right from memory on three different days. A third miss leaves the word for another day.
 
 Three finished games make Sssid's egg ready, and it hatches into a baby snake to keep. One egg hatches a day. An egg never spoils, so a missed day costs nothing. The babies come in the order of `BABIES` in `art.js`; only add to the end of that list, or babies already hatched will change.
+
+## Which words come up
+
+`choose` in `core.js` picks the words for every game: words not seen today first, then up to 40% older words that need another go. A level is passed when 70% of its words are solid, and its progress adds up over days. A level that is not passed waits its turn while the next ones open, and `playNext` never picks the same game twice in a row when there is another choice.
+
+The clock is off until a child taps it. Running out of time never counts as a mistake.
 
 Play starts with quick checks of Year 1 words, three levels at a time. A level is skipped when its three words are all right first go, and taught when they are not.
 
