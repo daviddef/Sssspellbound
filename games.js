@@ -189,11 +189,11 @@ V.cross=i=>{world(LEVELS[i].world);const {put,cells}=weave(choose(i,10,x=>x.w.le
 const checkSet=i=>LEVELS.filter(l=>l.i>=i&&quick(l)&&!skip(l)&&!open(l.i)&&!lvl(l.i).chk&&!lvl(l.i).story).slice(0,3).map(l=>l.i);
 let DU=null;
 /* a check asks three words from each of three levels, and up to two old words that need another go */
-const checkWords=set=>{const d=today(),b=shuf(WORDS.filter(x=>!set.includes(x.l)&&status(x.w)==='needs'&&S.w[x.w].d<=d)).slice(0,2);return shuf([...set.flatMap(j=>shuf(LEVELS[j].w).slice(0,3)),...b])};
+const checkWords=set=>{const d=today(),b=shuf(WORDS.filter(x=>!set.includes(x.l)&&status(x.w)==='needs'&&S.w[x.w].d<=d)).slice(0,2);return shuf([...new Set([...set.flatMap(j=>shuf(LEVELS[j].w).slice(0,3)),...teacher(2),...b])])};
 /* a level duel leaves out words that are already right */
 const duelWords=i=>{const l=shuf(LEVELS[i].w.filter(x=>!solid(x))),n=Math.min(8,l.length+3);return shuf([...l.slice(0,l.length>7?l.length:n),...choose(i,l.length>7?2:n-l.length,x=>x.l!==i)])};
 const needsWork=()=>shuf(WORDS.filter(x=>status(x.w)==='needs'));
-V.duel=(i,chk)=>{const rev=i==='due'||i==='fix',set=chk?checkSet(i):[i],list=(i==='fix'?needsWork().slice(0,8):rev?shuf(due()).slice(0,8):chk?checkWords(set):duelWords(i)).map((x,at)=>({x,at,first:true}));if(!list.length)return go('home');
+V.duel=(i,chk)=>{const rev=i==='due'||i==='fix',set=chk?checkSet(i):[i],list=(i==='fix'?needsWork().slice(0,8):rev?shuf([...new Set([...teacher(2),...shuf(due())])].slice(0,8)):chk?checkWords(set):duelWords(i)).map((x,at)=>({x,at,first:true}));if(!list.length)return go('home');
  const lv=rev?list[0].x.l:i;world(LEVELS[lv].world);const total=list.length;if(i==='due')S.rev=today();const k0=known(yearWords(LEVELS[lv].g));let q=[...list],cur,v,ok,ghost=0,busy=false,solo=0,res=Array(total).fill(''),missed=[],golds=[],later2=[];
  DU={cur:()=>cur.x,busy:()=>busy,left:()=>[...cur.x.w].filter((_,j)=>!ok[j]).join('')};
  show(bar('<span id="cnt"></span>','home',HEAR,1)+`<div class="game spell scn">${place(LEVELS[lv].world)}<div class="in"><div class="host" id="host"></div><div id="sb"></div><div class="slots big" id="slots" role="status"></div>${kb(list.some(o=>o.x.w.includes("'")))}</div></div>`);SS.mount($('host'));

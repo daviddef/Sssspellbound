@@ -1172,19 +1172,44 @@ a(wkw)ard | There was an ___ silence after my joke.
 famil(iar) | That song sounds ___.
 an(ci)ent | The pyramids are in ___ Egypt.
 l(ei)sure | I like to draw in my ___ time.`}];
+/* The last heart words from the UFLI cards, for Year 1 and Year 2. */
+const MORE3=[
+{k:'give',heart:1,t:'Heart words: the sleepy E',boss:'Snoozy Susie',chant:'Give and live have a sleepy E. Push and pull and full make three!',
+beats:[['g i v e:zz','Give and live look like magic E words. But this E is fast asleep, so the I stays short.'],['p u:heart l l','In push, pull and full, the letter U says a short sound, like in book.'],['h a l:shh f','In half, the L is there, but nobody hears it. It tiptoes, just like in walk.']],
+q:['What does the E do in give?','It sleeps','It does magic'],fakes:['oo','iv','er'],words:`giv(e) | Please ___ me a hug.
+liv(e) | Fish ___ in water.
+(u)se | You can ___ my red pencil.
+f(u)ll | My cup is ___ to the top.
+p(u)sh | I will ___ you on the swing.
+p(u)ll | Two horses ___ the cart.
+ha(l)f | You can have ___ of my apple.
+sh(oe) | I lost one ___ at the beach.
+fr(o)nt | We sat in the ___ row.`},
+{k:'aunt',heart:1,t:'Heart words: odd ones out',boss:'Oddball Audrey',chant:'Four has a U, but it ran away. Forty has none and it likes it that way!',
+beats:[['f o r t y:crown','Four has a U, but forty does not! The U got lost on the way to forty.'],['a n y o n e','Anyone is two small words holding hands: any and one. Look for the small words inside.'],['t e a r:mad','Here, tear rhymes with bear, pear and wear. Please do not tear the bear!']],
+q:['Which one is right?','forty','fourty'],fakes:['ou','air','ar'],words:`any(one) | Is ___ home?
+(au)nt | My ___ is my mum's sister.
+f(or)ty | Four tens make ___.
+for(ward) | Take one step ___ and touch the wall.
+back(ward) | He fell ___ into the pool.
+t(ear) | Don't ___ the page out of the book.
+pr(o)ve | Can you ___ that you are right?
+f(a)lse | The answer is either true or ___.
+j(our)nal | I write in my ___ every night.`}];
 /* The order the child meets them, one row for each world. An id never changes, because saved progress uses it. */
 GRADE2.forEach((l,i)=>Object.assign(l,{id:String(i),m:i}));
 GRADE1.forEach((l,i)=>Object.assign(l,{id:'g'+i,m:20+i}));
 HEARTS.forEach((l,i)=>Object.assign(l,{id:'h'+i,m:25+i}));
 MORE1.forEach((l,i)=>Object.assign(l,{id:'n'+i,m:28+i}));
 MORE2.forEach((l,i)=>Object.assign(l,{id:'e'+i,m:41+i}));
+MORE3.forEach((l,i)=>Object.assign(l,{id:'x'+i,m:95+i}));
 YEAR3.forEach((l,i)=>Object.assign(l,{id:'t'+i,m:50+i}));
 YEAR4.forEach((l,i)=>Object.assign(l,{id:'f'+i,m:64+i}));
 YEAR5.forEach((l,i)=>Object.assign(l,{id:'v'+i,m:79+i}));
-const ORDER=['n0 n1 g0 g1 g2 n2 g4 n4 g3 n5 n3 n6 n7 n8 n9 9 n11 17 h0 n10 18 n12 19','0 1 2 3 4 e0','5 6 7 8 h1 e2','10 11 12 13 14 e1','15 16 e3 e4 e5','h2 e6 e7 e8 t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 t12 t13','f0 f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 f13 f14','v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15'];
-const LEVELS=ORDER.flatMap((row,w)=>row.split(' ').map(id=>Object.assign([...GRADE1,...GRADE2,...HEARTS,...MORE1,...MORE2,...YEAR3,...YEAR4,...YEAR5].find(l=>l.id===id),{world:w,g:[1,2,2,2,2,3,4,5][w]})));
+const ORDER=['n0 n1 g0 g1 g2 n2 g4 n4 g3 n5 n3 n6 n7 n8 n9 9 n11 17 h0 n10 18 n12 19 x0','0 1 2 3 4 e0','5 6 7 8 h1 e2','10 11 12 13 14 e1','15 16 e3 e4 e5 x1','h2 e6 e7 e8 t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 t12 t13','f0 f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 f13 f14','v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15'];
+const LEVELS=ORDER.flatMap((row,w)=>row.split(' ').map(id=>Object.assign([...GRADE1,...GRADE2,...HEARTS,...MORE1,...MORE2,...MORE3,...YEAR3,...YEAR4,...YEAR5].find(l=>l.id===id),{world:w,g:[1,2,2,2,2,3,4,5][w]})));
 /* d: how hard the games are, from 0 to 28. The first four Year 3 levels are part of the climb, and it stays at the top after them */
-{const y1=LEVELS.filter(l=>l.g===1).length;LEVELS.forEach((l,i)=>l.d=l.g===1?i*5/y1:Math.min(28,5+(i-y1)*23/(50-y1)))}
+{const y1=LEVELS.filter(l=>l.g===1).length;LEVELS.forEach((l,i)=>l.d=l.g===1?i*5/y1:Math.min(28,5+(i-y1)*23/(52-y1)))}
 LEVELS.forEach((l,i)=>{l.i=i;l.w=l.words.split('\n').map(x=>{const [m,s]=x.split(' | ');
  return {w:m.replace(/[()]/g,''),c:[...m.matchAll(/\((.+?)\)|(.)/g)].map(a=>a[1]?{t:a[1],hot:1}:{t:a[2]}),s,l:i}})});
 const WORDS=LEVELS.flatMap(l=>l.w),yearWords=g=>WORDS.filter(x=>LEVELS[x.l].g===g),BY=Object.fromEntries(WORDS.map(x=>[x.w,x]));

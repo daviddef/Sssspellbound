@@ -1,12 +1,12 @@
 """Turn the renders into the small pictures in img/.
-usage: python tools/pack.py MONSTER_DIR WORLD_DIR SMALL_DIR CRITTER_DIR   (a folder without a picture leaves that picture as it is)"""
+usage: python tools/pack.py MONSTER_DIR WORLD_DIR SMALL_DIR CRITTER_DIR [ICON_DIR]   (a folder without a picture leaves that picture as it is)"""
 import sys, os
 import numpy as np
 from PIL import Image, ImageFilter
 mon, world, small, crit = sys.argv[1:5]; out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'img'); os.makedirs(out, exist_ok=True)
 DARK = {'r3': (.42, .56, .74), 'r4': (.72, .72, .72), 'r5': (.45, .42, .6)}
 def save(im, name, q): im.save(f'{out}/{name}.webp', quality=q, method=4)
-for i in range(95):
+for i in range(97):
     if not os.path.exists(f'{mon}/{i}-wow.png'): continue
     P = [Image.open(f'{mon}/{i}-{p}.png').convert('RGBA') for p in ('idle', 'blink', 'wow')]
     b = [p.getchannel('A').point(lambda a: 255 if a > 12 else 0).getbbox() for p in P]; x0, y0, x1, y1 = min(q[0] for q in b), min(q[1] for q in b), max(q[2] for q in b), max(q[3] for q in b)
@@ -27,6 +27,10 @@ for n in [a+str(i)+t for a in 'wp' for i in range(8) for t in ('', 'e', 'n', 'k'
         save(im, n, 76)
 for i in range(13):
     if os.path.exists(f'{crit}/a{i}.png'): save(Image.open(f'{crit}/a{i}.png'), f'a{i}', 80)
+for i in range(4):
+    f = f'{(sys.argv+[""]*2)[5]}/i{i}.png'
+    if os.path.exists(f):
+        im = Image.open(f).convert('RGBA'); im = im.crop(im.getchannel('A').point(lambda a: 255 if a > 12 else 0).getbbox()); n = max(im.size); q = Image.new('RGBA', (n, n)); q.paste(im, ((n-im.width)//2, n-im.height)); save(q.resize((216, 216), Image.LANCZOS), f'i{i}', 86)
 for d, names in ((small, ['b%d' % i for i in range(8)]+['r%d' % i for i in range(8)]+['c0']),):
     for n in names:
         if os.path.exists(f'{d}/{n}.png'):

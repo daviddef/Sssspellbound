@@ -60,6 +60,7 @@ SAY={'g0/1':"Some sounds stand so close that they hide. Say frog slowly. Can you
 'e7/0':"An island is land with water all around it. The S was dropped in the sea, so nobody hears it.",'e7/1':"Some words came from Greece. There, C H says {kˈʌ}: character!",'e7/2':"And some words came from France. There, C H whispers {ʃːː}: machine!",'e7/3':"C H can say {kˈʌ}, C H can say {ʃː}! Words from far lands bring sounds that are fresh!",
 'e8/2':"In height, weight and straight, G and H sit in silence near the end.",
 'h2/0':"There is an ear hiding in your heart. Can you see it? You need ear to learn early too.",'h2/2':"In busy, U says {ˈɪ}. Say it the silly way in your head, {bˈʌsi}, and you will never forget. Business starts the same way.",
+'x0/0':"Give and {lˈɪv} look like magic E words. But this E is fast asleep, so the I stays short.",'x0/3':"Give and {lˈɪv} have a sleepy E. Push and pull and full make three!",'x0/1':"In push, pull and full, the letter U says {ˈʊ}, like in book.",'x1/2':"Here, {tˈɛə} rhymes with bear, pear and wear. Please do not {tˈɛə} the bear!",
 't1/0':"{ɹˈiː} means again, or back. Refill the cup. Replay the song. Return the book.",'t1/3':"{ɹˈiː} means again and mis means wrong. {pɹˈiː} comes before, so sing it along!",'t2/0':"Careful means full of care. But at the end of a word, full drops an L.",
 't3/0':"L Y tells you how. How did the snail move? Slowly! Just stick L Y on the end.",'t3/3':"How did it happen? L Y will tell! Quickly, slowly, loudly, as well!",'t4/3':"A W at the end when you yawn on the lawn. A U in the middle from dusk until dawn!",'t5/3':"O I in the middle makes all the noise. O Y at the end like toys and boys!",
 't6/3':"Chew with E W and glue with U E. Fruit wears a suit and sails off to sea!",'t7/2':"In person, perfect and perfume, it is E R. All three start with P E R.",'t7/3':"The nurse in the shirt saw a person first. U R, I R, E R, and a very loud burp!",'t8/3':"A bear on the stairs would give you a scare. A I R, A R E, E A R, they all say air!",
@@ -82,6 +83,7 @@ def setup():
     K=Kokoro(f'{TTS}/kokoro-v1.0.onnx',f'{TTS}/voices-v1.0.bin');d=f'{TTS}/asr/sherpa-onnx-whisper-small.en/small.en-'
     ASR=so.OfflineRecognizer.from_whisper(encoder=d+'encoder.int8.onnx',decoder=d+'decoder.int8.onnx',tokens=d+'tokens.txt',num_threads=1)
 READ={'Mr':'Mister','Mrs':'Missus','meow':'miaow'}  # how to say words that the voice would spell out
+LONE={'live':'liv','use':'yooze','tear':'tare','aunt':'arnt'}  # on their own, these would be said the other way
 read=lambda t:re.sub(r'\b(Mr|Mrs|meow)\b',lambda m:READ[m[0]],t)
 beats=lambda w:len(re.findall('[aɪʊəɛɒʌɜɑɔæiueɐoᵊ]+',ph(w))) if w else 0
 def ph(t):return K.tokenizer.phonemize(t,'en-gb')
@@ -99,7 +101,7 @@ def tidy(a):
 def listen(a):
     s=ASR.create_stream();s.accept_waveform(SR,np.concatenate([np.zeros(6000),a,np.zeros(9000)]).astype(np.float32));ASR.decode_stream(s);return s.result.text.strip()
 flat=lambda t:re.sub(r"[^a-z ]",'',t.lower().replace('-',' ')).strip()
-ALIAS={'mr':'mister','mrs':'missus','a clock':'oclock','meow':'miaow'}  # other ways the recogniser writes a right answer
+ALIAS={**LONE,'mr':'mister','mrs':'missus','a clock':'oclock','meow':'miaow'}  # other ways the recogniser writes a right answer
 def same(a,b):
     a='three' if a.strip(' .')=='3' else flat(a);a,b=ALIAS.get(a,a),flat(b);z=lambda t:re.sub(r'[ˈˌː ]','',ph(t));return a==b or z(a)==z(b)
 close=lambda a,b:SequenceMatcher(None,flat(a),b).ratio()
@@ -134,9 +136,9 @@ def words(ids):
         for w,_ in next(l for l in LV if l['id']==i)['w']:
             got=[]
             for lead,sp in(('Here is the next one...',.85),('Here is the next one:',.85),('Say it now...',.85),('Here is the next one...',.75),('Try this one!',.8),('Here we go...',.8),('Your word is...',.9),('Listen for this one...',.8)):
-                a0,q=alone(read(w),lead,sp);ok=False
+                v=LONE.get(w,read(w));a0,q=alone(v,lead,sp);ok=False
                 for cut in(0,.08,.12,.16):  # a long soft ending can sound like an extra syllable
-                    a=a0[:len(a0)-int(cut*SR)].copy();a[-700:]*=np.linspace(1,0,700);h=listen(a);ok=same(h,read(w));got.append((not ok,-close(h,read(w)),q,a,h))
+                    a=a0[:len(a0)-int(cut*SR)].copy();a[-700:]*=np.linspace(1,0,700);h=listen(a);ok=same(h,v);got.append((not ok,-close(h,v),q,a,h))
                     if ok or len(a)<.4*SR:break
                 if ok and q<.02:break
             got.sort(key=lambda g:g[:3]);idx[w]=put(got[0][3])
@@ -155,7 +157,7 @@ def make(ids):
         else:
             l=next(l for l in LV if l['id']==i);idx['w']={}
             for w,s in l['w']:
-                full=read(s.replace('___',w));b=talk(full,.9);h=listen(b)
+                full=read(s.replace('___','arnt' if w=='aunt' else w));b=talk(full,.9);h=listen(b)
                 if not same(h,full):
                     for sp,cut in((.82,0),(.9,1),(.82,1),(.96,0),(.96,1),(1.02,0),(.86,0),(.86,1)):  # cut: trim a stray hiss after the last word
                         b2=talk(full,sp);b2=tidy(finish(b2,re.findall(r"[\w']+",full)[-1],.2)) if cut else b2;h2=listen(b2)
