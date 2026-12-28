@@ -115,3 +115,4 @@ summary{font:800 22px Grandstander,sans-serif;cursor:pointer;min-height:44px;dis
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid #e3e0d2;vertical-align:top}
 .wk+p{margin-top:14px}
 @media(max-height:700px){.pot svg{height:115px}}
+.band svg{overflow:visible}
