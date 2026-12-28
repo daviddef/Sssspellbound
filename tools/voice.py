@@ -13,6 +13,7 @@ asr/sherpa-onnx-whisper-small.en (sherpa-onnx releases on GitHub).
 import json,os,re,subprocess,sys,numpy as np
 from difflib import SequenceMatcher
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(HERE);TTS=os.environ.get('TTS','/tmp/tts');OUT=os.path.join(ROOT,'voice');SR=24000;VOICE='bf_emma'
+# Sssid's jokes: the question, then the answer. The game shows the words from JOKES in words.js.
 CHEERS=["Yes!","Brilliant!","You got it!","Woohoo!","Super spelling!","Nailed it!","Nearly!","So close!","Have another go!","Oopsie!","We'll come back to that one.","Golden word!"]
 # Lines that a reading voice gets wrong as written. {x} is a sound, in phonetic letters.
 SAY={'g0/1':"Some sounds stand so close that they hide. Say frog slowly. Can you hear the R?",'g0/2':"Check the end of the word too. In nest, S and T are both there: {nˈɛsːːt}!",
@@ -59,6 +60,9 @@ SAY={'g0/1':"Some sounds stand so close that they hide. Say frog slowly. Can you
 'e7/0':"An island is land with water all around it. The S was dropped in the sea, so nobody hears it.",'e7/1':"Some words came from Greece. There, C H says {kˈʌ}: character!",'e7/2':"And some words came from France. There, C H whispers {ʃːː}: machine!",'e7/3':"C H can say {kˈʌ}, C H can say {ʃː}! Words from far lands bring sounds that are fresh!",
 'e8/2':"In height, weight and straight, G and H sit in silence near the end.",
 'h2/0':"There is an ear hiding in your heart. Can you see it? You need ear to learn early too.",'h2/2':"In busy, U says {ˈɪ}. Say it the silly way in your head, {bˈʌsi}, and you will never forget. Business starts the same way."}
+LV_JOKES=json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(JOKES))')"],cwd=ROOT))
+# Jokes that need other letters to be said well
+JSAY={"Hissss-tory!":"{hˈɪsːː}, tory!","A pie-thon!":"A {pˈaɪθɒn}!","A boa constructor!":"A {bˈəʊə}, constructor!","A fsh!":"A {fʃːː}!","The word wrong!":"The word, wrong!","A dino-snore!":"A dino snore!"}
 LV=json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(LEVELS.map(l=>({id:l.id,w:l.w.map(x=>[x.w,x.s]),b:[...l.beats.map(b=>b[1]),l.chant]}))))')"],cwd=ROOT))
 def setup():
     global K,ASR
@@ -130,7 +134,11 @@ def make(ids):
     setup();os.makedirs(OUT,exist_ok=True)
     for i in ids:
         clips=[];put=putter(clips);idx={};bad=[]
-        if i=='extra':idx['c']=[put(talk(t,1.0)) for t in CHEERS]
+        if i=='jokes':
+            idx['j']=[]
+            for q,a in LV_JOKES:
+                for t in (q,a):b=talk(JSAY.get(t,t),.95);idx['j'].append(put(b));bad.append([t,listen(b)])
+        elif i=='extra':idx['c']=[put(talk(t,1.0)) for t in CHEERS]
         else:
             l=next(l for l in LV if l['id']==i);idx['w']={}
             for w,s in l['w']:
@@ -151,12 +159,12 @@ def check(ws):
         for lead,sp in(('Here is the next one...',.85),('Say it now...',.85)):a,q=alone(w,lead,sp);print(w,'=>',listen(a),round(len(a)/SR,2))
 def index():
     d={}
-    for i in [l['id'] for l in LV]+['extra','sfx']:
+    for i in [l['id'] for l in LV]+['extra','jokes','sfx']:
         if not os.path.exists(f'{TTS}/out/{i}.json'):print('missing',i);continue
         d[i]=json.load(open(f'{TTS}/out/{i}.json'));p=f'{TTS}/out/{i}w.json'
         if 'w' in d[i]:
             one=json.load(open(p)) if os.path.exists(p) else print('missing words',i) or {}
             d[i]['w']={w:one.get(w,[])+c[-2:] for w,c in d[i]['w'].items()}
-    open(f'{ROOT}/voice.js','w').write("/* Made by tools/voice.py. Where each clip starts and how long it is, in seconds.\n   w: word start and length in voice/LEVELw.mp3, sentence start and length in voice/LEVEL.mp3. b: story lines. c: cheers. sfx: sound effects by name. */\nconst VOICE="+json.dumps(d,separators=(',',':'))+";\n")
+    open(f'{ROOT}/voice.js','w').write("/* Made by tools/voice.py. Where each clip starts and how long it is, in seconds.\n   w: word start and length in voice/LEVELw.mp3, sentence start and length in voice/LEVEL.mp3. b: story lines. c: cheers. j: jokes, question then answer. sfx: sound effects by name. */\nconst VOICE="+json.dumps(d,separators=(',',':'))+";\n")
 if __name__=='__main__':
     os.makedirs(f'{TTS}/out',exist_ok=True);cmd,ids=sys.argv[1],sys.argv[2:];dict(check=lambda:check(ids),make=lambda:make(ids),words=lambda:words(ids),index=index)[cmd]()

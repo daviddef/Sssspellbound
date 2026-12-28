@@ -30,6 +30,16 @@ def fart(d,fs,wet=.3,flap=0):
     return np.tanh(out*env*1.6)
 def sneeze():
     t=T(.42);return band(R.standard_normal(len(t)),900,5200)*np.minimum(1,t/.01)*np.exp(-t*9)+.5*low(R.standard_normal(len(t)),500)*np.exp(-t*16)
+def burp(d,fs,gurgle=.35):
+    """Air bubbling up through a throat: uneven slow pulses through the open-mouth sounds of "uuurp"."""
+    n=int(d*SR);t=T(d);f=np.interp(t,np.linspace(0,d,len(fs)),fs);j=low(R.standard_normal(n),22);f=f*(1+.3*j/np.abs(j).max());ph=np.cumsum(f)/SR;fr=ph%1;cyc=ph.astype(int);amp=R.uniform(.35,1,cyc.max()+2)[cyc]
+    src=np.exp(-fr*7)*amp+np.where(fr<.3,R.standard_normal(n)*gurgle*amp,0);out=np.zeros(n);k=int(n*.72)
+    for (a,b),q,g in(((330,560),5,1.0),((760,980),6,.75),((2300,2100),8,.22),((150,120),3,.7)):
+        x=lfilter(*iirpeak(a/(SR/2),q),src);y=lfilter(*iirpeak(b/(SR/2),q),src);w=np.clip(t/(d*.45),0,1);out+=(x*(1-w)+y*w)*g
+    env=np.minimum(1,t/.03)*np.clip((d-t)/.12,0,1)**.7;pop=np.zeros(n);pop[k:]=np.exp(-np.arange(n-k)/SR*60);return np.tanh((out-out.mean())*env*2.6)
+def hiss():t=T(1.1);return band(R.standard_normal(len(t)),3000,8200)*np.sin(np.pi*t/1.1)**1.5*(.65+.35*np.sin(2*np.pi*5.5*t))
+def buzz():t=T(2.0);f=165+22*np.sin(2*np.pi*1.4*t)+9*np.sin(2*np.pi*5.3*t);ph=np.cumsum(f)/SR;return low(2*(ph%1)-1,2600)*np.sin(np.pi*t/2.0)**.6*(.55+.45*np.sin(2*np.pi*.67*t+1))
+def gulp():t=T(.3);return np.sin(2*np.pi*np.cumsum(np.interp(t,[0,.09,.16,.3],[420,150,190,520]))/SR)*np.exp(-t*8)*np.minimum(1,t/.008)
 def thud():t=T(.35);return np.sin(2*np.pi*np.cumsum(95*np.exp(-t*9)+42)/SR)*np.exp(-t*12)+.35*low(R.standard_normal(len(t)),420)*np.exp(-t*26)
 def sid(s,speed=1.05,up=1.32):
     a,_=v.K.create(s,voice='bm_fable',speed=speed/up*1.12,lang='en-gb');return v.tidy(resample(a,int(len(a)/up)).astype(np.float32))
@@ -42,6 +52,7 @@ toot1=norm(fart(.5,[120,98,104,150]),.62),toot2=norm(fart(.34,[210,175,260],.2),
 big1=norm(fart(1.25,[70,96,82,104,76,64,58],.45,.4),.75),big2=norm(fart(1.1,[135,92,86,110,80,170],.4,.2),.75),
 sneeze=norm(sneeze(),.5),thud=norm(thud(),.7),boing=norm(sweep([180,420,300,390,320,360,335],.55)*np.exp(-t4*5),.4),
 wobble=norm(sweep([520,380,470,330,420,280,370,240,310,200],1.0)*np.exp(-T(1.0)*1.4),.3),slide=norm(sweep([330,560,1050],.5)*np.minimum(1,(.5-T(.5))/.1),.28))
+S.update(burp1=norm(burp(.85,[62,78,70,88,74,60]),.72),burp2=norm(burp(.5,[80,98,84]),.68),burp3=norm(burp(1.35,[54,70,60,82,66,76,58,50],.45),.75),hiss=norm(hiss(),.16),buzz=norm(buzz(),.16),gulp=norm(gulp(),.42))
 v.setup()
 for k,s in dict(excuse='Excuse me!',whoops='Whoopsie!',pardon='Pardon me!',notme="That wasn't me!",achoo='Ah, choo!',silly='Hee hee hee!').items():S['s_'+k]=sid(s)
 x=[np.zeros(int(.2*SR))];idx={}
