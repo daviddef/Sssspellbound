@@ -32,16 +32,41 @@ SAY={'g0/1':"Some sounds stand so close that they hide. Say frog slowly. Can you
 '10/0':"Long ago people really said the K: {kənˈiː}, {kənˈaɪt}! It was hard work.",'11/2':"To catch them, say it the silly way in your head: {wəɹˈaɪt}, {lˈambə}, {klˈaɪmbə}!",'11/3':"W hides before the R. B hides after M. {ʃːː}, don't tell on them!",
 '12/0':"Say little. The end sounds like {ˈəl}. But you will not find a U there!",'12/3':"L stands tall like a candle, and E is the little handle!",'13/0':"Hop has a short vowel and one letter after it. Now {ˈɪŋ} wants to join.",'13/1':"Careful! With one P it says hoping. That is wishing, not jumping!",
 '14/0':"Make has a quiet E on the end, sitting in the last seat.",'14/1':"Here comes {ˈɪŋ}. That is my seat! There is no room for two vowels.",'14/2':"So E packs its bags and leaves. Make, making. It goes for E D, E R, E S T and Y too.",'14/3':"When {ˈɪŋ} comes in, E goes out the door!",
-'h2/0':"Laugh is a wild one. Use the first letters: Laugh And You Get Happy!",'h2/1':"There is an ear hiding in your heart. Can you see it? You need ear to learn early too.",'h2/2':"In busy, U says {ˈɪ}. Say it the silly way in your head, {bˈʌsi}, and you will never forget.",'h2/3':"Laugh And You Get Happy!",
+
 '15/1':"Then E S pushes in behind it. Y is not last any more, and it is not happy!",'15/2':"So Y puts on a disguise and turns into I: baby, babies. Cry, cried. Happy, happier.",'15/3':"Y says bye and changes to I!",
 '16/1':"It makes A say {ˈɒ}! We write want, but we say {wˈɒnt}. Wash, watch, swan.",'16/2':"It makes O R say {ˈɜː}! Word, work, world, worm.",'16/3':"W is a bossy bird: A says {ˈɒ}, and O R says {ˈɜː}, like in word!",
-'17/2':"The second too has too many O's. It means as well, or too much. Two, the number, has a silent W.",'18/1':"Pop! The O gets squashed out. Now there is a gap.",'19/1':"A friend is with you to the end. See the word end, in friend?",'19/2':"In Australia we put U in colour and favourite. There is always room for you!"}
+'17/2':"The second too has too many O's. It means as well, or too much. Two, the number, has a silent W.",'18/1':"Pop! The O gets squashed out. Now there is a gap.",'19/1':"A friend is with you to the end. See the word end, in friend?",'19/2':"Laugh is a wild one. Use the first letters: Laugh And You Get Happy!",
+'n0/0':"The word I is always tall. It stands up straight because it is so proud.",'n0/1':"In is, the letter S puts on a bee suit. It buzzes like this: {zːː}!",'n0/2':"In of, the letter F purrs like a V: {vːː}. Sneaky little F!",'n0/3':"Is and his and as and has, all of them buzz with a Z like jazz!",
+'n1/2':"In my, the letter Y dresses up and pretends to be I.",'n1/3':"He, she, we and me, last in line and shouting E!",
+'n2/0':"C and K are best mates. They make the same sound, so they share it.",'n2/3':"Quick, quick, C and K stick! Back and sock and duck and kick!",
+'n4/0':"Two E's sit side by side and squeal together: bee, see, tree!",'n4/1':"In each and please, the E squeals and the A stays quiet.",'n4/2':"In these, the last E is magic. It sleeps while the first E shouts.",'n4/3':"Three bees in a tree, and every one of them says E!",
+'n5/0':"At the end of a longer word, Y smiles and says E. Happy, silly, baby!",'n5/1':"When A stands in front, A does the talking and Y just waves. Day, say!",'n5/2':"In every, the middle E is so quiet that you may not hear it at all.",'n5/3':"Happy, silly, every day, Y at the end comes out to play!",
+'n3/0':"Next to two L's, the letter A rolls into a ball. All, call, fall!",'n3/1':"O and R make that same sound: for. Sometimes E tags along, and says nothing: more.",'n3/2':"A and W can do it too. I saw a saw!",'n3/3':"All the balls fall off the wall, A and two L's, and that is all!",
+'n6/0':"Magic E is back! It taps the vowel and says nothing. Cake, home, time.",'n6/1':"In open, over and hello, the O is brave enough to shout with no magic at all.",'n6/3':"Take the cake and bake it at home, magic E lets the vowel moan!",
+'n7/0':"O and W yelp together, like when you stub your toe: now, down, meow!",'n7/1':"O and U yelp the very same way: out, our, house. They like the middle or the start.",'n7/2':"And O with Y shouts {ˈɔɪ}, like a toy for a boy!",'n7/3':"{ˈaʊ}, said the cow, I bumped my snout! Now we are down, and now we are out!",
+'n8/0':"E and R purr like a cat: her, were.",'n8/3':"Sister, ladder, panther, purr! At the end it is often E R!",
+'n9/0':"S and T stick like glue at the end: fast, last. Say them both!",'n9/1':"In asked, you may only hear a T at the end, but it is written E D.",'n9/2':"In find and kind, the letter I shouts its own name, all because of N and D.",
+'n11/0':"Names, titles and days start with a tall letter. Mister, Missus, Monday, Thursday!",'n11/1':"I am squashes up into one short word: I'm. The tiny mark shows where the A fell out.",
+'n10/0':"Say has a rhyme in day. But says will not rhyme with days. It says {sˈɛz}!",'n10/1':"Gone, done, love and none all end in E, but the E has no magic. It is just resting.",'n10/2':"Eight hides G and H in the middle, and they never make a peep.",
+'n12/0':"In school, the H hides and does nothing at all. What a lazy student!",'n12/1':"In knew, K is silent. {ʃːː}! It knew, but it did not tell.",
+'e0/2':"When all joins another word, it drops one L to fit in. Almost, already, alright.",
+'e2/0':"In build, U hides behind B. It holds the ladder and does not make a sound.",'e2/2':"In young and touch, O sits quiet and U does the talking.",'e2/3':"U and I build it, U and Y buy it! Say them out loud and give them a try, it is worth it!",
+'e1/1':"In tough, rough and enough, G and H blow out an F sound.",'e1/2':"In bought, caught and thought, G and H say nothing at all.",'e1/3':"Tough and rough and quite enough, G and H can huff and puff!",
+'e3/0':"In month, above and among, O sounds just like the {ˈʌ} in up.",'e3/2':"In whose, whom and lose, O says {ˈuː}, like an owl.",
+'e4/0':"True gives up its E to make truly and truth. Goodbye, E!",'e4/2':"Until drops an L when it joins up. Till has two, but until has only one.",'e4/3':"There is a lie in believe, it is true! Truly has dropped its E for you!",
+'e5/0':"Long words look scary. So chop them into bites: {ɹˈiː}, {mˈɛm}, {bˈə}.",'e5/1':"Say it the silly way in your head: {wˈɛd}, {nˈɛz}, {dˈeɪ}! Now you will never forget the D.",'e5/2':"February has a shy R in the middle. Say it slowly: {fˈɛb}, {ɹˈuː}, {ˈɛəɹi}.",
+'e6/0':"In guess, U is a silent guard. It stands behind G to keep it tough.",'e6/1':"In honest and honour, H hides at the very front and holds its breath.",'e6/2':"In answer, W is crouching in the middle. Nobody hears it!",'e6/3':"U hides in guess, H hides in honest too. Look for the letters that hide from you!",
+'e7/0':"An island is land with water all around it. The S was dropped in the sea, so nobody hears it.",'e7/1':"Some words came from Greece. There, C H says {kˈʌ}: character!",'e7/2':"And some words came from France. There, C H whispers {ʃːː}: machine!",'e7/3':"C H can say {kˈʌ}, C H can say {ʃː}! Words from far lands bring sounds that are fresh!",
+'e8/2':"In height, weight and straight, G and H sit in silence near the end.",
+'h2/0':"There is an ear hiding in your heart. Can you see it? You need ear to learn early too.",'h2/2':"In busy, U says {ˈɪ}. Say it the silly way in your head, {bˈʌsi}, and you will never forget. Business starts the same way."}
 LV=json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(LEVELS.map(l=>({id:l.id,w:l.w.map(x=>[x.w,x.s]),b:[...l.beats.map(b=>b[1]),l.chant]}))))')"],cwd=ROOT))
 def setup():
     global K,ASR
     from kokoro_onnx import Kokoro;import sherpa_onnx as so
     K=Kokoro(f'{TTS}/kokoro-v1.0.onnx',f'{TTS}/voices-v1.0.bin');d=f'{TTS}/asr/sherpa-onnx-whisper-small.en/small.en-'
     ASR=so.OfflineRecognizer.from_whisper(encoder=d+'encoder.int8.onnx',decoder=d+'decoder.int8.onnx',tokens=d+'tokens.txt',num_threads=1)
+READ={'Mr':'Mister','Mrs':'Missus','meow':'miaow'}  # how to say words that the voice would spell out
+read=lambda t:re.sub(r'\b(Mr|Mrs|meow)\b',lambda m:READ[m[0]],t)
 beats=lambda w:len(re.findall('[aɪʊəɛɒʌɜɑɔæiueɐoᵊ]+',ph(w))) if w else 0
 def ph(t):return K.tokenizer.phonemize(t,'en-gb')
 def talk(t,speed):
@@ -91,9 +116,9 @@ def words(ids):
         for w,_ in next(l for l in LV if l['id']==i)['w']:
             got=[]
             for lead,sp in(('Here is the next one...',.85),('Here is the next one:',.85),('Say it now...',.85),('Here is the next one...',.75),('Try this one!',.8),('Here we go...',.8)):
-                a0,q=alone(w,lead,sp);ok=False
+                a0,q=alone(read(w),lead,sp);ok=False
                 for cut in(0,.08,.12,.16):  # a long soft ending can sound like an extra syllable
-                    a=a0[:len(a0)-int(cut*SR)].copy();a[-700:]*=np.linspace(1,0,700);h=listen(a);ok=same(h,w);got.append((not ok,-close(h,w),q,a,h))
+                    a=a0[:len(a0)-int(cut*SR)].copy();a[-700:]*=np.linspace(1,0,700);h=listen(a);ok=same(h,read(w));got.append((not ok,-close(h,read(w)),q,a,h))
                     if ok or len(a)<.4*SR:break
                 if ok and q<.02:break
             got.sort(key=lambda g:g[:3]);idx[w]=put(got[0][3])
@@ -108,7 +133,7 @@ def make(ids):
         else:
             l=next(l for l in LV if l['id']==i);idx['w']={}
             for w,s in l['w']:
-                full=s.replace('___',w);b=talk(full,.9);h=listen(b)
+                full=read(s.replace('___',w));b=talk(full,.9);h=listen(b)
                 if not same(h,full):
                     b2=talk(full,.82);h2=listen(b2)
                     if same(h2,full):b=b2
