@@ -82,8 +82,9 @@ def tidy(a):
 def listen(a):
     s=ASR.create_stream();s.accept_waveform(SR,np.concatenate([np.zeros(6000),a,np.zeros(9000)]).astype(np.float32));ASR.decode_stream(s);return s.result.text.strip()
 flat=lambda t:re.sub(r"[^a-z ]",'',t.lower().replace('-',' ')).strip()
+ALIAS={'mr':'mister','mrs':'missus','a clock':'oclock','meow':'miaow'}  # other ways the recogniser writes a right answer
 def same(a,b):
-    a,b=flat(a),flat(b);z=lambda t:re.sub(r'[ˈˌː ]','',ph(t));return a==b or z(a)==z(b)
+    a='three' if a.strip(' .')=='3' else flat(a);a,b=ALIAS.get(a,a),flat(b);z=lambda t:re.sub(r'[ˈˌː ]','',ph(t));return a==b or z(a)==z(b)
 close=lambda a,b:SequenceMatcher(None,flat(a),b).ratio()
 def write(name,clips):subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','64k',f'{OUT}/{name}.mp3'],input=np.concatenate(clips).astype(np.float32).tobytes(),check=True)
 def putter(clips):
@@ -115,7 +116,7 @@ def words(ids):
         clips=[];put=putter(clips);idx={};bad=[]
         for w,_ in next(l for l in LV if l['id']==i)['w']:
             got=[]
-            for lead,sp in(('Here is the next one...',.85),('Here is the next one:',.85),('Say it now...',.85),('Here is the next one...',.75),('Try this one!',.8),('Here we go...',.8)):
+            for lead,sp in(('Here is the next one...',.85),('Here is the next one:',.85),('Say it now...',.85),('Here is the next one...',.75),('Try this one!',.8),('Here we go...',.8),('Your word is...',.9),('Listen for this one...',.8)):
                 a0,q=alone(read(w),lead,sp);ok=False
                 for cut in(0,.08,.12,.16):  # a long soft ending can sound like an extra syllable
                     a=a0[:len(a0)-int(cut*SR)].copy();a[-700:]*=np.linspace(1,0,700);h=listen(a);ok=same(h,read(w));got.append((not ok,-close(h,read(w)),q,a,h))
@@ -135,9 +136,10 @@ def make(ids):
             for w,s in l['w']:
                 full=read(s.replace('___',w));b=talk(full,.9);h=listen(b)
                 if not same(h,full):
-                    b2=talk(full,.82);h2=listen(b2)
-                    if same(h2,full):b=b2
-                    else:bad.append([full,h2])
+                    for sp,cut in((.82,0),(.9,1),(.82,1),(.96,0),(.96,1),(1.02,0),(.86,0),(.86,1)):  # cut: trim a stray hiss after the last word
+                        b2=talk(full,sp);b2=tidy(finish(b2,re.findall(r"[\w']+",full)[-1],.2)) if cut else b2;h2=listen(b2)
+                        if same(h2,full):b=b2;break
+                    else:bad.append([full,h])
                 idx['w'][w]=put(b)
             idx['b']=[]
             for j,t in enumerate(l['b']):a=talk(SAY.get(f'{i}/{j}',t),.95);idx['b'].append(put(a));bad.append([t,listen(a)])
