@@ -11,11 +11,28 @@ const KEY='sssspellbound-v1',GAP=[0,1,3,14,30];
    egg: games finished for the egg (3 means ready to hatch), hatch: babies hatched, hday: day of the last one
    fun: the game to play next as a treat after a quick check */
 const blank=()=>({w:{},lv:{},days:{},gem:0,spent:0,tix:0,used:0,own:{coral:1,none:1,wizard:1},skin:'coral',hat:'wizard',prizes:PRIZES.map(([n,t])=>({n,t})),pu:0,claim:{},given:{},all:false,best:{},egg:0,hatch:0,hday:0,u:0});
-let S=blank(),DB=null,dbRef=null,dbT,dirty=false;
-const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o}}catch{}
+/* Players. who.list holds {id, n:name, u:changed, x:removed} and who.cur is the one playing on this device.
+   The first player's progress stays under KEY, where it was before there were players, so old saves carry on. */
+const WHO=KEY+'-players',FIRST='p0',slot=id=>id===FIRST?KEY:KEY+'-'+id,mem={};
+let who={cur:FIRST,list:[{id:FIRST,n:'',u:0}]};
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+{const o=read(WHO);if(o?.list?.some(p=>!p.x)){who=o;if(!who.list.some(p=>p.id===who.cur&&!p.x))who.cur=who.list.find(p=>!p.x).id}}
+const players=()=>who.list.filter(p=>!p.x),many=()=>players().length>1,callName=p=>p.n||'Player '+(players().indexOf(p)+1),me=()=>who.list.find(p=>p.id===who.cur);
+const peek=id=>id===who.cur?S:mem[id]||={...blank(),...read(slot(id))};
+let S={...blank(),...read(slot(who.cur))},DB=null,refOf=null,whoRef=null,dbRef=null,dbT,dirty=false;
+const local=()=>write(slot(who.cur),S);
 function save(){S.u=Date.now();dirty=true;local();push()}
-function push(){if(!dbRef)return;clearTimeout(dbT);dbT=setTimeout(async()=>{dirty=false;try{await dbRef.set({json:JSON.stringify(S)})}catch{dirty=true}},1200)}
+async function send(r,s){dirty=false;try{await r.set({json:JSON.stringify(s)})}catch{if(r===dbRef)dirty=true}}
+function push(){if(!dbRef)return;clearTimeout(dbT);dbT=setTimeout(()=>send(dbRef,S),1200)}
+function flush(){clearTimeout(dbT);return dirty&&dbRef?send(dbRef,S):null}
+const saveWho=()=>{write(WHO,who);whoRef?.set({json:JSON.stringify(who.list)}).catch(()=>{})};
+function use(id){if(id===who.cur)return;flush();mem[who.cur]=S;S=peek(id);who.cur=id;dirty=false;dbRef=null;write(WHO,who);if(refOf)attach()}
+/* a new player starts in the next colour, so the children can tell their snakes apart */
+function addPlayer(n='',s){const p={id:'p'+Date.now().toString(36)+(Math.random()*1296|0).toString(36),n,u:Date.now()};who.list.push(p);const k=Object.keys(SKINS),c=k[(players().length-1)%k.length];mem[p.id]=s||{...blank(),prizes:S.prizes.map(q=>({...q})),pu:Date.now(),skin:c,own:{...blank().own,[c]:1}};write(slot(p.id),mem[p.id]);saveWho();return p}
+async function dropPlayer(id){const p=who.list.find(q=>q.id===id);if(!p||!many())return;const sent=id===who.cur?flush():null;p.x=1;p.n='';p.u=Date.now();if(id===who.cur){dirty=false;use(players()[0].id)}delete mem[id];try{localStorage.removeItem(slot(id))}catch{}saveWho();try{await sent;await refOf?.(id).delete()}catch{}}
+/* the same player list on two devices: the newest word on each player wins */
+function mergeWho(l){const m=new Map(who.list.map(p=>[p.id,p]));for(const p of l)if(!m.has(p.id)||(p.u||0)>(m.get(p.id).u||0))m.set(p.id,p);const was=who.cur;who.list=[...m.values()];
+ for(const p of who.list)if(p.x&&p.id!==was)delete mem[p.id];if(!players().length)who.list[0].x=0;if(me().x)use(players()[0].id);write(WHO,who)}
 /* two devices: keep the best of both */
 function merge(o){const n=(o.u||0)>(S.u||0)?o:S,r={...blank(),...n};
  for(const k of['gem','spent','tix','used'])r[k]=Math.max(S[k]||0,o[k]||0);
@@ -26,10 +43,13 @@ function merge(o){const n=(o.u||0)>(S.u||0)?o:S,r={...blank(),...n};
  r.days={...S.days};for(const k in o.days||{}){const a=r.days[k]||[0,0],b=o.days[k];r.days[k]=[Math.max(a[0],b[0]),Math.max(a[1],b[1])]}
  r.best={...S.best};for(const k in o.best||{})r.best[k]=Math.max(r.best[k]||0,o.best[k]);
  const p=(o.pu||0)>(S.pu||0)?o:S;r.prizes=p.prizes;r.pu=p.pu;r.all=p.all;r.skip1=p.skip1;return r}
-async function pull(){if(!dbRef)return;try{const s=await dbRef.get();if(s.metadata?.fromCache)return;if(s.exists)S=merge(JSON.parse(s.data().json));local();return true}catch{}}
+async function pull(r){const id=who.cur;try{const s=await r.get();if(s.metadata?.fromCache||id!==who.cur)return;if(s.exists)S=merge(JSON.parse(s.data().json));local();return true}catch{}}
+/* start saving the current player online, but only once what is there has been read and merged */
+async function attach(){const id=who.cur,r=refOf(id);if(await pull(r)&&id===who.cur){dbRef=r;push();if(['home','level','book','map','rewards','who'].includes(at[0]))go(...at);return true}}
 async function connect(){try{const c=window.claude;if(!c?.use)return;const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
- const ref=db.doc('data/users/'+id+'/save');dbRef=ref;if(!await pull()){dbRef=null;return}DB=db;push();if(['home','level','book','map','rewards'].includes(at[0]))go(...at)}catch{}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dirty)pull()});
+ const base='data/users/'+id,w=db.doc(base+'/players'),l=await w.get();if(l.metadata?.fromCache)return;const had=many(),old=l.exists?l.data().json:'[]';mergeWho(JSON.parse(old));whoRef=w;if(JSON.stringify(who.list)!==old&&(many()||l.exists))saveWho();
+ refOf=p=>db.doc(base+(p===FIRST?'/save':'/save-'+p));if(await attach())DB=db;if(!had&&many()&&at[0]==='home')go('who')}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden||dirty||!refOf)return;if(dbRef)pull(dbRef);else attach()});
 
 /* word records */
 const rec=w=>S.w[w]||={b:0,d:0,t:0,n:0,m:0,u:0};

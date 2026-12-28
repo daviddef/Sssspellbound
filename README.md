@@ -5,7 +5,7 @@ A spelling game for Year 2 children, with a Year 1 refresh first and Year 3 word
 | File | What it holds |
 | --- | --- |
 | `words.js` | The game's name, all words, sentences, rule stories and starting prizes. Never change a level's id, because saved progress uses it. |
-| `core.js` | Saving, word records, sound, the keyboard and moving between screens |
+| `core.js` | Saving, players, word records, sound, the keyboard and moving between screens |
 | `games.js` | Potion, sneeze scramble (drag the letters into order), snake, crossword and the from-memory duel |
 | `arcade.js` | Bonus games |
 | `screens.js` | Home, map, stories, results, the egg and babies, rewards, and the report for grown-ups |
@@ -15,6 +15,9 @@ A spelling game for Year 2 children, with a Year 1 refresh first and Year 3 word
 | `voice/`, `voice.js` | Recordings, and where each clip starts. Made by `tools/` |
 | `tools/voice.py`, `tools/sfx.py` | Make the recordings and sound effects. Run them again after changing words or stories |
 | `tools/monsters.py`, `tools/worlds.py`, `tools/pack.py` | Model and render the pictures with Blender, then shrink them into `img/` |
+| `sw.js`, `manifest.webmanifest`, `icons/` | The Home Screen icon, and playing without internet |
+| `tools/offline.py` | Lists every file in `sw.js`. **Run it last, after changing any file**, or devices keep the old version |
+| `fonts/` | Andika and Grandstander (Open Font License), Latin letters only |
 | `three.min.js` | three.js r128, MIT licence |
 
 The recorded voice is made with Kokoro 82M (Apache 2.0), British voice `bf_emma`. To use a person's voice instead, replace the files in `voice/` and the times in `voice.js`.
@@ -40,3 +43,11 @@ Play starts with quick checks of Year 1 words, three levels at a time. A level i
 There are 477 words in 50 levels: 224 in Year 1, 218 in Year 2 and 35 in Year 3. The years follow the family's own plan. The words also cover five school lists: Little Learners Love Literacy heart words (stages 1 to 6), Mrs Learning Bee set 4, the InitiaLit tricky words, and the University of Florida (UFLI) heart word cards. `ORDER` in `words.js` sets the order.
 
 Progress is saved in the browser. When the page runs as a Claude artifact, it is also saved to the signed-in account. Elsewhere, Settings under Grown-ups can save a copy to a file and load it again.
+
+## Players
+
+Each child has their own save. The first player's save keeps the original storage key, so older progress carries on and an older version of the game can still read it. With one player nothing extra shows. With two or more, the game opens on "Who is playing?".
+
+## Playing without internet
+
+On a website, `sw.js` keeps the game on the device. The Home Screen version also fetches every recording (about 25 MB in all). A new version downloads only the files that changed, and takes over at the home screen, never in the middle of a game. On iPhone the Home Screen version does not share progress with Safari, so Settings explains how to move it with a copy. None of this runs inside Claude. To try it on your own computer, open `index.html?offline`.

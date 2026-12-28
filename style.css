@@ -1,3 +1,4 @@
+@font-face{font-family:Andika;font-weight:400;font-display:swap;src:url(fonts/Andika-400.woff2)}@font-face{font-family:Andika;font-weight:700;font-display:swap;src:url(fonts/Andika-700.woff2)}@font-face{font-family:Grandstander;font-weight:800;font-display:swap;src:url(fonts/Grandstander-800.woff2)}
 :root{color-scheme:light;--ink:#1b1f2a;--paper:#fffdf4;--pink:#e0185f;--gold:#ffd23f;--good:#0d7f56;--sky:#c9ee6b;--mid:#35ae5c;--deep:#0c5a3c;--dark:#0b3324}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -146,3 +147,10 @@ h1{text-wrap:balance}.home h1,.stage h1,.hat h1{paint-order:stroke;-webkit-text-
 @keyframes jump{0%{transform:scale(1.14,.8)}22%{transform:translateY(-22%) scale(.92,1.1)}45%{transform:scale(1.12,.86)}62%{transform:translateY(-9%) rotate(-5deg)}80%{transform:scale(1.05,.95) rotate(4deg)}100%{transform:none}}
 .cauldron{position:relative;width:100%;aspect-ratio:480/370;overflow:hidden}.cauldron img,.cauldron svg{position:absolute;left:0;width:100%;top:-17%;max-height:none!important}.bubble{animation:bubble 1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes bubble{50%{transform:translateY(-10px) scale(1.12)}}
 @media(max-height:620px){.spell .host{min-height:116px;flex-basis:116px}.spell .in{gap:8px}}
+
+/* players */
+.home .me{position:absolute;top:0;left:0;z-index:2;min-height:44px;padding:4px 16px;font-size:18px;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.faces{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,170px));justify-content:center;gap:12px;width:100%;margin-block:auto}.faces button{padding:10px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:6px}.faces span{height:126px;display:grid;place-items:center}.faces img,.faces svg{height:126px;max-width:100%}.faces b{font-size:24px;overflow-wrap:anywhere}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.picks button{font-size:18px;min-height:46px;padding:4px 18px}.picks .on{background:var(--gold)}
+.pe.one{grid-template-columns:minmax(0,1fr) 46px}.how{padding-left:24px;margin-top:8px}.how li{margin-block:6px}
+#gc{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}#gc text{font:14px Andika,sans-serif;fill:#5b5d66}#gv{margin-top:8px}
