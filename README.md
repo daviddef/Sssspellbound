@@ -6,7 +6,7 @@ A spelling game for Year 2 children, with a Year 1 refresh first and Year 3 word
 | --- | --- |
 | `words.js` | The game's name, all words, sentences, rule stories and starting prizes. Never change a level's id, because saved progress uses it. |
 | `core.js` | Saving, word records, sound, the keyboard and moving between screens |
-| `games.js` | Potion, snake, crossword and the from-memory duel |
+| `games.js` | Potion, sneeze scramble (drag the letters into order), snake, crossword and the from-memory duel |
 | `arcade.js` | Bonus games |
 | `screens.js` | Home, map, stories, results, rewards and the report for grown-ups |
 | `snake3d.js` | Sssid, his skins, hats and reactions |
