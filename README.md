@@ -10,12 +10,26 @@ A spelling game for Year 2 children, with a Year 1 refresh first and Year 3 word
 | `arcade.js` | Bonus games |
 | `screens.js` | Home, map, stories, results, the egg and babies, rewards, and the report for grown-ups |
 | `snake3d.js` | Sssid, his skins, hats and reactions, his eggs and the babies |
-| `art.js` | Flat drawings, and the babies' names, tricks and colours |
+| `art.js` | The monster and place pictures, small flat drawings, and the babies' names, tricks and colours |
+| `img/` | Pictures of the 50 monsters (`m`), six places (`w` wide, `p` tall), snake boards (`b`), rocks (`r`) and the cauldron (`c0`). An `x` after a monster's number is its blink and surprise faces side by side. Made by `tools/` |
 | `voice/`, `voice.js` | Recordings, and where each clip starts. Made by `tools/` |
 | `tools/voice.py`, `tools/sfx.py` | Make the recordings and sound effects. Run them again after changing words or stories |
+| `tools/monsters.py`, `tools/worlds.py`, `tools/pack.py` | Model and render the pictures with Blender, then shrink them into `img/` |
 | `three.min.js` | three.js r128, MIT licence |
 
 The recorded voice is made with Kokoro 82M (Apache 2.0), British voice `bf_emma`. To use a person's voice instead, replace the files in `voice/` and the times in `voice.js`.
+
+The pictures are rendered ahead of time, so a phone only has to show them. To make them again, install `bpy==5.3.1` and Pillow with Python 3.13, then run (about 25 minutes on four cores):
+
+```
+python tools/monsters.py mon 440 24
+python tools/worlds.py big 1280 40
+python tools/worlds.py big 960 32 30 31 32 33 34 35
+python tools/worlds.py small 640 32 10 11 12 13 14 15
+python tools/worlds.py small 160 32 20 21 22 23 24 25
+python tools/worlds.py small 480 32 40
+python tools/pack.py mon big small
+```
 
 A word turns golden after it is spelt right from memory on three different days. A third miss leaves the word for another day.
 
