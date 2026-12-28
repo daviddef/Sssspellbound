@@ -180,3 +180,8 @@ h1{text-wrap:balance}.home h1,.stage h1,.hat h1{paint-order:stroke;-webkit-text-
 .pe select{font:700 18px Andika,sans-serif;min-height:46px;border-radius:12px;border:2px solid #b9b6a8;background:#fff;color:var(--ink);padding:0 6px}
 .pe.one{grid-template-columns:minmax(0,1fr) 98px 46px}.join section{margin:0}
 @media(max-height:619px){.spell .host{min-height:100px}}
+/* long words need more tiles, so they get smaller on a phone */
+@media(max-width:600px){.tiles.many{gap:8px}.tiles.many button{min-width:56px;height:58px;font-size:31px;padding:0 9px}}
+/* every word, for grown-ups */
+.tabs button{padding-inline:8px;white-space:nowrap}@media(max-width:520px){.tabs{display:grid;grid-template-columns:1fr 1fr}}.fl{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.fl button{font-size:16px;min-height:44px;padding:6px 10px;box-shadow:none;background:#f1eedd;display:flex;align-items:center;gap:7px}.fl .on{background:var(--ink);color:#fff}.fl i,.tag i{width:12px;height:12px;border-radius:3px;flex:none}
+.rep summary{font-size:21px;font-weight:700;cursor:pointer;padding:6px 0}.rep details h3{margin-top:18px}.tag{display:flex;align-items:center;gap:7px}.ct{display:inline-flex;gap:12px}.aw{margin-bottom:4px}.aw .wt{flex-basis:100%}.nt{margin:6px 0 0}
