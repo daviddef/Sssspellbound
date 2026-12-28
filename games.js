@@ -17,11 +17,13 @@ function finish(i,g,errs,clean,per,extra={}){did(g,i);const st=starFor(errs),L=l
 const potSvg=(f,c)=>`<div class="cauldron"><img src="img/c0.webp" alt=""><svg viewBox="0 0 480 480" aria-hidden="true"><defs><radialGradient id="brew"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="${c}" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient><radialGradient id="bub" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></radialGradient></defs><ellipse cx="240" cy="141" rx="129" ry="24" fill="${c}"/><ellipse cx="240" cy="141" rx="129" ry="24" fill="url(#brew)"/>${[[170,136,20],[300,132,24],[236,120,17],[200,96,12],[284,84,14]].slice(0,1+f*4|0).map(([x,y,r],i)=>`<circle class="bubble" style="animation-delay:${-i*.37}s" cx="${x}" cy="${y}" r="${r}" fill="url(#bub)"/>`).join('')}</svg></div>`;
 V.potion=i=>{const L=LEVELS[i],list=choose(i,5);let n=0,k,miss,tiles,res=[],errs=0,clean=0,bad=0,hintT='';const cols=['#8fd62e','#ffd23f','#ff4f7b','#2fb6e8','#c08bff'];world(L.world);
  const x=()=>list[n];
- const word=()=>{k=0;miss=0;bad=0;hintT='';const have=x().c.map(c=>c.t);clock(12+3*x().c.length);tiles=shuf([...have,...shuf(LEVELS[x().l].fakes.filter(f=>!have.includes(f))).slice(0,L.d<9?1:L.d<17?2:3)]).map(t=>({t}));draw();hear(x())};
- const draw=()=>show(bar(dots(Array.from(list,(_,j)=>res[j]),n),'home',HEAR,1)+`<div class="game scn">${place(L.world)}<div class="in">${sentBox(x())}<div class="pot">${potSvg(k/x().c.length,cols[n%5])}</div><div class="slots" id="slots">${x().c.map((c,j)=>`<span class="${j<k?'ok':''} ${c.t.length>1?'w':''} ${c.hot?'hot':''}">${j<k?esc(c.t):c.t.length>1?'&nbsp;'.repeat(c.t.length*2):''}</span>`).join('')}</div><p class="tell pillow" role="status">${hintT||'Tap the letters in order. Watch out for fakes!'}</p><div class="tiles">${tiles.map((t,j)=>`<button data-do="tap ${j}" ${t.used?'disabled':''} ${bad>1&&t.t===x().c[k]?.t&&!t.used?'style="background:var(--gold)"':''}>${esc(t.t)}</button>`).join('')}</div></div></div>`);
- act={hear:()=>hear(x()),tap(j){if(k>=x().c.length)return;const t=tiles[j],c=x().c[k];
-  if(t.t===c.t){t.used=1;k++;bad=0;hintT='';SFX.eat(k);if(k===x().c.length){beat();met(x().w);if(!miss)clean++;res[n]=miss?'b':'a';SFX.yes();hintT=`<b>${hotWord(x()).replace(/<mark/g,'<mark style="text-decoration:underline"')}</b>`;draw();later(()=>{if(++n<list.length)word();else finish(i,'potion',errs,clean,1)},1300);return}}
-  else{miss++;errs++;bad++;SFX.no();if(miss>2){res[n]='c';park(x().w);k=x().c.length;hintT=`It is <b>${esc(x().w)}</b>. We'll come back to that one.`;draw();cheer('skip');later(()=>{if(++n<list.length)word();else finish(i,'potion',errs,clean,1)},2600);return}hintT=c.hot?esc(LEVELS[x().l].chant):'Not that one yet. Say the word slowly.'}
+ /* a long word is cut into fewer, bigger pieces, so the tiles fit on a phone */
+ let pt=[],ptw='';const part=()=>{if(ptw===x().w)return pt;ptw=x().w;pt=x().c.map(c=>({...c}));for(const most of[2,3])while(pt.length>7){const j=pt.findIndex((c,i)=>i&&!c.hot&&!pt[i-1].hot&&(c.t+pt[i-1].t).length<=most);if(j<0)break;pt.splice(j-1,2,{t:pt[j-1].t+pt[j].t})}return pt};
+ const word=()=>{k=0;miss=0;bad=0;hintT='';const have=part().map(c=>c.t);clock(12+3*part().length);tiles=shuf([...have,...shuf(LEVELS[x().l].fakes.filter(f=>!have.includes(f))).slice(0,L.d<9?1:L.d<17?2:3)]).map(t=>({t}));draw();hear(x())};
+ const draw=()=>show(bar(dots(Array.from(list,(_,j)=>res[j]),n),'home',HEAR,1)+`<div class="game scn">${place(L.world)}<div class="in">${sentBox(x())}<div class="pot">${potSvg(k/part().length,cols[n%5])}</div><div class="slots" id="slots">${part().map((c,j)=>`<span class="${j<k?'ok':''} ${c.t.length>1?'w':''} ${c.hot?'hot':''}">${j<k?esc(c.t):c.t.length>1?'&nbsp;'.repeat(c.t.length*2):''}</span>`).join('')}</div><p class="tell pillow" role="status">${hintT||'Tap the letters in order. Watch out for fakes!'}</p><div class="tiles">${tiles.map((t,j)=>`<button data-do="tap ${j}" ${t.used?'disabled':''} ${bad>1&&t.t===part()[k]?.t&&!t.used?'style="background:var(--gold)"':''}>${esc(t.t)}</button>`).join('')}</div></div></div>`);
+ act={hear:()=>hear(x()),tap(j){if(k>=part().length)return;const t=tiles[j],c=part()[k];
+  if(t.t===c.t){t.used=1;k++;bad=0;hintT='';SFX.eat(k);if(k===part().length){beat();met(x().w);if(!miss)clean++;res[n]=miss?'b':'a';SFX.yes();hintT=`<b>${hotWord(x()).replace(/<mark/g,'<mark style="text-decoration:underline"')}</b>`;draw();later(()=>{if(++n<list.length)word();else finish(i,'potion',errs,clean,1)},1300);return}}
+  else{miss++;errs++;bad++;SFX.no();if(miss>2){res[n]='c';park(x().w);k=part().length;hintT=`It is <b>${esc(x().w)}</b>. We'll come back to that one.`;draw();cheer('skip');later(()=>{if(++n<list.length)word();else finish(i,'potion',errs,clean,1)},2600);return}hintT=c.hot?esc(LEVELS[x().l].chant):'Not that one yet. Say the word slowly.'}
   draw();if(bad)$('slots').classList.add('no')}};
  keyFn=q=>{const j=tiles.findIndex(t=>!t.used&&t.t.toLowerCase()===q);if(j>=0)act.tap(j)};word()};
 
@@ -180,11 +182,11 @@ V.cross=i=>{world(LEVELS[i].world);const {put,cells}=weave(choose(i,10,x=>x.w.le
  draw();hear(cur.x);tick1(cur)};
 
 /* ---------- Duel: spell from memory. i is a level, "due" for old words or "fix" for the words that need practice.
-   chk is a quick check of up to three Year 1 levels at once, three words from each, so a child who knows
+   chk is a quick check of up to three levels from earlier years at once, three words from each, so a child who knows
    them can skip the lessons. A level whose three words are all right first go is done.
    Miss 1 clears the wrong letters, miss 2 shows them faintly, miss 3 leaves the word for another day. ---------- */
-/* the next Year 1 levels that have not been checked, taught or beaten */
-const checkSet=i=>LEVELS.filter(l=>l.i>=i&&l.g===1&&!skip(l)&&!open(l.i)&&!lvl(l.i).chk&&!lvl(l.i).story).slice(0,3).map(l=>l.i);
+/* the next quick check levels that have not been checked, taught or beaten */
+const checkSet=i=>LEVELS.filter(l=>l.i>=i&&quick(l)&&!skip(l)&&!open(l.i)&&!lvl(l.i).chk&&!lvl(l.i).story).slice(0,3).map(l=>l.i);
 let DU=null;
 /* a check asks three words from each of three levels, and up to two old words that need another go */
 const checkWords=set=>{const d=today(),b=shuf(WORDS.filter(x=>!set.includes(x.l)&&status(x.w)==='needs'&&S.w[x.w].d<=d)).slice(0,2);return shuf([...set.flatMap(j=>shuf(LEVELS[j].w).slice(0,3)),...b])};

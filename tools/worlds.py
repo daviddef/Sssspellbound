@@ -1,4 +1,4 @@
-"""Render the six places with Blender's Cycles.  pip install bpy pillow
+"""Render the eight places with Blender's Cycles.  pip install bpy pillow
 usage: python tools/worlds.py OUT_DIR SIZE SAMPLES [index ...]
 Every place is rendered by day (w0), at sunset (w0e) and at night (w0n), with a mask (w0k) that tells scene.js what moves:
 red is water, green is leaves, blue is sky.
@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import monsters as M
 from monsters import lin, mat, bumpy, obj, ball, tube, lerp
 OUT, SIZE, SAMPLES = M.OUT, M.SIZE, M.SAMPLES
-IDS = [int(a) for a in sys.argv[4:]] or range(6)
+IDS = [int(a) for a in sys.argv[4:]] or range(8)
 R = random.Random(4)
 
 def noisy(m, col2, scale=4, strength=.3, bump_scale=30, dist=.05, detail=8):
@@ -377,6 +377,110 @@ def galaxy():
             a = k*1.05; h = s*R.uniform(.5, 1.1); r = .13*s; dx = math.cos(a)*.24*s; dy = math.sin(a)*.24*s; z = g(x, y); tl = .55; v = [(x+dx+math.cos(j*math.pi/3)*r, y+dy+math.sin(j*math.pi/3)*r, z-.15) for j in range(6)]+[(x+dx*(1+tl*2)+math.cos(j*math.pi/3)*r*1.1, y+dy*(1+tl*2)+math.sin(j*math.pi/3)*r*1.1, z+h*.8) for j in range(6)]+[(x+dx*(1.3+tl*2), y+dy*(1.3+tl*2), z+h*1.08)]
             obj('cr', v, [(j, (j+1) % 6, 6+(j+1) % 6, 6+j) for j in range(6)]+[(6+j, 6+(j+1) % 6, 12) for j in range(6)], cr[i % 3], False)
 
+def nodes(m):
+    """short names for building a material by hand"""
+    t = m.node_tree; N = t.nodes.new; K = t.links.new; b = t.nodes['Principled BSDF']
+    def ma(op, p_, q_=0.): k = N('ShaderNodeMath'); k.operation = op; [K(e, k.inputs[i]) if hasattr(e, 'links') else setattr(k.inputs[i], 'default_value', e) for i, e in enumerate((p_, q_))]; return k.outputs[0]
+    def rng(v_, a_, b_, c=0., d=1.): r_ = N('ShaderNodeMapRange'); r_.interpolation_type = 'SMOOTHSTEP'; K(v_, r_.inputs['Value']); [setattr(r_.inputs[k], 'default_value', q) for k, q in (('From Min', a_), ('From Max', b_), ('To Min', c), ('To Max', d))]; return r_.outputs[0]
+    def mix(f, a, c_): x = N('ShaderNodeMix'); x.data_type = 'RGBA'; [K(v, x.inputs[k]) if hasattr(v, 'links') else setattr(x.inputs[k], 'default_value', v) for k, v in (('Factor', f), ('A', a), ('B', c_))]; return x.outputs['Result']
+    def nz(s, st=(1, 1, 1), det=8): g = N('ShaderNodeNewGeometry'); q = N('ShaderNodeTexNoise'); q.inputs['Scale'].default_value = s; q.inputs['Detail'].default_value = det; mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = st; K(g.outputs['Position'], mp.inputs[0]); K(mp.outputs[0], q.inputs['Vector']); return q.outputs[0]
+    return b, N, K, ma, rng, mix, nz
+
+def molten(m, crack=False):
+    """lava: glowing orange with a dark crust that has broken into plates. crack: dark rock with only thin glowing lines"""
+    b, N, K, ma, rng, mix, nz = nodes(m); g = N('ShaderNodeNewGeometry'); wob = nz(1.1, det=4); v = N('ShaderNodeTexVoronoi'); v.feature = 'DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value = .8 if crack else 1.5
+    ad = N('ShaderNodeVectorMath'); ad.operation = 'ADD'; sc = N('ShaderNodeVectorMath'); sc.operation = 'SCALE'; sc.inputs['Scale'].default_value = .9; cb = N('ShaderNodeCombineXYZ'); K(wob, cb.inputs[0]); K(nz(1.3, (1, 1, 2), 4), cb.inputs[1]); K(cb.outputs[0], sc.inputs[0]); K(g.outputs['Position'], ad.inputs[0]); K(sc.outputs[0], ad.inputs[1]); mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, .62, 1); K(ad.outputs[0], mp.inputs[0]); K(mp.outputs[0], v.inputs['Vector'])
+    if crack: hot = ma('MULTIPLY', rng(v.outputs['Distance'], .004, .03, 1., 0.), rng(nz(.5, det=2), .5, .62))
+    else: hot = ma('MAXIMUM', rng(v.outputs['Distance'], .03, .2, 1., 0.), rng(nz(.8, det=3), .5, .72, 0., .95))
+    if crack: base_ = b.inputs['Base Color'].links[0].from_socket; K(mix(hot, (0, 0, 0, 1), lin('#ff5a10')), b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 2.4; return m
+    rp = N('ShaderNodeValToRGB'); K(ma('ADD', hot, ma('MULTIPLY', ma('SUBTRACT', nz(6), .5), .35)), rp.inputs[0]); e = rp.color_ramp.elements; e[0].position = .12; e[0].color = lin('#1c0c0a'); e[1].position = 1; e[1].color = lin('#ffd24a'); [setattr(e.new(p), 'color', lin(c)) for p, c in ((.34, '#7a1408'), (.62, '#ff4a0c'))]
+    K(rp.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1.9; b.inputs['Base Color'].default_value = lin('#1c0c0a')
+    for l in list(b.inputs['Base Color'].links): m.node_tree.links.remove(l)
+    return m
+
+def volcano():
+    base('#5d6fae', '#ffd3a0', (.6, .6, -.5), 3.6, (1, .84, .66), .75, '#f3a582', cloud='#ffe0cf', seed=7, clear=.47)
+    path = lambda y: .5+1.5*math.sin(y*.24+.2)*min(1, max(0, y-1)/6); W = lambda y: 1.25+.05*max(0, y); P = lambda x, y: min((W(y)-abs(x-path(y)))/W(y), (y-1.6)/1.2, (25-y)/3)+.16*noise.noise(Vector((x*1.1, y*1.1, 2)))
+    H = lambda x, y: .2*fbm(x, y, .45)+max(0, abs(x)-2.4)*.16+(.12*noise.noise(Vector((x*2.2, y*2.2, 1))) if y > -9 else 0)-.7*max(0, min(1, P(x, y)*2.6+.35))
+    rock_ = ground(noisy(mat('basalt', '#4a4148', .88), '#2a2429', 1.1, 1, 9, .14)); land(H, molten(rock_, True), 330)
+    m = ocean(lambda x, y: P(x, y)*4, '#1c0c0a', '#ff5a10', False, -.22, 9, .8, 26, .03, .5).data.materials[0]; molten(m); m.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 1
+    st = noisy(mat('rock', '#4d4349', .8), '#231d22', 2, 1, 8, .16)
+    # the mountain, with lava running down it
+    X, Y = 1.0, 46; v = []; f = []; n = 160; K = 90; R0 = 17; h = 15.5
+    for k in range(K+1):
+        t = k/K
+        for j in range(n):
+            a = 2*math.pi*j/n; q = Vector((math.cos(a)*1.6, math.sin(a)*1.6, t*2)); r = R0*((1-t)**1.35*.88+.12)*(1+.13*noise.noise(q*1.5)*(1-t*.6)+.05*noise.noise(Vector((a*9, t*1.5, 3)))*(1-t)); v.append((X+math.cos(a)*r, Y+math.sin(a)*r, t*h-.6+.35*noise.noise(Vector((a*3, 0, 1)))*t))
+    f = [(k*n+j, k*n+(j+1) % n, (k+1)*n+(j+1) % n, (k+1)*n+j) for k in range(K) for j in range(n)]; mt = noisy(mat('mount', '#6a5560', .95), '#3b2f38', .45, 1, 1.6, .6)
+    b, N, K_, ma, rng, mix, nz = nodes(mt); g = N('ShaderNodeNewGeometry'); sp = N('ShaderNodeSeparateXYZ'); K_(g.outputs['Position'], sp.inputs[0]); dx = ma('SUBTRACT', sp.outputs['X'], X); wav = ma('MULTIPLY', ma('SUBTRACT', nz(.35, (0.2, 0.2, 1), 4), .5), 7.); hot = None
+    for sl, wd, lo in ((.05, .62, 1.5), (-.42, .4, 5.), (.36, .36, 7.)):
+        c = ma('ADD', ma('MULTIPLY', ma('SUBTRACT', float(h), sp.outputs['Z']), sl), ma('MULTIPLY', wav, .32)); s = ma('MULTIPLY', rng(ma('ABSOLUTE', ma('SUBTRACT', dx, c)), wd*.4, wd, 1., 0.), rng(sp.outputs['Z'], lo, lo+3)); hot = s if hot is None else ma('MAXIMUM', hot, s)
+    hot = ma('MAXIMUM', hot, rng(sp.outputs['Z'], h-1.5, h-.7)); K_(mix(ma('MULTIPLY', hot, rng(nz(2.2), .3, .55, .45, 1.)), (0, 0, 0, 1), lin('#ff5c14')), b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 2.6
+    obj('mt', v, f, mt); ball('pool', (X, Y, h-1.1), (1.9, 1.9, .2), molten(mat('hot', '#ff6a18', .5)), 48)
+    ash = mat('ash', '#8a7078', 1, .3); ash2 = mat('ash', '#c79a8c', 1, .3); q = random.Random(9)
+    for k in range(46):
+        t = k/46; o = ball('puff', (X+t*6.5+q.uniform(-1, 1)*(.6+t*2.4), Y+q.uniform(-1, 1)*(1+t*2), h+.3+t*7.5+q.uniform(-.4, .4)), 1.0+t*2.3*q.uniform(.7, 1.1), ash if q.random() < .55 else ash2, 40)
+        for p in o.data.vertices: c = p.co.normalized(); p.co = p.co*(1+.28*noise.noise(c*2.2+Vector((k, 0, 0)))+.14*noise.noise(c*6+Vector((k, 3, 0))))
+    far = noisy(mat('mount', '#8a6f80', .95), '#5f4c5e', .5, .8, 1.6, .5)
+    for x, y, r, hh in [(-21, 58, 13, 8), (25, 60, 14, 9), (-34, 66, 16, 11)]: tube('far', [(x, y, -1), (x+.5, y, hh*.55), (x, y, hh)], [r, r*.42, r*.1], far, 60, 10)
+    # spikes of black glass, burnt trees and the first ferns to grow back
+    gl = mat('glass', '#17131c', .06, 0, 1)
+    for x, y, s, l in [(-2.3, 1.7, 1.0, -.25), (-2.6, 1.3, .65, -.4), (-2.0, 1.4, .5, .12), (2.7, 1.2, .95, .28), (3.05, 1.5, 1.35, .15), (2.35, 1.5, .5, -.1), (-5.2, 4.2, 1.9, -.3), (-4.7, 4, 1.2, .1), (5.6, 4.6, 2.0, .35), (6.2, 4.2, 1.3, .5)]:
+        z = H(x, y); n_ = 5; v = [(x+math.cos(j*2*math.pi/n_+s)*.24*s, y+math.sin(j*2*math.pi/n_+s)*.24*s, z-.2) for j in range(n_)]+[(x+l*.6+math.cos(j*2*math.pi/n_+s)*.17*s, y+math.sin(j*2*math.pi/n_+s)*.17*s, z+.9*s) for j in range(n_)]+[(x+l, y, z+1.6*s)]; obj('spike', v, [(j, (j+1) % n_, n_+(j+1) % n_, n_+j) for j in range(n_)]+[(n_+j, n_+(j+1) % n_, 2*n_) for j in range(n_)], gl, False)
+    char = trunk_mat('#2b2426', '#15100f'); q = random.Random(3)
+    def burnt(p, d, l, r, k):
+        e = p+d*l; m_ = p.lerp(e, .5)+Vector((q.uniform(-.08, .08), 0, 0))*l; tube('br', [p, m_, e], [r, r*.75, r*.5], char, 12, 6)
+        if k < 4:
+            for s in range(2+(k == 0)): burnt(p.lerp(e, q.uniform(.6, 1)), (d+Vector((q.uniform(-.9, .9), q.uniform(-.5, .5), q.uniform(-.05, .4)))).normalized(), l*q.uniform(.5, .72), r*.5, k+1)
+    for x, y, h_ in [(-3.6, 2.6, 2.0), (4.2, 3.0, 2.2), (-6.8, 7.5, 2.8), (7.6, 9, 3)]: burnt(Vector((x, y, H(x, y)-.1)), Vector((.06, 0, 1)).normalized(), h_, .15*h_/2, 0)
+    G = [green('#4f7a34'), green('#6f9a3c')]
+    for x, y, n_, z in [(-3.3, .9, 14, .6), (3.7, .7, 14, .65), (-4.9, 1.8, 14, .7), (5.2, 2, 14, .75), (-2.9, 3.4, 12, .5)]: fern((x, y, H(x, y)), n_, z, G)
+    for i, (x, y, r) in enumerate([(-1.9, .7, .22), (-3.7, .2, .4), (2.2, .6, .24), (4.4, .5, .45), (-1.7, 4.4, .4), (3.2, 5.6, .5), (-7.5, 10, 1.3), (8, 12, 1.6), (2.0, -3.9, .13), (-1.8, -4.4, .11)]): rock((x, y, H(x, y)), r, st, .75, i+31)
+    L = bpy.data.lights.new('p', 'POINT'); L.energy = 30; L.color = (1, .4, .12); L.shadow_soft_size = 1; o = bpy.data.objects.new('p', L); o.location = (.6, 5, 1.2); bpy.context.collection.objects.link(o)
+
+def box(x0, y0, z0, x1, y1, z1, m, name='box'):
+    v = [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]; return obj(name, v, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], m, False)
+
+def windows(col, lamp, w=.42, h=.5, lit=.4):
+    """a glass tower: rows of windows, some of them lit"""
+    m = mat('glow', col, .12, 0, .3, .55); b, N, K, ma, rng, mix, nz = nodes(m); g = N('ShaderNodeNewGeometry'); s = N('ShaderNodeSeparateXYZ'); K(g.outputs['Position'], s.inputs[0]); u = ma('DIVIDE', ma('ADD', s.outputs['X'], s.outputs['Y']), w); z = ma('DIVIDE', s.outputs['Z'], h); cb = N('ShaderNodeCombineXYZ'); K(ma('FLOOR', u), cb.inputs[0]); K(ma('FLOOR', z), cb.inputs[1]); wn = N('ShaderNodeTexWhiteNoise'); K(cb.outputs[0], wn.inputs['Vector'])
+    pane = ma('MULTIPLY', ma('LESS_THAN', ma('ABSOLUTE', ma('SUBTRACT', ma('FRACT', u), .5)), .4), ma('LESS_THAN', ma('ABSOLUTE', ma('SUBTRACT', ma('FRACT', z), .5)), .36)); on = ma('MULTIPLY', pane, ma('LESS_THAN', wn.outputs['Value'], lit)); K(mix(pane, lin('#2a3340'), lin(col)), b.inputs['Base Color']); K(mix(on, (0, 0, 0, 1), [c*.38 for c in lin(lamp)[:3]]+[1]), b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .7; return m
+
+def city():
+    base('#2f7fd0', '#dff0f8', (.6, .6, -.55), 4, (1, .95, .86), .9, '#9fd0ee', seed=9, clear=.52)
+    # a square with a canal running into the city
+    can = lambda x, y: min(1.9-abs(x-.2), (y-1.9), (60-y)); pv = mat('paving', '#b9bfc6', .5); b, N, K, ma, rng, mix, nz = nodes(pv); g = N('ShaderNodeNewGeometry'); br = N('ShaderNodeTexBrick'); br.inputs['Scale'].default_value = 1.1; br.inputs['Color1'].default_value = lin('#aeb6bf'); br.inputs['Color2'].default_value = lin('#8f99a5'); br.inputs['Mortar'].default_value = lin('#4b5563'); br.inputs['Mortar Size'].default_value = .012; K(g.outputs['Position'], br.inputs['Vector']); K(mix(rng(nz(1.4), .35, .7, 0., .35), br.outputs['Color'], lin('#6d7682')), b.inputs['Base Color']); K(rng(nz(2.5), .35, .65, .22, .6), b.inputs['Roughness'])
+    for x0, y0, x1, y1 in [(-60, -9, 60, 1.9), (-60, 1.9, -1.7, 70), (2.1, 1.9, 60, 70)]: box(x0, y0, -1.2, x1, y1, 0, pv)
+    ocean(lambda x, y: max(.6, can(x, y))*3, '#0c4a66', '#2f8fa8', False, -.32, 5, 1.9, 60, .012, .35)
+    edge = mat('edge', '#d9dee4', .4); cy = mat('glow', '#39e6ff', .3, emit=2); pk = mat('glow', '#ff4fc3', .3, emit=2); ye = mat('glow', '#ffc93c', .3, emit=2); lime = mat('glow', '#9dff57', .3, emit=2); steel = mat('steel', '#8d99a8', .25, metal=1); dk = mat('dark', '#232b38', .35, 0, .4, .4)
+    for x in (-1.78, 2.02): box(x-.07, 1.85, 0, x+.21, 60, .14, edge); box(x+(.2 if x < 0 else -.09), 1.85, .02, x+(.23 if x < 0 else -.06), 60, .06, cy)
+    box(-1.85, 1.75, 0, 2.23, 1.95, .14, edge)
+    T = [windows('#3f7fae', '#ffd98a'), windows('#5a6fae', '#8fe8ff', .5, .55, .3), windows('#4a9a9a', '#fff0c0', .36, .42, .34), windows('#8a6fae', '#ffb0e0', .46, .6, .34)]; q = random.Random(12)
+    def tower(x, y, w, d, h, m, neon, top=0):
+        box(x-w, y-d, 0, x+w, y+d, h, m)
+        for sx in (-1, 1): box(x+sx*w-.05, y-d-.05, 0, x+sx*w+.05, y-d+.02, h+.1, neon)
+        box(x-w-.05, y-d-.06, h, x+w+.05, y-d+.02, h+.14, neon); box(x-w*.8, y-d*.8, h, x+w*.8, y+d*.8, h+.5, dk)
+        if top == 1: tube('mast', [(x, y, h), (x, y, h+1.4), (x, y, h+3)], [.12, .07, .02], steel, 12, 3); ball('tip', (x, y, h+3), .13, pk, 16)
+        if top == 2: box(x-w*.55, y-d*.55, h+.5, x+w*.55, y+d*.55, h+2.4, m); box(x-w*.55, y-d*.58, h+2.4, x+w*.55, y-d*.5, h+2.55, neon)
+        if top == 3: ball('dome', (x, y, h+.4), (w*.8, d*.8, w*.7), m, 48)
+    for x, y, w, d, h, m, n, t in [(-4.9, 12, 1.4, 1.6, 7.5, 0, pk, 1), (5.4, 13, 1.5, 1.6, 9, 1, cy, 2), (-8.6, 16, 1.8, 2, 11.5, 1, cy, 3), (9.4, 17, 1.8, 2, 10, 2, lime, 1), (-5.4, 22, 1.7, 2, 13, 2, ye, 2), (5.8, 24, 1.8, 2, 14.5, 3, pk, 1), (-11, 28, 2.4, 2, 17, 3, pk, 1), (12, 30, 2.4, 2, 19, 0, ye, 2), (-5.2, 36, 2, 2, 19, 0, cy, 1), (6.4, 40, 2.2, 2, 18, 2, cy, 3), (-14, 44, 3, 2, 23, 1, ye, 2), (17, 46, 3, 2, 25, 3, lime, 1), (.4, 68, 2.6, 2, 27, 1, pk, 1), (-7, 60, 2.6, 2, 24, 3, lime, 3), (8, 62, 2.6, 2, 26, 0, ye, 2)]: tower(x, y, w, d, h, T[m], n, t)
+    for x, y in [(-3.0, 9.8), (3.7, 10.4)]: box(x-.75, y-1, 0, x+.75, y+1, 2.6, dk); box(x-.6, y-1.04, .3, x+.6, y-1, 1.5, T[0]); box(x-.78, y-1.3, 1.75, x+.78, y-.95, 1.85, pk if x < 0 else lime)
+    # signs: a snake, stars and bars, no words to read
+    tube('sg', [(-3.55, 10.36, 6.4+0), (-3.2, 10.34, 5.9), (-3.95, 10.34, 5.3), (-3.2, 10.34, 4.7), (-3.9, 10.34, 4.1), (-3.5, 10.34, 3.6)], [.1, .1, .1, .1, .08, .03], lime, 12, 10); ball('hd', (-3.6, 10.3, 6.45), (.2, .12, .15), lime, 20)
+    for k in range(4): tube('st', [(4.6+k*.55, 11.35, 6.9-.0), (4.6+k*.55, 11.35, 6.3-k*.35), (4.6+k*.55, 11.35, 5.7-k*.5)], [.08]*3, ye, 8, 3)
+    # flying cars and a rail between the towers
+    tube('rail', [(-14, 20, 5.6), (-5, 19, 5.2), (5, 19, 5.2), (14, 20, 5.6)], [.16]*4, steel, 12, 14); 
+    for k, c in enumerate((pk, cy, pk)): ball('train', (-2.6+k*1.5, 18.9, 5.62), (.72, .32, .3), edge, 32); box(-3.1+k*1.5, 18.56, 5.6, -2.1+k*1.5, 18.6, 5.76, T[0]); 
+    for x, y, z, c, s in [(-1.6, 15, 8.6, '#ff6a3c', 1), (2.6, 22, 10.6, '#3cc8ff', -1), (.4, 30, 14.5, '#ffd23f', 1)]:
+        p = mat('car', c, .12, 0, 1, .3); ball('car', (x, y, z), (.72, .34, .2), p, 40); ball('cab', (x-.05*s, y, z+.16), (.36, .26, .2), mat('cab', '#14202e', .05, 0, 1), 32); ball('li', (x+.68*s, y-.1, z), .07, ye, 12); ball('li', (x-.68*s, y-.1, z), .07, pk, 12); ball('jet', (x, y, z-.2), (.4, .22, .05), cy, 20)
+    # trees in glowing pots, and lamps
+    bark = trunk_mat('#6b5a4c', '#463a32'); G = [green('#3f8f4a'), green('#5aa84a'), green('#2f7544')]; F = [green('#4f9a50'), green('#357a44')]
+    for x, y, h, sd in [(-3.7, 2.7, 3.0, 1), (4.1, 2.9, 3.1, 2), (-6.5, 6, 3.8, 3), (6.9, 6.4, 3.9, 4), (-3.4, 15.5, 3, 5), (3.9, 16.5, 3, 6)]:
+        tube('pot', [(x, y, 0), (x, y, .3), (x, y, .55)], [.62, .72, .74], dk, 40, 4); tube('ri', [(x, y, .5), (x, y, .56)], [.76, .76], cy if sd % 2 else pk, 40, 1); broad(x, y, .5, h, .7, bark, G, 18000, .15, .13, sd)
+    for x, y in [(-2.6, 1.4), (2.9, 1.3), (-4.9, .9), (5.3, 1.0)]: tube('pot', [(x, y, 0), (x, y, .2), (x, y, .34)], [.3, .36, .37], edge, 32, 4); fern((x, y, .32), 14, .62, F)
+    for x, y in [(-2.25, 3.2), (2.6, 3.4), (-2.3, 7.5), (2.7, 7.7)]:
+        s = 1 if x < 0 else -1; tube('post', [(x, y, 0), (x, y, 1.3), (x+.1*s, y, 1.9), (x+.45*s, y, 2.0)], [.05, .04, .035, .03], steel, 12, 8); ball('lamp', (x+.5*s, y, 1.97), (.17, .12, .05), ye, 20); L = bpy.data.lights.new('p', 'POINT'); L.energy = 26; L.color = (.6, .85, 1); L.shadow_soft_size = .1; o = bpy.data.objects.new('p', L); o.location = (x+.5*s, y-.1, 1.85); bpy.context.collection.objects.link(o)
+
 def mask():
     """flat colours for scene.js: red water, green leaves, blue sky"""
     sc = bpy.context.scene; sc.cycles.samples = 6; sc.cycles.use_denoising = False; sc.view_settings.view_transform = 'Raw'; sc.view_settings.look = 'None'; sc.view_settings.exposure = 0; k = SIZE and 480/sc.render.resolution_x; sc.render.resolution_percentage = max(1, int(100*min(1, k)))
@@ -389,15 +493,15 @@ if __name__ == '__main__':
     import time
     os.makedirs(OUT, exist_ok=True)
     for i in IDS:
-        # 0-5: the places. 10-15: their ground from above, for the snake game. 20-25: a rock for each.
-        # 30-35: the places in a tall shape for phones, with the ground starting near the middle. 40: the cauldron.
+        # 0-7: the places. 10-17: their ground from above, for the snake game. 20-27: a rock for each.
+        # 30-37: the places in a tall shape for phones, with the ground starting near the middle. 40: the cauldron.
         t = time.time(); w = i % 10; R.seed(4+w); sc = bpy.context.scene; name = f'{"wbrpc"[i//10]}{w}'
-        if i < 20 or 30 <= i < 36: [beach, jungle, desert, frost, castle, galaxy][w]()
+        if i < 20 or 30 <= i < 38: [beach, jungle, desert, frost, castle, galaxy, volcano, city][w]()
         if 10 <= i < 20:
             for o in list(bpy.data.objects):
                 if o.type == 'MESH' and o.name.split('.')[0] in ('st', 'shell', 'slab'): bpy.data.objects.remove(o)
             c = bpy.context.scene.camera; c.data.type = 'ORTHO'; c.data.ortho_scale = 4.6; c.location = (0, -2.9, 6); c.rotation_euler = (0, 0, 0)
-        if 30 <= i < 36:
+        if 30 <= i < 38:
             sc = bpy.context.scene; sc.render.resolution_x = SIZE; sc.render.resolution_y = int(SIZE*1.7); c = sc.camera; c.data.sensor_fit = 'HORIZONTAL'; c.data.lens = 48; c.data.shift_y = -.44; c.rotation_euler = (math.radians(90), 0, 0)
         if i == 40:
             base('#cfe8ff', '#ffffff', (.45, .5, -.9), 3.2); sc = bpy.context.scene; sc.render.film_transparent = True; pot = bumpy(mat('pot', '#3a4252', .32, 0, .4, .55), 5, .12); n = 96
@@ -410,14 +514,14 @@ if __name__ == '__main__':
             for a in (.9, 2.2, 3.9, 5.4): tube('leg', [(math.cos(a)*.85, math.sin(a)*.85, .2), (math.cos(a)*1.1, math.sin(a)*1.1, -.1), (math.cos(a)*1.2, math.sin(a)*1.2, -.32)], [.16, .13, .15], pot)
             for s_ in (-1, 1): tube('ring', [(s_*1.25, 0, 1.4), (s_*1.6, -.05, 1.3), (s_*1.62, -.05, .95), (s_*1.3, 0, .85)], [.06]*4, mat('brass', '#e0a83a', .25, metal=1), 16, 10)
             c = sc.camera; c.data.lens = 62; c.location = (0, -6.4, 3.5); c.rotation_euler = (math.radians(67), 0, 0)
-        if 20 <= i < 26:
-            base('#cfe8ff', '#ffffff', (.45, .5, -.9), 3.4); bpy.context.scene.render.film_transparent = True; a, b = [('#c9b397', '#93806c'), ('#8f9a7a', '#5d7d3c'), ('#c9743c', '#9a4f28'), ('#dff4ff', '#9fd0ee'), ('#8d80bd', '#5f5394'), ('#b9a8ee', '#7f6cc4')][w]
+        if 20 <= i < 28:
+            base('#cfe8ff', '#ffffff', (.45, .5, -.9), 3.4); bpy.context.scene.render.film_transparent = True; a, b = [('#c9b397', '#93806c'), ('#8f9a7a', '#5d7d3c'), ('#c9743c', '#9a4f28'), ('#dff4ff', '#9fd0ee'), ('#8d80bd', '#5f5394'), ('#b9a8ee', '#7f6cc4'), ('#8a7680', '#ff7a30'), ('#7fd8ee', '#4a7fd0')][w]
             rock((0, 0, 0), 1, noisy(mat('rock', a, .85), b, 1.6, .7, 5, .16), .85, w+3); c = bpy.context.scene.camera; c.data.lens = 60; c.location = (0, -4.2, 4.2); c.rotation_euler = (math.radians(45), 0, 0)
         if i >= 30: DAY['moon'] = (-.05, .95, .2)    # a phone shows less sky
         def shot(tag):
             bpy.context.scene.render.filepath = f'{OUT}/{name}{tag}.png'; bpy.ops.render.render(write_still=True); print('done', name+tag, round(time.time()-t, 1), flush=True)
         shot('')
-        if i < 6 or i >= 30 and i < 36:
+        if i < 8 or i >= 30 and i < 38:
             for tag, when in (('e', 'dusk'), ('n', 'night')):
                 if os.environ.get('ONLY', 'en').find(tag) >= 0: sky(when, DAY); shot(tag)
             mask(); shot('k')

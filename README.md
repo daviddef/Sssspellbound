@@ -1,6 +1,6 @@
 # Sssspellbound
 
-A spelling game for Year 2 children, with a Year 1 refresh first and Year 3 words at the end. Plain JavaScript with no build step. Serve the folder (for example `python3 -m http.server`) and open `index.html`. Opened straight from disk, the game works but the recordings do not load.
+A spelling game for children in Years 1 to 5. Plain JavaScript with no build step. Serve the folder (for example `python3 -m http.server`) and open `index.html`. Opened straight from disk, the game works but the recordings do not load.
 
 | File | What it holds |
 | --- | --- |
@@ -12,7 +12,7 @@ A spelling game for Year 2 children, with a Year 1 refresh first and Year 3 word
 | `snake3d.js` | Sssid, his skins, hats and reactions, his eggs and the babies |
 | `scene.js` | The living places: moving water, trees and sky, day turning to night, and the animals that cross. `LIVE` says who lives where |
 | `art.js` | The monster and place pictures, small flat drawings, and the babies' names, tricks and colours |
-| `img/` | Pictures of the 50 monsters (`m`), six places (`w` wide, `p` tall), each by day, at sunset (`e`), at night (`n`) and with a mask of what moves (`k`), snake boards (`b`), rocks (`r`), animals (`a`, eight steps side by side) and the cauldron (`c0`). An `x` after a monster's number is its blink and surprise faces side by side. Made by `tools/` |
+| `img/` | Pictures of the 95 monsters (`m`), eight places (`w` wide, `p` tall), each by day, at sunset (`e`), at night (`n`) and with a mask of what moves (`k`), snake boards (`b`), rocks (`r`), animals (`a`, eight steps side by side) and the cauldron (`c0`). An `x` after a monster's number is its blink and surprise faces side by side. Made by `tools/` |
 | `voice/`, `voice.js` | Recordings, and where each clip starts. Made by `tools/` |
 | `tools/voice.py`, `tools/sfx.py` | Make the recordings and sound effects. Run them again after changing words or stories |
 | `tools/monsters.py`, `tools/worlds.py`, `tools/critters.py`, `tools/pack.py` | Model and render the pictures with Blender, then shrink them into `img/` |
@@ -46,9 +46,9 @@ Three finished games make Sssid's egg ready, and it hatches into a baby snake to
 
 The clock is off until a child taps it. Running out of time never counts as a mistake.
 
-Play starts with quick checks of Year 1 words, three levels at a time. A level is skipped when its three words are all right first go, and taught when they are not.
+Each child has a school year, set when they are added or under Grown-ups, Settings. Play starts with quick checks of the words from the year before (Years 3 and 4 for a Year 5 child), three levels at a time. A level is skipped when its three words are all right first go, and taught when they are not. The map and word book show the levels from there up to the year after the child's own.
 
-There are 477 words in 50 levels: 224 in Year 1, 218 in Year 2 and 35 in Year 3. The years follow the family's own plan. The words also cover five school lists: Little Learners Love Literacy heart words (stages 1 to 6), Mrs Learning Bee set 4, the InitiaLit tricky words, and the University of Florida (UFLI) heart word cards. `ORDER` in `words.js` sets the order.
+There are 957 words in 95 levels: 224 in Year 1, 218 in Year 2, 180 in Year 3, 157 in Year 4 and 178 in Year 5. Years 1, 2 and the start of Year 3 follow the family's own plan. The rest are picked to practise the spelling skills that the Australian Curriculum (version 9) sets for Years 3 to 5: prefixes and suffixes, rules for adding endings, homophones, less common letter patterns, plurals and word origins. The Sound Waves scope and sequence helped to place each pattern in a year. The first two years also cover five school lists: Little Learners Love Literacy heart words (stages 1 to 6), Mrs Learning Bee set 4, the InitiaLit tricky words, and the University of Florida (UFLI) heart word cards. `ORDER` in `words.js` sets the order.
 
 Progress is saved in the browser. When the page runs as a Claude artifact, it is also saved to the signed-in account. Elsewhere, Settings under Grown-ups can save a copy to a file and load it again.
 

@@ -6,7 +6,7 @@ from PIL import Image, ImageFilter
 mon, world, small, crit = sys.argv[1:5]; out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'img'); os.makedirs(out, exist_ok=True)
 DARK = {'r3': (.42, .56, .74), 'r4': (.72, .72, .72), 'r5': (.45, .42, .6)}
 def save(im, name, q): im.save(f'{out}/{name}.webp', quality=q, method=4)
-for i in range(50):
+for i in range(95):
     if not os.path.exists(f'{mon}/{i}-wow.png'): continue
     P = [Image.open(f'{mon}/{i}-{p}.png').convert('RGBA') for p in ('idle', 'blink', 'wow')]
     b = [p.getchannel('A').point(lambda a: 255 if a > 12 else 0).getbbox() for p in P]; x0, y0, x1, y1 = min(q[0] for q in b), min(q[1] for q in b), max(q[2] for q in b), max(q[3] for q in b)
@@ -15,7 +15,7 @@ for i in range(50):
 def night(im):
     """moonlight: dark places turn blue and a little brighter, lamps and windows stay warm"""
     a = np.asarray(im.convert('RGB'), np.float32)/255; l = (a*[.3, .55, .15]).sum(2, keepdims=True); warm = np.clip((a[..., :1]-.55)/.25, 0, 1); b = (a*.5+l*np.array([.42, .62, 1.05])*.5)*1.25+np.array([.008, .018, .045]); return Image.fromarray((np.clip(b*(1-warm)+a*warm, 0, 1)*255).astype(np.uint8))
-for n in [a+str(i)+t for a in 'wp' for i in range(6) for t in ('', 'e', 'n', 'k')]:
+for n in [a+str(i)+t for a in 'wp' for i in range(8) for t in ('', 'e', 'n', 'k')]:
     f = f'{world}/{n}.png'
     if not os.path.exists(f): continue
     im = Image.open(f).convert('RGB')
@@ -25,9 +25,9 @@ for n in [a+str(i)+t for a in 'wp' for i in range(6) for t in ('', 'e', 'n', 'k'
         im = night(im) if n[-1] == 'n' else im
         if n[1] == '1' and n[-1] in 'en': im = im.point([int(255*(v/255)**.72) for v in range(256)]*3)    # it is dark under the trees
         save(im, n, 76)
-for i in range(11):
+for i in range(13):
     if os.path.exists(f'{crit}/a{i}.png'): save(Image.open(f'{crit}/a{i}.png'), f'a{i}', 80)
-for d, names in ((small, ['b%d' % i for i in range(6)]+['r%d' % i for i in range(6)]+['c0']),):
+for d, names in ((small, ['b%d' % i for i in range(8)]+['r%d' % i for i in range(8)]+['c0']),):
     for n in names:
         if os.path.exists(f'{d}/{n}.png'):
             im = Image.open(f'{d}/{n}.png').convert('RGBA' if n[0] in 'rc' else 'RGB')

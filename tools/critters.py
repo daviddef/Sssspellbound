@@ -100,7 +100,29 @@ def ufo(t):
     for s in (-1, 1): eye((s*.1+.03, -.18, z+.48), .075); tube('at', [(s*.08, 0, z+.62), (s*.16, 0, z+.76)], [.018, .03], g, 10)
     tube('sm', [(-.06, -.225, z+.36), (.02, -.24, z+.33), (.1, -.22, z+.36)], [.012]*3, mat('k', '#1d3a10'), 8)
     for k in range(12): q = k*2*PI/12+a/12*2; on = (k+int(t*8)) % 2; ball('l', (1.0*C(q), 1.0*S(q), z-.06), .075, mat('lt', ['#ffcf3f', '#ff5fa2'][on], .3, emit=6 if on else 1.5), 16)
-ALL = [crab, dolphin, gull, frog, butterfly, tortoise, weed, penguin, ghost, bat, ufo]
+def dragon(t):
+    """a small dragon with a flame in its mouth"""
+    a = t*2*PI; f = S(a); z = 1.0-.12*f; b = bumpy(noisy(mat('b', '#c8321f', .35, .1, .4), '#8f1a14', 5, .4, 26), 16, .3); y_ = mat('y', '#ffc24a', .4, .2, .2); w = mat('w', '#ff7a2c', .45, .4); bone = mat('bn', '#ffe9c0', .3, .2, .3)
+    tube('bd', [(-1.4, 0, z-.12+.12*S(a-1.6)), (-1.05, 0, z-.1+.08*S(a-1)), (-.45, 0, z), (.15, -.02, z+.02), (.6, -.04, z+.2), (.85, -.05, z+.34)], [.02, .09, .25, .27, .16, .17], b, 40, 10); tube('be', [(-.5, -.12, z-.08), (.1, -.14, z-.08), (.55, -.13, z+.1)], [.15, .19, .1], y_, 28)
+    plate('tl', [(-1.35, 0, z-.1+.12*S(a-1.6)), (-1.56, 0, z+.08+.14*S(a-1.8)), (-1.7, 0, z-.12+.14*S(a-1.8)), (-1.52, 0, z-.28+.14*S(a-1.8))], w); ball('h', (.98, -.06, z+.42), (.25, .2, .19), b, 44); ball('sn', (1.2, -.07, z+.36), (.17, .14, .11), b, 36); eye((1.02, -.23, z+.49), .075, (.6, -.8, .1))
+    for s in (-1, 1): tube('hn', [(.88, s*.1-.05, z+.55), (.74, s*.13-.05, z+.72), (.6, s*.14-.05, z+.78)], [.05, .035, .006], bone, 12); tube('lg', [(-.25, s*.15, z-.18), (-.35, s*.17, z-.4), (-.5, s*.17, z-.45)], [.09, .06, .03], b, 14)
+    for k in range(7): x = -.95+k*.24; tube('sp', [(x, 0, z+.02+.23*S((k+1)/8*PI)), (x-.1, 0, z+.16+.23*S((k+1)/8*PI))], [.05, .006], y_, 8, 2)
+    for s in (-1, 1): h = .75*f+.1; r = Vector((.12, s*.12, z+.2)); e = r+Vector((-.2, s*.25, h*.75+.2)); p = e+Vector((-.45, s*.2, h*.3-.05)); plate('wg', [r, e, p, e+Vector((-.35, 0, -.4-.1*h)), r+Vector((-.42, 0, .1)), r+Vector((-.4, 0, -.06))], w, .03); tube('bo', [r, e, p], [.05, .04, .012], b, 10)
+    k = .8+.2*S(a*2); fl = mat('fl', '#ff8a1c', .5, emit=4); fi = mat('fi', '#ffe36a', .5, emit=6); tube('fi', [(1.34, -.07, z+.33), (1.5, -.07, z+.33), (1.5+.25*k, -.07, z+.36)], [.03, .085*k, .005], fl, 16); ball('f2', (1.46, -.11, z+.33), (.08, .04, .04), fi, 16)
+def robot(t):
+    """a delivery robot with four propellers and a parcel"""
+    a = t*2*PI; z = 1.05+.05*S(a); wh = mat('m', '#eef3f8', .18, 0, .8, .1); d = mat('d', '#26303f', .25, 0, .5, .5); cy = mat('cy', '#39e6ff', .3, emit=4); pk = mat('pk', '#ff4fc3', .3, emit=3.5)
+    ball('b', (0, 0, z), (.55, .42, .34), wh, 64); ball('v', (.12, -.2, z+.03), (.36, .26, .2), d, 48)
+    for s in (-1, 1): ball('ey', (.16+s*.13, -.44, z+.05), (.055, .03, .05 if t not in (.5,) else .01), cy, 20)
+    tube('sm', [(.08, -.445, z-.06), (.16, -.455, z-.09), (.24, -.445, z-.06)], [.012]*3, cy, 8)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            e = (sx*.92, sy*.35, z+.26); tube('ar', [(sx*.4, sy*.2, z+.12), (sx*.7, sy*.3, z+.2), e], [.06, .045, .05], d, 14); ball('mo', e, (.085, .085, .1), wh, 20); ball('li', (e[0], e[1]-.02, e[2]-.12), .04, pk if sx < 0 else cy, 12); q = a*2+sx+sy; bl = mat('bl', '#9fb0c4', .3, 0, .4, .3)
+            for k in (0, PI): tube('pr', [e[:2]+(z+.37,), (e[0]+C(q+k)*.2, e[1]+S(q+k)*.2, z+.38), (e[0]+C(q+k)*.38, e[1]+S(q+k)*.38, z+.37)], [.03, .045, .01], bl, 8)
+    tube('an', [(0, 0, z+.3), (-.04, 0, z+.5), (-.08, 0, z+.62)], [.02, .015, .015], d, 8); ball('at', (-.08, 0, z+.65), .05, pk, 14); box = mat('bx', '#c98f4a', .8); tp = mat('tp', '#ff4fc3', .4)
+    for s in (-1, 1): tube('st', [(s*.2, 0, z-.28), (s*.2, 0, z-.5)], [.015, .015], d, 8, 2)
+    for m_, x0, x1, y0 in ((box, -.3, .3, .24), (tp, -.05, .05, .247)): v = [(x, y, zz) for x in (x0, x1) for y in (-y0, y0) for zz in (z-.88, z-.47+(.005 if m_ is tp else 0))]; obj('bx', v, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], m_, False)
+ALL = [crab, dolphin, gull, frog, butterfly, tortoise, weed, penguin, ghost, bat, ufo, dragon, robot]
 
 def scene(up):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = SAMPLES; c.use_denoising = True; c.max_bounces = 5; sc.render.resolution_x = int(SIZE*1.5); sc.render.resolution_y = SIZE; sc.render.film_transparent = True; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = .15

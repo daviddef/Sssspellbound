@@ -4,10 +4,14 @@ Each monster is built from its number, so the same number always gives the same 
 import bpy, bmesh, math, random, sys, os
 from mathutils import Vector
 OUT, SIZE, SAMPLES = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-IDS = [int(a) for a in sys.argv[4:]] or range(50)
+IDS = [int(a) for a in sys.argv[4:]] or range(95)
 # fur, belly, accent (horns, spots, feet)
 COL = [('#ff6a2b','#ffc58a','#7a2a10'),('#12b5a0','#a8f0dc','#0b5a66'),('#ec3f83','#ffb8d0','#6b1040'),('#ffb81f','#fff0b0','#a8560a'),('#5d6cff','#c3caff','#262a86'),
        ('#7ccf2e','#e6f8a8','#2f6a18'),('#a653e0','#e6c4ff','#4a1a78'),('#29a9ec','#c0ecff','#114a86'),('#f2483e','#ffc4b0','#6e1414'),('#f4efe2','#ffffff','#5b6b80')]
+
+# 50 and up are for the older years: deep colours, glowing spots and more teeth
+COL2 = [('#2b3f8f','#7fb4ff','#39e6ff'),('#1f6f5c','#8ff0c8','#b6ff3c'),('#8f1f3a','#ff9a8a','#ffb02e'),('#3a3f4a','#a9b4c4','#ff4fa8'),('#5a2a94','#c79aff','#4ff0ff'),
+        ('#b5470f','#ffc07a','#ffe14a'),('#14657f','#8fe6f0','#ff7a3c'),('#6b7a1f','#e2ee90','#ff5fd0'),('#a02a78','#ffb0dc','#7dff6a'),('#d9dfe8','#ffffff','#5aa8ff')]
 
 def lin(h, a=1):
     c = [int(h[i:i+2], 16)/255 for i in (1, 3, 5)]
@@ -74,10 +78,10 @@ def width(shape, t):
     return 0
 
 def build(i, pose):
-    rnd = random.Random(i*77+5); A, B, C = COL[i % 10 if i < 50 else 9]; shape = (i*3+i//10) % 4; H = HEIGHT[shape]
+    rnd = random.Random(i*77+5); old = i >= 50; A, B, C = (COL2 if old else COL)[i % 10]; shape = (i*3+i//10) % 4; H = HEIGHT[shape]
     furry = i % 5 not in (1, 3); horn = (i*5+2+i//7) % 6; eyes = [1, 2, 3, 2, 2][(i*7+1+i//5) % 5]; wow = pose == 'wow'; shut = pose == 'blink'
     fur = mat('fur', A, .55, .15); skin = bumpy(mat('skin', A, .32, .35, .35), 9 if i % 2 else 14, .35); base = fur if furry else skin
-    bel = mat('belly', B, .5, .3); acc = mat('acc', C, .45, .1, .2); bone = bumpy(mat('bone', '#fbeed0', .35, .3, .2), 3, .1); dark = mat('mouth', '#4a0a1c', .5, .2); gum = mat('tongue', '#ff5f7c', .3, .5, .4)
+    bel = mat('belly', B, .5, .3); acc = mat('acc', C, .45, .1, .2, emit=.7 if old else 0); bone = bumpy(mat('bone', '#fbeed0', .35, .3, .2), 3, .1); dark = mat('mouth', '#4a0a1c', .5, .2); gum = mat('tongue', '#ff5f7c', .3, .5, .4)
     white = mat('white', '#ffffff', .08, 0, 1); tooth = mat('tooth', '#fffaf0', .2, .3, .5)
     # body, as a smooth lathe
     N, R = 112, 90; v = []; f = []
@@ -106,7 +110,7 @@ def build(i, pose):
         x = c.x/mw; z = (c.z-mz)/mh-(.55 if not wow else .1375)*x*x; z = z/.25 if not wow and z > 0 else z; q = x*x+((c.y-mp.y-.02)/.34)**2+z*z; return q
     for q in body.data.polygons: q.material_index = 1 if abs(inside(q.center)-1) < .22 and q.normal.dot(Vector((q.center.x, q.center.y-mp.y-.02, q.center.z-mz))) < 0 and abs(q.center.x) < mw*1.02 else 0
     top = lambda x: mz+(mh*(.95 if wow else .25)*math.sqrt(max(0, 1-(x/mw)**2))+.55*(x/mw)**2*mh*(1 if not wow else .25))
-    for s in ([-1, 1] if i % 3 else [-1.5, -.5, .5, 1.5]):
+    for s in ([-1.7, -.85, 0, .85, 1.7] if old and i % 2 else [-1, 1] if i % 3 else [-1.5, -.5, .5, 1.5]):
         x = s*mw*(.45 if i % 3 else .4); y = front(x, top(x)+.05)[0].y+.05; L = .15 if i % 3 else .1
         t = tube('tooth', [(x, y, top(x)+.05), (x, y-.02, top(x)-L*.5), (x, y-.01, top(x)-L)], [.062, .05, .008], tooth, 16)
     ball('tongue', (0, mp.y+.17, mz-mh*.62), (mw*.55, .2, mh*.42), gum)

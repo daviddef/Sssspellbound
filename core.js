@@ -32,7 +32,7 @@ function flush(){clearTimeout(dbT);return dirty&&dbRef?send(dbRef,S):null}
 const saveWho=()=>{write(WHO,who);whoRef?.set({json:JSON.stringify(who.list)}).catch(()=>{})};
 function use(id){if(id===who.cur)return;flush();mem[who.cur]=S;S=peek(id);who.cur=id;dirty=false;dbRef=null;write(WHO,who);if(refOf)attach()}
 /* a new player starts in the next colour, so the children can tell their snakes apart */
-function addPlayer(n='',s,g=1){const p={id:'p'+Date.now().toString(36)+(Math.random()*1296|0).toString(36),n,u:Date.now()};who.list.push(p);const k=Object.keys(SKINS),c=k[(players().length-1)%k.length];mem[p.id]=s||{...blank(),prizes:S.prizes.map(q=>({...q})),pu:Date.now(),skin:c,own:{...blank().own,[c]:1},from:g};write(slot(p.id),mem[p.id]);saveWho();return p}
+function addPlayer(n='',s,y=2){const p={id:'p'+Date.now().toString(36)+(Math.random()*1296|0).toString(36),n,u:Date.now()};who.list.push(p);const k=Object.keys(SKINS),c=k[(players().length-1)%k.length];mem[p.id]=s||{...blank(),prizes:S.prizes.map(q=>({...q})),pu:Date.now(),skin:c,own:{...blank().own,[c]:1},yr:y,from:START[y-1]};write(slot(p.id),mem[p.id]);saveWho();return p}
 async function dropPlayer(id){const p=who.list.find(q=>q.id===id);if(!p||!many())return;const sent=id===who.cur?flush():null;p.x=1;p.n='';p.u=Date.now();if(id===who.cur){dirty=false;use(players()[0].id)}delete mem[id];try{localStorage.removeItem(slot(id))}catch{}saveWho();try{await sent;await refOf?.(id).delete()}catch{}}
 /* the same player list on two devices: the newest word on each player wins */
 function mergeWho(l){const m=new Map(who.list.map(p=>[p.id,p]));for(const p of l)if(!m.has(p.id)||(p.u||0)>(m.get(p.id).u||0))m.set(p.id,p);const was=who.cur;who.list=[...m.values()];
@@ -46,7 +46,7 @@ function merge(o){const n=(o.u||0)>(S.u||0)?o:S,r={...blank(),...n};
  for(const k of['own','claim','given'])r[k]={...S[k],...o[k]};
  r.days={...S.days};for(const k in o.days||{}){const a=r.days[k]||[0,0],b=o.days[k];r.days[k]=[Math.max(a[0],b[0]),Math.max(a[1],b[1])]}
  r.best={...S.best};for(const k in o.best||{})r.best[k]=Math.max(r.best[k]||0,o.best[k]);
- const p=(o.pu||0)>(S.pu||0)?o:S;r.prizes=p.prizes;r.pu=p.pu;r.all=p.all;r.skip1=p.skip1;r.from=p.from;return r}
+ const p=(o.pu||0)>(S.pu||0)?o:S;r.prizes=p.prizes;r.pu=p.pu;r.all=p.all;r.skip1=p.skip1;r.from=p.from;r.yr=p.yr;return r}
 async function pull(r){const id=who.cur;try{const s=await r.get();if(s.metadata?.fromCache||id!==who.cur)return;if(s.exists)S=merge(JSON.parse(s.data().json));local();return true}catch{}}
 /* start saving the current player online, but only once what is there has been read and merged */
 async function attach(){const id=who.cur,r=refOf(id);if(await pull(r)&&id===who.cur){dbRef=r;push();if(['home','level','book','map','rewards','who'].includes(at[0]))go(...at);return true}}
@@ -69,13 +69,16 @@ function recall(w,ok,typed){const r=rec(w),d=today(),day=S.days[d]||=[0,0];r.n++
 function park(w){const r=rec(w);r.m++;r.k=0;r.b=Math.min(r.b,1);r.t=r.s=today();r.d=r.t+1;r.u=Date.now();save()}
 const due=()=>{const d=today();return WORDS.filter(x=>{const r=S.w[x.w];return r&&r.t&&r.d<=d&&r.t!==d&&(r.b||r.m)})};
 const lvl=i=>S.lv[LEVELS[i].id]||={},open=i=>!!S.lv[LEVELS[i].id]?.open;
-/* A Year 1 level is checked with a few of its words. If one is wrong the level waits, and Play moves on:
+/* A level from before the child's own year is checked with a few of its words. If one is wrong the level waits, and Play moves on:
    its missed words come back among other words until they are right, and then its monster is caught. */
-/* the school year a child starts at. Levels from earlier years are left out of Play */
-const from=(s=S)=>s.from||(s.skip1?2:1),skip=l=>l.g<from();
-function setFrom(id,g){const s=peek(id);s.from=g;s.pu=Date.now();if(id===who.cur)save();else{s.u=Date.now();write(slot(id),s)}}
-const waiting=()=>LEVELS.filter(l=>l.g===1&&!skip(l)&&!open(l.i)&&(lvl(l.i).chk||lvl(l.i).story)).map(l=>l.i);
-const nowLevel=()=>{const l=LEVELS.filter(l=>!open(l.i)&&!skip(l)),n=l.find(l=>l.g===1&&!lvl(l.i).chk&&!lvl(l.i).story)||l[0];return n?n.i:LEVELS.length-1};
+/* The child's school year (yr) sets where Play starts (from): the year before, and two years before for Year 5.
+   Levels from before that are left out. Levels before their own year begin with a quick check, so known words go fast. */
+const START=[1,1,2,3,3],from=(s=S)=>s.from||(s.skip1?2:1),skip=l=>l.g<from(),year=(s=S)=>s.yr||Math.max(2,from(s)),quick=l=>l.g===1||l.g<(S.yr||0);
+function setYear(id,y){const s=peek(id);s.yr=y;s.from=START[y-1];s.pu=Date.now();if(id===who.cur)save();else{s.u=Date.now();write(slot(id),s)}}
+/* the year whose word list the charts count. For an older child on quick checks that is their own year, not the one being checked */
+const aim=()=>{const L=LEVELS[nowLevel()];return quick(L)&&year()>2?year():L.g};
+const waiting=()=>LEVELS.filter(l=>quick(l)&&!skip(l)&&!open(l.i)&&(lvl(l.i).chk||lvl(l.i).story)).map(l=>l.i);
+const nowLevel=()=>{const l=LEVELS.filter(l=>!open(l.i)&&!skip(l)),n=l.find(l=>quick(l)&&!lvl(l.i).chk&&!lvl(l.i).story)||l[0];return n?n.i:LEVELS.length-1};
 const unlocked=i=>S.all||open(i)||i===nowLevel()||!!(lvl(i).chk||lvl(i).story);
 const beaten=()=>LEVELS.filter(l=>open(l.i)).length;
 /* The one Play button: old words first, then the next step of the next level. */
@@ -97,7 +100,7 @@ function choose(i,n,fit=()=>true){const d=today(),L=LEVELS[i],fresh=x=>S.w[x.w]?
 /* a treat after each quick check: a different game each time, mostly with words the check did not ask */
 const other=(i,not)=>any(['snake','jumble','potion','cross'].filter(g=>g!==not&&canPlay(g,i)));
 const treat=set=>{const i=any(set);return{g:other(i,S.last?.k),i}};
-function step(i){const s=lvl(i),z=puzzle(i),k=S.last?.k;if(LEVELS[i].g===1&&!s.chk&&!s.story)return['duel',i,1];if(!s.story)return['story',i];
+function step(i){const s=lvl(i),z=puzzle(i),k=S.last?.k;if(quick(LEVELS[i])&&!s.chk&&!s.story)return['duel',i,1];if(!s.story)return['story',i];
  const todo=[!s.snake&&'snake',!s.potion&&!s.cross&&!s.jumble&&z].filter(Boolean);if(todo.length)return[todo.find(g=>g!==k&&(todo.length<2||g===todo[i%2]))||todo[0],i];
  return k==='duel'?[other(i),i]:['duel',i]}
 function playNext(){if(S.egg>=3)return go('hatch');if(S.jk>=3)return go('joke');if(S.fun)return go(S.fun.g,S.fun.i);const d=today(),n=nowLevel(),W=waiting(),k=S.last?.k;
