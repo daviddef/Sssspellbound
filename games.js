@@ -8,7 +8,7 @@ const potSvg=(f,c)=>`<svg viewBox="0 0 300 215" aria-hidden="true"><path d="M60 
 V.potion=i=>{const L=LEVELS[i],list=pick(i,5);let n=0,k,miss,tiles,errs=0,clean=0,bad=0,hintT='';const cols=['#8fd62e','#ffd23f','#ff4f7b','#2fb6e8','#c08bff'];world(L.world);
  const x=()=>list[n];
  const word=()=>{k=0;miss=0;bad=0;hintT='';const have=x().c.map(c=>c.t);tiles=shuf([...have,...shuf(L.fakes.filter(f=>!have.includes(f))).slice(0,i<9?1:i<17?2:3)]).map(t=>({t}));draw();hear(x())};
- const draw=()=>show(bar(`Potion ${n+1} of ${list.length}`,'home')+`<div class="game"><div class="in"><p class="sent">${gapText(x())}</p><div class="pot">${potSvg(k/x().c.length,cols[n%5])}</div><div class="slots" id="slots">${x().c.map((c,j)=>`<span class="${j<k?'ok':''} ${c.t.length>1?'w':''} ${c.hot?'hot':''}">${j<k?esc(c.t):c.t.length>1?'&nbsp;'.repeat(c.t.length*2):''}</span>`).join('')}</div><p class="tell" role="status" style="color:#fff;font-size:18px;min-height:2.6em">${hintT||'Tap the letters in order. Watch out for fakes!'}</p><div class="tiles">${tiles.map((t,j)=>`<button data-do="tap ${j}" ${t.used?'disabled':''} ${bad>1&&t.t===x().c[k]?.t&&!t.used?'style="background:var(--gold)"':''}>${esc(t.t)}</button>`).join('')}</div><div class="row"><button data-do="hear">Hear it</button></div></div></div>`);
+ const draw=()=>show(bar(`${n+1} of ${list.length}`,'home',HEAR)+`<div class="game"><div class="in">${sentBox(x())}<div class="pot">${potSvg(k/x().c.length,cols[n%5])}</div><div class="slots" id="slots">${x().c.map((c,j)=>`<span class="${j<k?'ok':''} ${c.t.length>1?'w':''} ${c.hot?'hot':''}">${j<k?esc(c.t):c.t.length>1?'&nbsp;'.repeat(c.t.length*2):''}</span>`).join('')}</div><p class="tell" role="status" style="color:#fff;min-height:2.6em">${hintT||'Tap the letters in order. Watch out for fakes!'}</p><div class="tiles">${tiles.map((t,j)=>`<button data-do="tap ${j}" ${t.used?'disabled':''} ${bad>1&&t.t===x().c[k]?.t&&!t.used?'style="background:var(--gold)"':''}>${esc(t.t)}</button>`).join('')}</div></div></div>`);
  act={hear:()=>hear(x()),tap(j){if(k>=x().c.length)return;const t=tiles[j],c=x().c[k];
   if(t.t===c.t){t.used=1;k++;bad=0;hintT='';SFX.eat(k);if(k===x().c.length){met(x().w);if(!miss)clean++;SFX.yes();hintT=`<b>${hotWord(x()).replace(/<mark/g,'<mark style="color:#fff;text-decoration:underline"')}</b>`;draw();later(()=>{if(++n<list.length)word();else finish(i,'potion',errs,clean,1)},1300);return}}
   else{miss++;errs++;bad++;SFX.no();hintT=c.hot?esc(L.chant):'Not that one yet. Say the word slowly.'}
@@ -20,8 +20,8 @@ const heads={};const headImg=()=>{const k=S.skin+S.hat;if(!heads[k]){const m=new
 const DIR={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
 let SN=null;
 V.snake=i=>{const list=pick(i,5),w=LEVELS[i].world,W=WORLDS[w],[ca,cb,cc]=SKINS[S.skin]||SKINS.coral,img=headImg();world(w);
- show(bar(`Word <1> of ${list.length}`,'home').replace('&#60;1&#62;','<span id="nth">1</span>')+`<div class="game"><div class="in"><p class="sent" id="sent"></p><div class="slots" id="slots"></div><canvas id="cv" aria-label="Snake board. Steer with the arrow keys."></canvas><div class="pad">${[['ArrowLeft',180],['ArrowUp',270],['ArrowDown',90],['ArrowRight',0]].map(([k,r])=>`<button data-k="${k}" aria-label="${k.slice(5)}"><svg viewBox="0 0 30 30"><path transform="rotate(${r} 15 15)" d="M8 5l14 10L8 25z" fill="currentColor"/></svg></button>`).join('')}</div><div class="row mid"><button data-do="hear">Hear it</button><button data-do="peek">Show me</button></div></div></div>`);$('app').querySelector('.game').style.touchAction='none';
- const cv=$('cv'),box=cv.parentElement.clientWidth-32,cols=box<560?11:17,free=Math.max(260,innerHeight-355),c=Math.floor(Math.min(box/cols,64,Math.max(28,free/8))),rows=Math.max(8,Math.min(12,Math.floor(free/c))),dpr=Math.min(2,devicePixelRatio||1);
+ show(bar(`<1> of ${list.length}`,'home',HEAR).replace('&#60;1&#62;','<span id="nth">1</span>')+`<div class="game"><div class="in"><div id="sb"></div><div class="slots" id="slots"></div><canvas id="cv" aria-label="Snake board. Steer with the arrow keys."></canvas><div class="pad">${[['ArrowLeft',180],['ArrowUp',270],['ArrowDown',90],['ArrowRight',0]].map(([k,r])=>`<button data-k="${k}" aria-label="${k.slice(5)}"><svg viewBox="0 0 30 30"><path transform="rotate(${r} 15 15)" d="M8 5l14 10L8 25z" fill="currentColor"/></svg></button>`).join('')}</div></div></div>`);$('app').querySelector('.game').style.touchAction='none';
+ const cv=$('cv'),box=cv.parentElement.clientWidth-32,cols=box<560?11:17,free=Math.max(260,innerHeight-345),c=Math.floor(Math.min(box/cols,64,Math.max(28,free/8))),rows=Math.max(8,Math.min(12,Math.floor(free/c))),dpr=Math.min(2,devicePixelRatio||1);
  cv.width=cols*c*dpr;cv.height=rows*c*dpr;cv.style.width=cols*c+'px';cv.style.height=rows*c+'px';const g=cv.getContext('2d');g.scale(dpr,dpr);
  const ms=Math.max(165,300-i*5),mid=rows>>1,g0={n:0,need:0,errs:0,clean:0,miss:0,tiles:[],rocks:[],segs:[],lets:[],dir:[1,0],q:[],wait:true,over:false,msg:'',shake:0,cols,rows};SN=g0;const G=g0,x=()=>list[G.n];
  const taken=(a,b)=>G.tiles.some(t=>t.x===a&&t.y===b)||G.rocks.some(t=>t.x===a&&t.y===b)||G.segs.some(s=>Math.abs(s.x-a)+Math.abs(s.y-b)<3);
@@ -32,7 +32,7 @@ V.snake=i=>{const list=pick(i,5),w=LEVELS[i].world,W=WORLDS[w],[ca,cb,cc]=SKINS[
  const slots=()=>$('slots').innerHTML=[...x().w].map((ch,j)=>`<span class="${j<G.need?'ok':''}">${j<G.need?esc(ch):''}</span>`).join('');
  const word=()=>{G.need=0;G.miss=0;G.lets=[];G.tiles=[];G.over=false;G.segs.length=Math.min(G.segs.length,3+G.n);G.wait=true;G.q=[];
   const ww=x().w,dec=shuf([...'aeiourtnslkfgjy'].filter(q=>!ww.includes(q))).slice(0,1+w);
-  for(const ch of[...ww,...dec])G.tiles.push({...spot(),ch,r:Math.random()*6});$('nth').textContent=G.n+1;$('sent').innerHTML=gapText(x());slots();hear(x())};
+  for(const ch of[...ww,...dec])G.tiles.push({...spot(),ch,r:Math.random()*6});$('nth').textContent=G.n+1;$('sb').innerHTML=sentBox(x());slots();hear(x())};
  const step=()=>{const nd=G.q.shift();if(nd)G.dir=nd;const h=G.segs[0],nx=(h.x+G.dir[0]+cols)%cols,ny=(h.y+G.dir[1]+rows)%rows;
   if(G.rocks.some(r=>r.x===nx&&r.y===ny)||G.segs.slice(1,-1).some(s=>s.x===nx&&s.y===ny&&!(s.x===h.x&&s.y===h.y))){G.errs++;G.shake=1;SFX.no();G.msg='Ouch! Tap to go again.';home();return}
   for(let j=G.segs.length-1;j>0;j--){const s=G.segs[j],p=G.segs[j-1];s.px=s.x;s.py=s.y;s.x=p.x;s.y=p.y}h.px=h.x;h.py=h.y;h.x=nx;h.y=ny;
@@ -46,7 +46,7 @@ V.snake=i=>{const list=pick(i,5),w=LEVELS[i].world,W=WORLDS[w],[ca,cb,cc]=SKINS[
   if(d[0]===last[0]&&d[1]===last[1]||G.q.length>1)return;
   if(d[0]===-last[0]&&d[1]===-last[1]){const h=G.segs[0],free=v=>{const a=(h.x+v[0]+cols)%cols,b=(h.y+v[1]+rows)%rows;return!G.rocks.some(r=>r.x===a&&r.y===b)&&!G.segs.some(s=>s.x===a&&s.y===b)},side=[[d[1],d[0]],[-d[1],-d[0]]];G.q.push(side.find(free)||side[0])}
   G.q.push(d)};
- G.turn=turn;keyFn=k=>{if(DIR[k])turn(DIR[k])};act={hear:()=>hear(x()),peek(){G.bad=1;G.errs++;flash(x().w)}};
+ G.turn=turn;keyFn=k=>{if(DIR[k])turn(DIR[k])};act={hear:()=>hear(x())};
  const area=$('app').querySelector('.game');let p0=null;area.onpointerdown=e=>{if(!e.target.closest('button'))p0=[e.clientX,e.clientY]};
  area.onpointermove=e=>{if(!p0)return;const a=e.clientX-p0[0],b=e.clientY-p0[1];if(Math.hypot(a,b)<13)return;turn(Math.abs(a)>Math.abs(b)?[Math.sign(a),0]:[0,Math.sign(b)]);p0=[e.clientX,e.clientY,1]};
  area.onpointercancel=()=>p0=null;area.onpointerup=e=>{if(p0&&!p0[2]&&e.target===cv){const r=cv.getBoundingClientRect(),h=G.segs[0],a=(e.clientX-r.left)/c-h.x-.5,b=(e.clientY-r.top)/c-h.y-.5;
@@ -67,7 +67,7 @@ V.snake=i=>{const list=pick(i,5),w=LEVELS[i].world,W=WORLDS[w],[ca,cb,cc]=SKINS[
   for(let j=P.length-1;j>0;j--){const ch=G.lets[j-1];g.fillStyle=ch?'#fffdf4':ca;g.beginPath();g.arc(...P[j],c*(j===P.length-1&&!ch?.28:.4),0,7);g.fill();if(ch){g.lineWidth=c*.09;g.strokeStyle=ca;g.stroke();g.fillStyle='#1b1f2a';g.font=`700 ${c*.55}px Andika,sans-serif`;g.fillText(ch,P[j][0],P[j][1]+c*.03)}else{g.fillStyle=cb;g.beginPath();g.arc(...P[j],c*.15,0,7);g.fill()}}
   if(!hdOk)mkHead();if(hdOk){g.save();g.translate(...P[0]);const [a,b]=G.dir;if(a<0)g.scale(-1,1);else if(b)g.rotate(b*Math.PI/2*.55);g.drawImage(hd,-60*hs,-95*hs,120*hs,150*hs);g.restore()}
   g.restore();
-  if(G.wait){const m=G.msg||'Tap or swipe to steer Sssid';g.font=`700 ${Math.max(17,c*.42)}px Andika,sans-serif`;const ww=g.measureText(m).width+34;R(cols*c/2-ww/2,rows*c-c*1.35,ww,c*.95,c*.4,'#1b1f2a');g.fillStyle='#fff';g.fillText(m,cols*c/2,rows*c-c*.86)}};
+  if(G.wait){const m=G.msg||'Swipe to steer';g.textAlign='center';g.textBaseline='middle';g.font=`700 ${Math.max(17,c*.42)}px Andika,sans-serif`;const ww=g.measureText(m).width+34;R(cols*c/2-ww/2,rows*c-c*1.35,ww,c*.95,c*.4,'#1b1f2a');g.fillStyle='#fff';g.fillText(m,cols*c/2,rows*c-c*.86)}};
  raf=requestAnimationFrame(frame);stops.push(()=>{cancelAnimationFrame(raf);SN=null});word()};
 
 /* ---------- Crossword ---------- */
@@ -84,7 +84,7 @@ V.cross=i=>{world(LEVELS[i].world);const {put,cells}=weave(LEVELS[i].w),ks=Objec
  const C={};ks.forEach(([a,b])=>C[a+','+b]={ch:cells[a+','+b],v:'',ok:0,bad:0});put.forEach(p=>{p.k=[...p.x.w].map((_,j)=>(p.d?p.a:p.a+j)+','+(p.d?p.b+j:p.b));p.miss=0;p.done=0});
  let cur=put[0],pos=0,errs=0,busy=false;CW={put,cur:()=>cur};
  const ap=put.some(p=>p.x.w.includes("'"));
- const draw=()=>show(bar(`${put.filter(p=>p.done).length} of ${put.length} solved`,'home')+`<div class="game"><div class="in"><p class="sent">${gapText(cur.x)}</p><div class="cw" style="grid-template-columns:repeat(${cols},minmax(0,1fr));max-width:min(${cols*50}px,${cols/rows*52}vh)">${ks.map(([a,b])=>{const k=a+','+b,q=C[k],on=cur.k.includes(k);return `<button data-do="cell ${k}" style="grid-area:${b-y0+1}/${a-x0+1}" class="${q.ok?'ok':q.bad?'bad':on?'on':''} ${cur.k[pos]===k?'cur':''}" aria-label="${q.v||'empty'}">${esc(q.v)}</button>`}).join('')}</div>${kb(ap,'Next')}</div></div>`);
+ const draw=()=>show(bar(`${put.filter(p=>p.done).length} of ${put.length}`,'home',HEAR)+`<div class="game"><div class="in">${sentBox(cur.x)}<div class="cw" style="grid-template-columns:repeat(${cols},minmax(0,1fr));max-width:min(${cols*50}px,${cols/rows*44}vh)">${ks.map(([a,b])=>{const k=a+','+b,q=C[k],on=cur.k.includes(k);return `<button data-do="cell ${k}" style="grid-area:${b-y0+1}/${a-x0+1}" class="${q.ok?'ok':q.bad?'bad':on?'on':''} ${cur.k[pos]===k?'cur':''}" aria-label="${q.v||'empty'}">${esc(q.v)}</button>`}).join('')}</div>${kb(ap)}</div></div>`);
  const free=()=>{pos=cur.k.findIndex(k=>!C[k].v);if(pos<0)pos=0};
  const sel=p=>{cur=p;free();draw();hear(p.x)};
  const test=p=>{if(p.done||p.k.some(k=>!C[k].v))return;
@@ -103,20 +103,21 @@ V.cross=i=>{world(LEVELS[i].world);const {put,cells}=weave(LEVELS[i].w),ks=Objec
    chk is a quick five-word check, so a child who knows a grade 1 level can skip its lesson ---------- */
 let DU=null;
 V.duel=(i,chk)=>{const rev=i==='due',list=(rev?due().slice(0,8):shuf(LEVELS[i].w).slice(0,chk?5:10)).map(x=>({x,first:true}));if(!list.length)return go('home');
- const lv=rev?list[0].x.l:i,w=LEVELS[lv].world;world(w);const total=list.length,face0=monster(LEVELS[lv].m);if(rev)S.rev=today();let q=[...list],cur,v='',copy=false,note='',hp=total,solo=0,missed=[],golds=[],busy=false,hit=false;
- DU={cur:()=>cur.x,copy:()=>copy};
- const next=()=>{cur=q.shift();v='';copy=false;note='';draw();hear(cur.x)};
- const cells=()=>{const ww=cur.x.w,box=copy||w<3;const n=box?ww.length:Math.max(v.length+1,1);return Array.from({length:busy&&!copy?ww.length:n},(_,j)=>`<span class="${v[j]?'f':''} ${hit?'ok':''}">${v[j]?esc(v[j]):''}</span>`).join('')};
- const draw=()=>show(bar(rev?'Remember these?':chk?'Quick check':LEVELS[lv].boss)+`<div class="game"><div class="in"><div class="duel"><div>${hero(S.skin,S.hat)}</div><div><div class="hp" role="img" aria-label="${hp} of ${total} hearts left">${Array.from({length:total},(_,j)=>`<i class="${j>=hp?'x':''}"></i>`).join('')}</div><div class="${hit?'hit':''}">${face0}</div></div></div><p class="sent">${gapText(cur.x)}</p>${copy?`<p class="sent" role="status">Copy it: <b style="font-size:1.35em;letter-spacing:.05em">${hotWord(cur.x)}</b><br><small>${esc(LEVELS[cur.x.l].chant)}</small></p>`:note?`<p class="sent" role="status">${note}</p>`:''}<div class="slots" id="slots">${cells()}</div>${kb(cur.x.w.includes("'")||LEVELS[lv].k==="n't",'Cast spell')}</div></div>`);
+ const lv=rev?list[0].x.l:i;world(LEVELS[lv].world);const total=list.length;if(rev)S.rev=today();let q=[...list],cur,v,ok,ghost=0,busy=false,done=0,solo=0,missed=[],golds=[];
+ DU={cur:()=>cur.x,busy:()=>busy,left:()=>[...cur.x.w].filter((_,j)=>!ok[j]).join('')};
+ show(bar(' ','home',HEAR).replace('<b>','<b id="cnt">')+`<div class="game spell"><div class="in"><div class="host" id="host"></div><div id="sb"></div><div class="slots big" id="slots" role="status"></div><div id="kbd" style="width:100%;display:grid;justify-items:center"></div></div></div>`);SS.mount($('host'));
+ const cells=(cls='')=>{$('slots').innerHTML=[...cur.x.w].map((c,j)=>`<span class="${ok[j]?'ok':v[j]?'f':''} ${cls&&!ok[j]?cls:''} ${cls&&ok[j]===2?'flash':''}">${v[j]?esc(v[j]):ghost?`<i>${esc(c)}</i>`:''}</span>`).join('')};
+ const next=()=>{cur=q.shift();v=Array(cur.x.w.length).fill('');ok=v.map(()=>0);ghost=0;busy=false;$('cnt').textContent=`${Math.min(done+1,total)} of ${total}`;$('sb').innerHTML=sentBox(cur.x);$('kbd').innerHTML=kb(cur.x.w.includes("'")||LEVELS[lv].k==="n't");cells();hear(cur.x)};
  act={hear:()=>hear(cur.x)};
- keyFn=k=>{if(busy)return;const ww=cur.x.w;
-  if(k==='Backspace'){v=v.slice(0,-1);$('slots').innerHTML=cells();return}
-  if(k!=='Enter'){if(k.length>1||v.length>=((copy||w<3)?ww.length:14))return;v+=k;SFX.pop();$('slots').innerHTML=cells();return}
-  if(!v)return;const ok=v===ww;
-  if(copy){if(!ok){v='';SFX.no();draw();$('slots').classList.add('no');return}SFX.eat(3);if(!cur.again)q.push({x:cur.x,first:false,again:true});else hp--;return hp?next():end()}
-  if(cur.first){const gold=recall(ww,ok);if(ok)solo++;else missed.push(ww);if(gold)golds.push(ww);save()}
-  if(ok){busy=hit=true;hp--;SFX.yes();note=golds.at(-1)===ww&&cur.first?'<b>Golden word! It is yours forever.</b>':'<b>Zap! Direct hit!</b>';draw();later(()=>{busy=hit=false;hp&&q.length?next():end()},1100)}
-  else{SFX.no();v='';copy=true;draw();$('slots').classList.add('no')}};
+ keyFn=k=>{if(busy||k==='Enter')return;
+  if(k==='Backspace'){for(let j=v.length-1;j>=0;j--)if(v[j]&&!ok[j]){v[j]='';break}cells();return}
+  if(k.length>1)return;const j=v.indexOf('');if(j<0)return;v[j]=k;SFX.pop();cells();if(!v.includes(''))check()};
+ /* the last letter goes in, so check: right letters flash and stay, wrong ones clear */
+ const check=()=>{const ww=cur.x.w,all=v.join('')===ww;busy=true;
+  if(cur.first&&!cur.seen){cur.seen=1;const gold=recall(ww,all);if(all)solo++;else{missed.push(ww);q.push({x:cur.x,first:false})}if(gold)golds.push(ww);save()}
+  v.forEach((c,j)=>{if(!ok[j]&&c===ww[j])ok[j]=2});
+  if(all){const gold=golds.at(-1)===ww&&cur.first;cells();SFX.yes();const w=SS.do('yes');if(gold){flash('Golden word!',1);confetti()}if(cur.first&&!missed.includes(ww)||!cur.first)done++;later(()=>q.length?next():end(),w==='rocket'?2150:1750);return}
+  cells('bad');SFX.no();SS.do('no');later(()=>{v=v.map((c,j)=>ok[j]?c:'');ok=ok.map(o=>o?1:0);cur.miss=(cur.miss||0)+1;if(cur.miss>1)ghost=1;busy=false;cells()},1100)};
  const end=()=>{const pass=rev||solo>=Math.ceil(total*(chk?.8:.7));
   if(rev){S.gem+=solo*3;S.tix++;save();SFX.win();confetti();return go('result',{i:lv,g:'due',st:starFor(total-solo),gm:solo*3,solo,total,missed,golds})}
   const L=lvl(i),first=pass&&!L.open;if(chk){L.chk=1;if(!pass){S.gem+=solo;save();return go('result',{i,g:'chk',st:1,gm:solo,solo,total,missed})}}if(pass)L.open=1;if(first){S.tix+=2;S.gem+=10}finish(i,'duel',total-solo,solo,3,{solo,total,missed,golds,pass,caught:first,bonus:first?10:0})};

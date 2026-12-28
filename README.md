@@ -11,6 +11,8 @@ Open `index.html` in a browser. There is no build step.
 | `words.js` | The game's name, worlds, word list, rule stories and starting prizes. Change content here. |
 | `art.js` | Snake, hats, monsters and scenery, as SVG |
 | `core.js` | Saving, voice, sounds, word records and navigation |
+| `snake3d.js` | Sssid in 3D and his reactions to right and wrong answers |
+| `three.min.js` | Three.js r128 (MIT), which draws him |
 | `games.js` | Potion, snake, crossword and monster duel |
 | `arcade.js` | Bonus side games |
 | `screens.js` | Home, map, levels, stories, spell book, prizes and grown-ups' page |
