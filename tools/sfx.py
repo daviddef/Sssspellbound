@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Make every sound effect in ../voice/sfx.mp3: soft wooden and marimba sounds, silly noises and Sssid's own lines.
+Same needs as voice.py, plus scipy. Run it, then run voice.py index."""
+import json,os,subprocess,numpy as np
+from scipy.signal import iirpeak,lfilter,butter,resample
+import voice as v
+SR=v.SR;R=np.random.default_rng(7);T=lambda d:np.arange(int(d*SR))/SR
+def norm(a,p):return a/np.abs(a).max()*p
+def fade(a,i=.002,o=.02):n,m=max(1,int(i*SR)),int(o*SR);a=a.copy();a[:n]*=np.linspace(0,1,n);a[-m:]*=np.linspace(1,0,m);return a
+def bar(f,d=.7):  # a marimba bar: a warm main note and a quick woody knock
+    t=T(d);return np.sin(2*np.pi*f*t)*np.exp(-t*7)+.28*np.sin(2*np.pi*f*3.93*t)*np.exp(-t*26)+.1*np.sin(2*np.pi*f*9.2*t)*np.exp(-t*60)
+def tune(ns,gap,d=.8,hold=1.3):
+    a=np.zeros(int((gap*len(ns)+hold)*SR))
+    for i,n in enumerate(ns):
+        for k in (n if isinstance(n,tuple) else (n,)):
+            b=bar(440*2**((k-69)/12),d if i<len(ns)-1 else hold);s=int(i*gap*SR);a[s:s+len(b)]+=b[:len(a)-s]
+    return a
+def low(a,f,o=2):return lfilter(*butter(o,f/(SR/2)),a)
+def band(a,lo,hi):return lfilter(*butter(2,[lo/(SR/2),hi/(SR/2)],'band'),a)
+def sweep(fs,d):t=T(d);f=np.interp(t,np.linspace(0,d,len(fs)),fs);return np.sin(2*np.pi*np.cumsum(f)/SR)
+def fart(d,fs,wet=.3,flap=0):
+    """Lips flapping: uneven puffs of air through a few soft resonances."""
+    n=int(d*SR);t=T(d);f=np.interp(t,np.linspace(0,d,len(fs)),fs);j=low(R.standard_normal(n),14);f=f*(1+.16*j/np.abs(j).max())
+    ph=np.cumsum(f)/SR;fr=ph%1;cyc=ph.astype(int);amp=R.uniform(.62,1,cyc.max()+2)[cyc]
+    puff=np.where(fr<.42,np.sin(np.pi*fr/.42)**1.6,0)*amp;src=puff-.32*amp+puff*R.standard_normal(n)*wet
+    out=low(src,900)*.6
+    for c,q,g in((190,3,.9),(430,4,.8),(840,5,.42),(1500,5,.16)):out+=lfilter(*iirpeak(c/(SR/2),q),src)*g
+    env=np.minimum(1,t/.018)*np.clip((d-t)/.07,0,1)**.6
+    if flap:env=env*np.where(t>d*(1-flap),.35+.65*(np.sin(2*np.pi*np.interp(t,[0,d],[15,9])*t)>-.1),1);env=low(env,90)
+    return np.tanh(out*env*1.6)
+def sneeze():
+    t=T(.42);return band(R.standard_normal(len(t)),900,5200)*np.minimum(1,t/.01)*np.exp(-t*9)+.5*low(R.standard_normal(len(t)),500)*np.exp(-t*16)
+def thud():t=T(.35);return np.sin(2*np.pi*np.cumsum(95*np.exp(-t*9)+42)/SR)*np.exp(-t*12)+.35*low(R.standard_normal(len(t)),420)*np.exp(-t*26)
+def sid(s,speed=1.05,up=1.32):
+    a,_=v.K.create(s,voice='bm_fable',speed=speed/up*1.12,lang='en-gb');return v.tidy(resample(a,int(len(a)/up)).astype(np.float32))
+t=T(.09);tick=low(R.standard_normal(len(t)),2600)*np.exp(-t*170)*.8+np.sin(2*np.pi*720*t)*np.exp(-t*75)
+b=T(.3);t4=T(.55)
+S=dict(tick=norm(tick,.3),pop=norm(sweep([420,760],.08)*np.exp(-T(.08)*24),.3),pluck=norm(bar(523.25,.45),.42),
+yes=norm(tune([72,76,79,84],.085),.5),no=norm(low(sweep([330,215,190],.3)*np.exp(-b*7),900),.36),
+win=norm(tune([67,72,76,79,76,79,(72,76,79,84)],.12),.55),gold=norm(tune([79,84,88,91,(84,88,96)],.075),.45),
+toot1=norm(fart(.5,[120,98,104,150]),.62),toot2=norm(fart(.34,[210,175,260],.2),.55),toot3=norm(fart(.75,[92,78,84,70,62],.4,.45),.65),toot4=norm(fart(.62,[150,105,120,95,230],.3),.6),
+big1=norm(fart(1.25,[70,96,82,104,76,64,58],.45,.4),.75),big2=norm(fart(1.1,[135,92,86,110,80,170],.4,.2),.75),
+sneeze=norm(sneeze(),.5),thud=norm(thud(),.7),boing=norm(sweep([180,420,300,390,320,360,335],.55)*np.exp(-t4*5),.4),
+wobble=norm(sweep([520,380,470,330,420,280,370,240,310,200],1.0)*np.exp(-T(1.0)*1.4),.3),slide=norm(sweep([330,560,1050],.5)*np.minimum(1,(.5-T(.5))/.1),.28))
+v.setup()
+for k,s in dict(excuse='Excuse me!',whoops='Whoopsie!',pardon='Pardon me!',notme="That wasn't me!",achoo='Ah, choo!',silly='Hee hee hee!').items():S['s_'+k]=sid(s)
+x=[np.zeros(int(.2*SR))];idx={}
+for k,a in S.items():
+    if not k.startswith('s_'):a=fade(a)
+    idx[k]=[round(sum(map(len,x))/SR,4),round(len(a)/SR,3)];x+=[a,np.zeros(int(.2*SR))]
+x=np.concatenate(x).astype(np.float32);idx['on']=round(int(np.argmax(np.abs(x)>.03))/SR,4)
+os.makedirs(v.OUT,exist_ok=True);subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','80k',v.OUT+'/sfx.mp3'],input=x.tobytes(),check=True)
+json.dump(idx,open(v.TTS+'/out/sfx.json','w'));print(len(x)/SR,idx)
+if __name__=='__main__':
+    for k in('s_excuse','s_whoops','s_pardon','s_notme','s_achoo'):print(k,v.listen(S[k]))

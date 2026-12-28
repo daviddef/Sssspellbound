@@ -1,28 +1,20 @@
 # Sssspellbound
 
-A spelling adventure for grade 2 children, in Australian spelling. One Play button always picks the next step.
-
-It starts with quick checks of 50 grade 1 words. A check with 4 of 5 right skips that lesson; anything lower teaches it first. Then come 230 grade 2 words in 23 levels, including four levels of heart words (common words with a part that breaks the rules).
-
-Open `index.html` in a browser. There is no build step.
+A grade 2 spelling game. Plain JavaScript with no build step. Serve the folder (for example `python3 -m http.server`) and open `index.html`. Opened straight from disk, the game works but the recordings do not load.
 
 | File | What it holds |
 | --- | --- |
-| `words.js` | The game's name, worlds, word list, rule stories and starting prizes. Change content here. |
-| `art.js` | Snake, hats, monsters and scenery, as SVG |
-| `core.js` | Saving, voice, sounds, word records and navigation |
-| `snake3d.js` | Sssid in 3D and his reactions to right and wrong answers |
-| `three.min.js` | Three.js r128 (MIT), which draws him |
-| `games.js` | Potion, snake, crossword and monster duel |
-| `arcade.js` | Bonus side games |
-| `screens.js` | Home, map, levels, stories, spell book, prizes and grown-ups' page |
+| `words.js` | The game's name, all words, sentences, rule stories and starting prizes. Never change a level's id, because saved progress uses it. |
+| `core.js` | Saving, word records, sound, the keyboard and moving between screens |
+| `games.js` | Potion, snake, crossword and the from-memory duel |
+| `arcade.js` | Bonus games |
+| `screens.js` | Home, map, stories, results, rewards and the report for grown-ups |
+| `snake3d.js` | Sssid, his skins, hats and reactions |
+| `art.js` | Flat drawings |
+| `voice/`, `voice.js` | Recordings, and where each clip starts. Made by `tools/` |
+| `tools/voice.py`, `tools/sfx.py` | Make the recordings and sound effects. Run them again after changing words or stories |
+| `three.min.js` | three.js r128, MIT licence |
 
-## How words progress
+The recorded voice is made with Kokoro 82M (Apache 2.0), British voice `bf_emma`. To use a person's voice instead, replace the files in `voice/` and the times in `voice.js`.
 
-Spelling a word from memory in a duel turns it blue. It comes back for review after 1 day, then 3, and turns golden after three correct days. Golden words unlock the real prizes that a grown-up sets.
-
-To use recorded voices, add clips to `CLIPS` in `words.js`. Words without a clip use Claude's voice, or the best voice on the device.
-
-Level ids in `words.js` must not change, because saved progress uses them.
-
-Progress is saved in the browser. When the page runs as a Claude artifact, it is also saved to the signed-in account.
+A word turns golden after it is spelt right from memory on three different days. A third miss leaves the word for another day.

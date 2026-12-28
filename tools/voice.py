@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Make the recorded voice in ../voice from ../words.js.
+
+Voice: Kokoro 82M (Apache 2.0), British voice bf_emma. Each word is checked by a speech recogniser, and is
+re-recorded another way until it is heard correctly. Needs: pip install kokoro-onnx soundfile sherpa-onnx, node,
+ffmpeg, and in $TTS: kokoro-v1.0.onnx, voices-v1.0.bin (kokoro-onnx releases on GitHub) and
+asr/sherpa-onnx-whisper-small.en (sherpa-onnx releases on GitHub).
+
+  voice.py make LEVEL_ID...   record sentences and stories for the given levels (or "extra" for the cheers)
+  voice.py words LEVEL_ID...  record the single words
+  voice.py index              write ../voice.js from what has been recorded
+"""
+import json,os,re,subprocess,sys,numpy as np
+from difflib import SequenceMatcher
+HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(HERE);TTS=os.environ.get('TTS','/tmp/tts');OUT=os.path.join(ROOT,'voice');SR=24000;VOICE='bf_emma'
+CHEERS=["Yes!","Brilliant!","You got it!","Woohoo!","Super spelling!","Nailed it!","Nearly!","So close!","Have another go!","Oopsie!","We'll come back to that one.","Golden word!"]
+# Lines that a reading voice gets wrong as written. {x} is a sound, in phonetic letters.
+SAY={'g0/1':"Some sounds stand so close that they hide. Say frog slowly. Can you hear the R?",'g0/2':"Check the end of the word too. In nest, S and T are both there: {nˈɛsːːt}!",
+'g1/0':"S and H are best friends. Together they make one new sound: {ʃːː}! Ship, fish.",'g1/1':"C and H are a little train: {tʃ}, {tʃ}, {tʃ}! Chip, much.",'g1/2':"T and H are cheeky. Poke your tongue out and blow: {θːː}! This, with.",'g1/3':"S H says quiet, C H says {tʃˈuː}, T H pokes its tongue at you!",
+'g2/0':"Hill has one short vowel and one L. But L feels lonely at the end.",'g2/3':"Short word, short vowel, F, L, S or Z? Double the end, as easy as can be!",
+'g3/0':"Two round eyes, like an owl. It hoots: {ˈuːː}! Moon, food, zoo.",'g3/1':"Sometimes the owl is sleepy and says a short, soft {ˈʊ}: book, look.",'g3/2':"A and R sail a pirate ship. What do pirates say? {ˈɑːːɹ}! Car, star, park.",'g3/3':"{ˈuː} says the owl up in the tree. {ˈɑː} says the pirate out at sea!",
+'g4/0':"Heart words have one cheeky bit that does not play fair. In the word the, it is the E.",'g4/1':"In was, W plays fair. But A says {ˈɒ}, and S says {zː}! Those are the heart letters.",
+'0/1':"Along comes magic E. It says nothing at all. It just waves its wand.",'0/2':"Zap! The vowel shouts its own name: A! Now cap is cape. Then E goes quiet.",'0/3':"Magic E, quiet as can be, makes the vowel shout its name for me!",
+'1/3':"A I in the middle, A Y at the end. Y loves to wave goodbye, my friend!",'2/0':"Two E twins hold hands and squeal: {ˈiːː}! You hear them in sleep.",'2/2':"They sound the same, so make a picture: feet has two E toes, and you eat with E A in your meal.",
+'3/2':"Careful! O W can also say {ˈaʊ}, like in cow. Say the word and listen.",'3/3':"O A goes in the middle of the boat. O W blows at the end like snow!",'4/3':"I got home at night! I, G, H, hold on tight!",
+'h0/0':"Would and should share a secret ending: O, U, L, D. Oh, you lucky duck!",'h0/1':"In walk and talk, L tiptoes past without making a sound.",'h0/3':"Oh, you lucky duck! Would and should, now you are unstuck!",
+'5/0':"Short vowels, like the {ˈa} in back, are tiny and a bit wobbly.",'5/1':"They need bodyguards! After a short vowel, K brings C along: duck, clock, rocket.",'5/2':"And C H brings a T: catch, witch, kitchen. T stands in front to guard the vowel.",'5/3':"Short vowel, stand back! Here come T C H and C K!",
+'6/3':"J will never end a word, so G E and D G E take the third!",'7/0':"C is tough. It says {kˈʌ}, like in cat and cup.",'7/2':"It hisses like Sid! {sːː}: city, race, fancy.",'7/3':"If C sees E, I or Y, it goes {sːː}, like a snake sliding by!",
+'8/0':"P pops: {pˈʌ}! H puffs: {hˈʌ}! Together on the phone they are far too noisy.",'8/1':"{ʃːː}! So they whisper with their teeth on their lips: {fːː}. Try it!",'8/2':"They came from Greece long, long ago. Lots of P H words did: photo, dolphin, elephant.",'8/3':"P and H on the phone all day, {fː} {fː} {fː} is all they say!",
+'9/0':"A thousand years ago these words began H W. People blew out a puff of air: {hwˈɒt}!",'9/3':"What? When? Where? Why? W H words ask as they whoosh on by!",
+'h1/0':"In other, mother, brother and nothing, O pretends to be {ˈʌ}.",'h1/1':"In door, floor and poor, two O's stand with R and say or.",'h1/2':"In move it says {ˈuː}. In both it says its own name. O loves dressing up!",
+'10/0':"Long ago people really said the K: {kənˈiː}, {kənˈaɪt}! It was hard work.",'11/2':"To catch them, say it the silly way in your head: {wəɹˈaɪt}, {lˈambə}, {klˈaɪmbə}!",'11/3':"W hides before the R. B hides after M. {ʃːː}, don't tell on them!",
+'12/0':"Say little. The end sounds like {ˈəl}. But you will not find a U there!",'12/3':"L stands tall like a candle, and E is the little handle!",'13/0':"Hop has a short vowel and one letter after it. Now {ˈɪŋ} wants to join.",'13/1':"Careful! With one P it says hoping. That is wishing, not jumping!",
+'14/0':"Make has a quiet E on the end, sitting in the last seat.",'14/1':"Here comes {ˈɪŋ}. That is my seat! There is no room for two vowels.",'14/2':"So E packs its bags and leaves. Make, making. It goes for E D, E R, E S T and Y too.",'14/3':"When {ˈɪŋ} comes in, E goes out the door!",
+'h2/0':"Laugh is a wild one. Use the first letters: Laugh And You Get Happy!",'h2/1':"There is an ear hiding in your heart. Can you see it? You need ear to learn early too.",'h2/2':"In busy, U says {ˈɪ}. Say it the silly way in your head, {bˈʌsi}, and you will never forget.",'h2/3':"Laugh And You Get Happy!",
+'15/1':"Then E S pushes in behind it. Y is not last any more, and it is not happy!",'15/2':"So Y puts on a disguise and turns into I: baby, babies. Cry, cried. Happy, happier.",'15/3':"Y says bye and changes to I!",
+'16/1':"It makes A say {ˈɒ}! We write want, but we say {wˈɒnt}. Wash, watch, swan.",'16/2':"It makes O R say {ˈɜː}! Word, work, world, worm.",'16/3':"W is a bossy bird: A says {ˈɒ}, and O R says {ˈɜː}, like in word!",
+'17/2':"The second too has too many O's. It means as well, or too much. Two, the number, has a silent W.",'18/1':"Pop! The O gets squashed out. Now there is a gap.",'19/1':"A friend is with you to the end. See the word end, in friend?",'19/2':"In Australia we put U in colour and favourite. There is always room for you!"}
+LV=json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(LEVELS.map(l=>({id:l.id,w:l.w.map(x=>[x.w,x.s]),b:[...l.beats.map(b=>b[1]),l.chant]}))))')"],cwd=ROOT))
+def setup():
+    global K,ASR
+    from kokoro_onnx import Kokoro;import sherpa_onnx as so
+    K=Kokoro(f'{TTS}/kokoro-v1.0.onnx',f'{TTS}/voices-v1.0.bin');d=f'{TTS}/asr/sherpa-onnx-whisper-small.en/small.en-'
+    ASR=so.OfflineRecognizer.from_whisper(encoder=d+'encoder.int8.onnx',decoder=d+'decoder.int8.onnx',tokens=d+'tokens.txt',num_threads=1)
+beats=lambda w:len(re.findall('[aɪʊəɛɒʌɜɑɔæiueɐoᵊ]+',ph(w))) if w else 0
+def ph(t):return K.tokenizer.phonemize(t,'en-gb')
+def talk(t,speed):
+    if '{' in t:t=' '.join(p[1:-1] if p[0]=='{' else ph(p) if re.search(r'\w',p) else p.strip() for p in re.split(r'(\{[^}]+\})',t) if p.strip());t=re.sub(r'\s+([,.!?:;])',r'\1',t);a,_=K.create(t,voice=VOICE,speed=speed,is_phonemes=True)
+    else:a,_=K.create(t,voice=VOICE,speed=speed,lang='en-gb')
+    w='' if t.rstrip(' .!?"').endswith('}') else re.findall(r"[\w']+",t)[-1]
+    return tidy(finish(a,w,.2) if beats(w)==1 and w[-1:] in 'bdgkpt' else a)  # elsewhere the dip could be the middle of a word, or the gap before it
+def tidy(a):
+    e=np.convolve(np.abs(a),np.ones(240)/240,'same');k=np.where(e>.006)[0]
+    if not len(k):return a
+    a=a[max(0,k[0]-700):k[-1]+1500].copy();n=240;a[:n]*=np.linspace(0,1,n);a[-n:]*=np.linspace(1,0,n)
+    v=np.abs(a);r=np.sqrt(np.mean(a[v>.02]**2));return np.tanh(a*(.13/r)*1.05)
+def listen(a):
+    s=ASR.create_stream();s.accept_waveform(SR,np.concatenate([np.zeros(6000),a,np.zeros(9000)]).astype(np.float32));ASR.decode_stream(s);return s.result.text.strip()
+flat=lambda t:re.sub(r"[^a-z ]",'',t.lower().replace('-',' ')).strip()
+def same(a,b):
+    a,b=flat(a),flat(b);z=lambda t:re.sub(r'[ˈˌː ]','',ph(t));return a==b or z(a)==z(b)
+close=lambda a,b:SequenceMatcher(None,flat(a),b).ratio()
+def write(name,clips):subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','64k',f'{OUT}/{name}.mp3'],input=np.concatenate(clips).astype(np.float32).tobytes(),check=True)
+def putter(clips):
+    clips.append(np.zeros(int(.4*SR)))
+    def put(a):t=sum(map(len,clips))/SR;clips.extend([a,np.zeros(int(.3*SR))]);return [round(t,3),round(len(a)/SR,3)]
+    return put
+def finish(a,w,most=.34):
+    """It also adds a stray sound after many words ("froggy" for frog). Find the last dip near the end and stop there,
+    or just after the little puff of a final p, b, t, d, k or g."""
+    e=np.convolve(np.abs(a),np.ones(360)/360,'same');end=np.where(e>.006)[0][-1];last=re.sub(r'[^a-zŋʃʒðθəɪɛɒʌʊɜɑɔæɹɡ]','',ph(w))[-2:]
+    lo,hi=int(max(end-most*SR,end*.55)),int(end-.035*SR);m=lo+int(np.argmin(e[lo:hi]))
+    if e[m:].max()<max(.012,1.7*e[m]):return a
+    if last[-1:] in 'szfvʃθ':  # a real final s or f is a hiss, with little sound below 1 kHz
+        F=np.abs(np.fft.rfft(a[m:end]))**2;f=np.fft.rfftfreq(end-m,1/SR)
+        if F[(f>90)&(f<1000)].sum()<.5*F.sum():return a
+    cut=m+int((.15 if last=='tʃ' else .09 if last=='dʒ' else .085 if last[-1:] in 'ptk' else .06 if last[-1:] in 'bdɡg' else 0)*SR);a=a[:cut].copy();n=min(len(a),int(.035*SR));a[-n:]*=np.linspace(1,0,n)**1.5;return a
+ENDS={}
+def alone(w,lead,speed):
+    """One word on its own. Asked for a single word, this voice adds a stray "uh" in front, so let it say a short
+    lead-in as well and cut the word off at the quietest moment between the two."""
+    a,_=K.create(f'{lead} {w}.',voice=VOICE,speed=speed,lang='en-gb');e=np.convolve(np.abs(a),np.ones(480)/480,'same');end=np.where(e>.006)[0][-1]
+    if (lead,speed) not in ENDS:b,_=K.create(lead,voice=VOICE,speed=speed,lang='en-gb');ENDS[lead,speed]=np.where(np.convolve(np.abs(b),np.ones(480)/480,'same')>.006)[0][-1]
+    n=ENDS[lead,speed]
+    lo,hi=int(max(n-.4*SR,0)),int(min(n+.3*SR,end-.22*SR));z=np.where(e[lo:hi]<.01)[0];k=int(z[0]) if len(z) else int(np.argmin(e[lo:hi]));cut=lo+k+int(np.argmin(e[lo+k:min(hi,lo+k+1400)]));return tidy(finish(a[cut:],w)),float(e[cut])
+def words(ids):
+    """The words of each level, in voice/LEVELw.mp3."""
+    setup();os.makedirs(OUT,exist_ok=True)
+    for i in ids:
+        clips=[];put=putter(clips);idx={};bad=[]
+        for w,_ in next(l for l in LV if l['id']==i)['w']:
+            got=[]
+            for lead,sp in(('Here is the next one...',.85),('Here is the next one:',.85),('Say it now...',.85),('Here is the next one...',.75),('Try this one!',.8),('Here we go...',.8)):
+                a0,q=alone(w,lead,sp);ok=False
+                for cut in(0,.08,.12,.16):  # a long soft ending can sound like an extra syllable
+                    a=a0[:len(a0)-int(cut*SR)].copy();a[-700:]*=np.linspace(1,0,700);h=listen(a);ok=same(h,w);got.append((not ok,-close(h,w),q,a,h))
+                    if ok or len(a)<.4*SR:break
+                if ok and q<.02:break
+            got.sort(key=lambda g:g[:3]);idx[w]=put(got[0][3])
+            if got[0][0]:bad.append([w,[g[4] for g in got]])
+        write(i+'w',clips);json.dump(idx,open(f'{TTS}/out/{i}w.json','w'));json.dump(bad,open(f'{TTS}/out/{i}w.bad','w'),ensure_ascii=False)
+def make(ids):
+    """The sentences and story lines of each level, in voice/LEVEL.mp3."""
+    setup();os.makedirs(OUT,exist_ok=True)
+    for i in ids:
+        clips=[];put=putter(clips);idx={};bad=[]
+        if i=='extra':idx['c']=[put(talk(t,1.0)) for t in CHEERS]
+        else:
+            l=next(l for l in LV if l['id']==i);idx['w']={}
+            for w,s in l['w']:
+                full=s.replace('___',w);b=talk(full,.9);h=listen(b)
+                if not same(h,full):
+                    b2=talk(full,.82);h2=listen(b2)
+                    if same(h2,full):b=b2
+                    else:bad.append([full,h2])
+                idx['w'][w]=put(b)
+            idx['b']=[]
+            for j,t in enumerate(l['b']):a=talk(SAY.get(f'{i}/{j}',t),.95);idx['b'].append(put(a));bad.append([t,listen(a)])
+        write(i,clips);json.dump(idx,open(f'{TTS}/out/{i}.json','w'));json.dump(bad,open(f'{TTS}/out/{i}.bad','w'),ensure_ascii=False)
+def check(ws):
+    """Try single words and print what the recogniser hears."""
+    setup()
+    for w in ws:
+        for lead,sp in(('Here is the next one...',.85),('Say it now...',.85)):a,q=alone(w,lead,sp);print(w,'=>',listen(a),round(len(a)/SR,2))
+def index():
+    d={}
+    for i in [l['id'] for l in LV]+['extra','sfx']:
+        if not os.path.exists(f'{TTS}/out/{i}.json'):print('missing',i);continue
+        d[i]=json.load(open(f'{TTS}/out/{i}.json'));p=f'{TTS}/out/{i}w.json'
+        if 'w' in d[i]:
+            one=json.load(open(p)) if os.path.exists(p) else print('missing words',i) or {}
+            d[i]['w']={w:one.get(w,[])+c[-2:] for w,c in d[i]['w'].items()}
+    open(f'{ROOT}/voice.js','w').write("/* Made by tools/voice.py. Where each clip starts and how long it is, in seconds.\n   w: word start and length in voice/LEVELw.mp3, sentence start and length in voice/LEVEL.mp3. b: story lines. c: cheers. sfx: sound effects by name. */\nconst VOICE="+json.dumps(d,separators=(',',':'))+";\n")
+if __name__=='__main__':
+    os.makedirs(f'{TTS}/out',exist_ok=True);cmd,ids=sys.argv[1],sys.argv[2:];dict(check=lambda:check(ids),make=lambda:make(ids),words=lambda:words(ids),index=index)[cmd]()
