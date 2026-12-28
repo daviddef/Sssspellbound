@@ -1,13 +1,15 @@
-/* The game's name, the four worlds, and the year's 200 words. Edit freely.
+/* The game's name, the five worlds, and every word. Edit freely.
    Words: "do(ph)in | sentence with ___". Brackets mark the tricky part.
-   Beats: letter characters, then what happens. Moods after ":" are hat, zz, shh, crown, ghost, mad. */
+   Beats: letter characters, then what happens. Moods after ":" are hat, zz, shh, crown, ghost, mad, heart.
+   Grade 1 comes first (GRADE1), then grade 2 (GRADE2) with a heart word level (HEARTS) closing each term. */
 const NAME='Sssspellbound';
 const WORLDS=[
+{n:'Hatchling Beach',term:'Grade 1',sky:'#ffe9b0',mid:'#26b7c4',deep:'#0b6673',ink:'#073b44'},
 {n:'Tangle Jungle',term:'Term 1',sky:'#c9ee6b',mid:'#35ae5c',deep:'#0c5a3c',ink:'#0b3324'},
 {n:'Sizzle Desert',term:'Term 2',sky:'#ffd65c',mid:'#f58a2c',deep:'#a53a10',ink:'#4a1604'},
 {n:'Frostbite Bay',term:'Term 3',sky:'#c4f1ff',mid:'#3fa7e4',deep:'#0d4c8c',ink:'#07294d'},
 {n:'Midnight Castle',term:'Term 4',sky:'#ffb3c8',mid:'#5a4fb8',deep:'#262063',ink:'#1b1648'}];
-const LEVELS=[
+const GRADE2=[
 {k:'a_e',t:'The magic e',boss:'Grumblecake',chant:'Magic e, quiet as can be, makes the vowel shout its name for me!',
 beats:[['c a p','The vowel in cap makes a short little sound. It is a bit shy.'],['c a p e:hat','Along comes magic e. It says nothing at all. It just waves its wand.'],['c a:crown p e:zz','ZAP! The vowel shouts its own name: A! Now cap is cape. Then e goes quiet.']],
 q:['Which one says kite?','kite','kit'],fakes:['ai','ee','oa'],words:`sh(a)p(e) | A square is a ___ with four sides.
@@ -236,7 +238,7 @@ it('s) | Look, ___ a rainbow!
 we('re) | Hurry up, ___ late!
 you('re) | I think ___ very kind.
 they('re) | Leave the ducks alone, ___ sleeping.`},
-{k:'rebels',t:'The rule breakers',boss:'Emperor Exception',chant:'Big Elephants Can Always Understand Small Elephants!',
+{k:'heart',heart:1,t:'Heart words: rule breakers',boss:'Emperor Exception',chant:'Big Elephants Can Always Understand Small Elephants!',
 beats:[['b:crown e c a u s e','Some words break every rule. For these you need a trick. Because: Big Elephants Can Always Understand Small Elephants!'],['f r i e n d','A friend is with you to the end. See the word end in friend?'],['o u:crown r','In Australia we put u in colour and favourite. There is always room for u!']],
 q:['Which word hides inside friend?','end','and'],fakes:['e','or','u'],words:`s(ai)d | "Hello," ___ the frog.
 bec(au)se | I am wet ___ it is raining.
@@ -248,8 +250,114 @@ ag(ai)n | That was fun, let's do it ___!
 w(a)ter | Fish live in ___.
 col(our) | Blue is my best ___.
 fav(our)ite | Pizza is my ___ dinner.`}];
+const GRADE1=[
+{k:'sounds',t:'Stretch it out',boss:'Stretchy Fred',chant:'Stretch it like a snake, sound by sound, till every single letter is found!',
+beats:[['f r o g','Every sound in a word wants its own letter. Nobody likes to be left out!'],['f r:mad o g','Some sounds stand so close that they hide. Say frog slowly. Can you hear the r?'],['n e s:crown t:crown','Check the end of the word too. In nest, s and t are both there: nesssst!']],
+q:['What is the last sound in nest?','t','s'],fakes:['e','a','p'],words:`f(r)og | The green ___ jumped into the pond.
+ha(n)d | Put up your ___ to ask a question.
+ju(m)p | Can you ___ over the puddle?
+ne(s)t | The bird has eggs in its ___.
+s(w)im | Fish ___ in the sea.
+mi(l)k | I pour ___ on my cereal.
+f(l)ag | The ___ is flying on the pole.
+d(r)um | Bang the ___ with a stick.
+lo(s)t | I cannot find my hat, it is ___.
+be(s)t | You are my ___ friend.`},
+{k:'sh ch th',t:'Two letters, one sound',boss:'Chompy Shush',chant:'sh says quiet, ch says choo, th pokes its tongue at you!',
+beats:[['s h','S and H are best friends. Together they make one new sound: shhh! Ship, fish.'],['c h','C and H are a little train: ch, ch, ch! Chip, much.'],['t h','T and H are cheeky. Poke your tongue out and blow: th! This, with.']],
+q:['Which two say shhh?','sh','ch'],fakes:['s','c','t'],words:`fi(sh) | A ___ swims in the water.
+(sh)ip | The big ___ sailed across the sea.
+(sh)op | We buy milk at the ___.
+(ch)ip | I ate one hot potato ___.
+mu(ch) | Thank you very ___.
+lun(ch) | I ate a sandwich for ___.
+(th)is | Come and look at ___ bug on my hand.
+wi(th) | Come ___ me to the park.
+ri(ng) | She has a gold ___ on her finger.
+so(ng) | We sang a happy ___.`},
+{k:'ff ll ss',t:'Twins at the end',boss:'Buzz Fuzzball',chant:'Short word, short vowel, f, l, s or z? Double the end, as easy as can be!',
+beats:[['h i l','Hill has one short vowel and one l. But l feels lonely at the end.'],['h i l:crown l:crown','So it brings its twin! Hill, bell, tell.'],['f f s s z z','F, S and Z bring their twins too: puff, kiss, buzz!']],
+q:['Which letter brings a twin in kiss?','s','k'],fakes:['l','s','f'],words:`o(ff) | Please turn ___ the light.
+hi(ll) | Jack and Jill went up the ___.
+be(ll) | Ring the ___ on the door.
+te(ll) | Please ___ me a story.
+mi(ss) | I ___ you when you are away.
+cla(ss) | There are twenty children in my ___.
+ki(ss) | Mum gave me a goodnight ___.
+gra(ss) | Cows eat green ___.
+pu(ff) | A ___ of smoke came from the fire.
+bu(zz) | Bees ___ around the flowers.`},
+{k:'oo ar',t:'Owls and pirates',boss:'Captain Hoot',chant:'oo says the owl up in the tree. ar says the pirate out at sea!',
+beats:[['o o','Two round eyes, like an owl. It hoots: oo! Moon, food, zoo.'],['o:zz o:zz','Sometimes the owl is sleepy and says a short, soft oo: book, look.'],['a r:hat','A and R sail a pirate ship. What do pirates say? ARRR! Car, star, park.']],
+q:['Which one does a pirate say?','ar','oo'],fakes:['o','a','u'],words:`m(oo)n | The ___ shines at night.
+f(oo)d | We eat ___ when we are hungry.
+z(oo) | We saw lions at the ___.
+s(oo)n | Dinner will be ready ___.
+b(oo)k | I read a ___ in bed.
+l(oo)k | Please ___ at my picture.
+c(ar) | Dad drives a red ___.
+st(ar) | I can see one bright ___ in the sky.
+p(ar)k | We play on the swings at the ___.
+f(ar)m | Cows and sheep live on the ___.`},
+{k:'heart',heart:1,t:'First heart words',boss:'Heart Muncher',chant:'Sound out the fair bits, heart the rest. That is how heart words stick the best!',
+beats:[['t h e:heart','Heart words have one cheeky bit that does not play fair. In the, it is the e.'],['w a:heart s:heart','In was, w plays fair. But a says o, and s says z! Those are the heart letters.'],['w a:heart s:heart','So sound out the fair bits, and learn the heart letters by heart.']],
+q:['In was, which letter plays fair?','w','a'],fakes:['u','o','e'],words:`th(e) | Look at ___ big red bus.
+t(o) | We walk ___ school.
+d(o) | What will we ___ today?
+w(as) | It ___ hot yesterday.
+y(ou) | I made this card for ___.
+th(ey) | The boys said ___ were hungry.
+ar(e) | We ___ going to the beach.
+hav(e) | I ___ a pet rabbit.
+c(o)m(e) | Please ___ to my party.
+s(o)m(e) | Would you like ___ of my grapes?`}];
+/* Heart words are common words with a part that breaks the rules. Brackets mark the heart letters. */
+const HEARTS=[
+{k:'heart',heart:1,t:'Heart words: lucky duck',boss:'Lucky Duckzilla',chant:'Oh, U Lucky Duck! Would and should, now you are unstuck!',
+beats:[['w o:heart u:heart l:heart d','Would and should share a secret ending: o, u, l, d. Oh, U Lucky Duck!'],['w a l:ghost k','In walk and talk, l tiptoes past without making a sound.'],['d o e:heart s','Do grows into does. Go grows into goes. They look like twins but sound different!']],
+q:['Which letter is silent in walk?','l','k'],fakes:['oo','e','u'],words:`w(oul)d | I ___ like a drink, please.
+sh(oul)d | You ___ wear a hat in the sun.
+w(al)k | Let's ___ to the shops.
+t(al)k | We ___ on the phone.
+g(oe)s | The bus ___ past my house.
+d(oe)s | What ___ this button do?
+(a)ny | Do you have ___ pets?
+m(a)ny | How ___ fingers do you have?
+(wh)o | Guess ___ is at the door?
+y(our) | Is this ___ hat or mine?`},
+{k:'heart',heart:1,t:'Heart words: tricky o',boss:'The Great Pretendo',chant:'O is a trickster, O loves to play. It changes its voice in the words that we say!',
+beats:[['o:heart t h e r','In other, mother, brother and nothing, o pretends to be u.'],['d o:heart o:heart r','In door, floor and poor, two o\'s stand with r and say or.'],['m o:heart v e','In move it says oo. In both it says its own name. O loves dressing up!']],
+q:['What does o say in mother?','u, like in up','o, like in hop'],fakes:['u','or','a'],words:`(o)ther | I found one sock but not the ___ one.
+m(o)ther | My ___ is my mum.
+br(o)ther | My baby ___ is a boy.
+n(o)thing | The box is empty, there is ___ inside.
+(o)n(ce) | Tell me ___ more, please.
+d(oo)r | Please open the ___.
+fl(oo)r | The baby is crawling on the ___.
+p(oo)r | The ___ puppy hurt its paw.
+b(o)th | Hold on with ___ hands.
+m(o)v(e) | Can you ___ over a bit?`},
+{k:'heart',heart:1,t:'Heart words: get happy',boss:'Giggling Gertrude',chant:'Laugh And U Get Happy!',
+beats:[['l a:heart u:heart g:heart h:heart','Laugh is a wild one. Use the first letters: Laugh And U Get Happy!'],['h e:heart a:heart r t','There is an ear hiding in your heart. Can you see it? You need ear to learn early too.'],['b u:heart s y','In busy, u says i. Say it the silly way in your head, buss-y, and you will never forget.']],
+q:['Which word hides inside heart?','ear','eat'],fakes:['ff','i','ar'],words:`l(augh) | That joke made me ___.
+(eye) | I closed one ___ and winked.
+(h)our | There are sixty minutes in an ___.
+b(u)sy | Dad is ___ cooking dinner.
+(s)ure | Are you ___ you locked the door?
+h(ear)t | Your ___ pumps blood around your body.
+(ear)ly | We got up ___, before the sun.
+l(ear)n | I want to ___ to swim.
+b(uy) | We need to ___ some bread.
+b(ui)ld | Let's ___ a tower with blocks.`}];
+/* The order the child meets them. id never changes, because saved progress uses it. */
+GRADE2.forEach((l,i)=>Object.assign(l,{id:String(i),m:i,g:2,world:1+(i/5|0)}));
+GRADE1.forEach((l,i)=>Object.assign(l,{id:'g'+i,m:20+i,g:1,world:0}));
+HEARTS.forEach((l,i)=>Object.assign(l,{id:'h'+i,m:25+i,g:2,world:1+i}));
+const LEVELS=[...GRADE1,...[0,1,2,3].flatMap(t=>[...GRADE2.slice(t*5,t*5+5),...HEARTS.slice(t,t+1)])];
+/* Recorded voice, when there is one: {shape:'voice/shape.mp3'}. Words without a clip use the best voice on hand. */
+const CLIPS={};
 LEVELS.forEach((l,i)=>{l.i=i;l.w=l.words.split('\n').map(x=>{const [m,s]=x.split(' | ');
  return {w:m.replace(/[()]/g,''),c:[...m.matchAll(/\((.+?)\)|(.)/g)].map(a=>a[1]?{t:a[1],hot:1}:{t:a[2]}),s,l:i}})});
-const WORDS=LEVELS.flatMap(l=>l.w),BY=Object.fromEntries(WORDS.map(x=>[x.w,x]));
+const WORDS=LEVELS.flatMap(l=>l.w),GRADE2WORDS=WORDS.filter(x=>LEVELS[x.l].g===2),BY=Object.fromEntries(WORDS.map(x=>[x.w,x]));
 /* Prizes a grown-up gives, unlocked by golden words. These are starting examples. */
 const PRIZES=[[5,'Pick what we have for dinner'],[20,'Choose the movie on movie night'],[50,'A trip for ice cream'],[100,'A day out you choose'],[200,'A big end-of-year surprise']];
