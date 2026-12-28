@@ -8,9 +8,9 @@ A spelling game for Year 2 children, with a Year 1 refresh first and Year 3 word
 | `core.js` | Saving, word records, sound, the keyboard and moving between screens |
 | `games.js` | Potion, sneeze scramble (drag the letters into order), snake, crossword and the from-memory duel |
 | `arcade.js` | Bonus games |
-| `screens.js` | Home, map, stories, results, rewards and the report for grown-ups |
-| `snake3d.js` | Sssid, his skins, hats and reactions |
-| `art.js` | Flat drawings |
+| `screens.js` | Home, map, stories, results, the egg and babies, rewards, and the report for grown-ups |
+| `snake3d.js` | Sssid, his skins, hats and reactions, his eggs and the babies |
+| `art.js` | Flat drawings, and the babies' names, tricks and colours |
 | `voice/`, `voice.js` | Recordings, and where each clip starts. Made by `tools/` |
 | `tools/voice.py`, `tools/sfx.py` | Make the recordings and sound effects. Run them again after changing words or stories |
 | `three.min.js` | three.js r128, MIT licence |
@@ -19,8 +19,10 @@ The recorded voice is made with Kokoro 82M (Apache 2.0), British voice `bf_emma`
 
 A word turns golden after it is spelt right from memory on three different days. A third miss leaves the word for another day.
 
+Three finished games make Sssid's egg ready, and it hatches into a baby snake to keep. One egg hatches a day. An egg never spoils, so a missed day costs nothing. The babies come in the order of `BABIES` in `art.js`; only add to the end of that list, or babies already hatched will change.
+
 Play starts with quick checks of Year 1 words, three levels at a time. A level is skipped when its three words are all right first go, and taught when they are not.
 
 There are 477 words in 50 levels: 224 in Year 1, 218 in Year 2 and 35 in Year 3. The years follow the family's own plan. The words also cover five school lists: Little Learners Love Literacy heart words (stages 1 to 6), Mrs Learning Bee set 4, the InitiaLit tricky words, and the University of Florida (UFLI) heart word cards. `ORDER` in `words.js` sets the order.
 
-Progress is saved in the browser. When the page runs as a Claude artifact, it is also saved to the signed-in account.
+Progress is saved in the browser. When the page runs as a Claude artifact, it is also saved to the signed-in account. Elsewhere, Settings under Grown-ups can save a copy to a file and load it again.

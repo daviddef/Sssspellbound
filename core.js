@@ -7,8 +7,10 @@ const KEY='sssspellbound-v1',GAP=[0,1,3,14,30];
    a:times asked from memory, c:times right first go, x:last wrong tries [day, what was written]}
    days: {day:[right first go, wrong first go]}
    lv: per level {story,potion,snake,cross,jumble,duel: stars; open: beaten}
+   A word's record also keeps l:day first learnt, gd:day it turned golden.
+   egg: games finished for the egg (3 means ready to hatch), hatch: babies hatched, hday: day of the last one
    fun: the game to play next as a treat after a quick check */
-const blank=()=>({w:{},lv:{},days:{},gem:0,spent:0,tix:0,used:0,own:{coral:1,none:1,wizard:1},skin:'coral',hat:'wizard',prizes:PRIZES.map(([n,t])=>({n,t})),pu:0,claim:{},given:{},all:false,best:{},u:0});
+const blank=()=>({w:{},lv:{},days:{},gem:0,spent:0,tix:0,used:0,own:{coral:1,none:1,wizard:1},skin:'coral',hat:'wizard',prizes:PRIZES.map(([n,t])=>({n,t})),pu:0,claim:{},given:{},all:false,best:{},egg:0,hatch:0,hday:0,u:0});
 let S=blank(),DB=null,dbRef=null,dbT,dirty=false;
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o}}catch{}
@@ -19,6 +21,7 @@ function merge(o){const n=(o.u||0)>(S.u||0)?o:S,r={...blank(),...n};
  for(const k of['gem','spent','tix','used'])r[k]=Math.max(S[k]||0,o[k]||0);
  r.w={...S.w};for(const k in o.w||{}){const a=S.w[k],b=o.w[k];r.w[k]=a?{...((b.u||0)>(a.u||0)?b:a),g:a.g||b.g||0}:b}
  r.lv={};for(const k of new Set([...Object.keys(S.lv),...Object.keys(o.lv||{})])){r.lv[k]={};for(const x of[S.lv[k]||{},o.lv?.[k]||{}])for(const y in x)r.lv[k][y]=Math.max(r.lv[k][y]||0,+x[y])}
+ r.hatch=Math.max(S.hatch||0,o.hatch||0);r.hday=Math.max(S.hday||0,o.hday||0);r.egg=Math.max(0,...[S,o].filter(x=>(x.hatch||0)===r.hatch).map(x=>x.egg||0));
  for(const k of['own','claim','given'])r[k]={...S[k],...o[k]};
  r.days={...S.days};for(const k in o.days||{}){const a=r.days[k]||[0,0],b=o.days[k];r.days[k]=[Math.max(a[0],b[0]),Math.max(a[1],b[1])]}
  r.best={...S.best};for(const k in o.best||{})r.best[k]=Math.max(r.best[k]||0,o.best[k]);
@@ -35,7 +38,7 @@ const golden=()=>WORDS.filter(x=>stage(x.w)===3).length,known=l=>l.filter(x=>sta
 function met(w){const r=rec(w);r.n++;r.u=Date.now()}
 /* spelt from memory. A word turns golden after three right answers on three different days. */
 function recall(w,ok,typed){const r=rec(w),d=today(),day=S.days[d]||=[0,0];r.n++;r.a=(r.a||0)+1;if(ok)r.c=(r.c||0)+1;else r.x=[...r.x||[],[d,typed]].slice(-4);day[ok?0:1]++;r.u=Date.now();let gold=false;
- if(ok){if(!r.b||(d>=r.d&&r.t!==d)){r.b=Math.min(4,r.b+1);r.d=d+GAP[r.b];if(r.b>=3&&!r.g){r.g=1;gold=true;S.gem+=5}}}
+ if(ok){if(!r.b&&!r.l)r.l=d;if(!r.b||(d>=r.d&&r.t!==d)){r.b=Math.min(4,r.b+1);r.d=d+GAP[r.b];if(r.b>=3&&!r.g){r.g=1;r.gd=d;gold=true;S.gem+=5}}}
  else{r.m++;r.b=Math.min(r.b,1);r.d=d+1}
  r.t=d;return gold}
 /* three misses in a game: leave the word and bring it back another day */
@@ -52,7 +55,9 @@ const puzzle=i=>{const g=LEVELS[i].g===1?['potion','cross','jumble'][i%3]:i%2?'j
 /* a treat after each quick check: a different game each time, with words the child just got right */
 const treat=(set,won)=>{const n=set[0]/3|0,o=['snake','jumble','potion','cross'];for(let k=0;k<4;k++){const g=o[(n+k)%4],i=[...won].reverse().find(j=>canPlay(g,j));if(i!=null)return{g,i}}return null};
 function step(i){const s=lvl(i),z=puzzle(i);if(LEVELS[i].g===1&&!s.chk&&!s.story)return['duel',i,1];if(!s.story)return['story',i];if(!s.snake)return['snake',i];if(!s.potion&&!s.cross&&!s.jumble)return[z,i];return['duel',i]}
-function playNext(){if(S.fun)return go(S.fun.g,S.fun.i);const n=due().length;if(n>=5&&S.rev!==today())return go('duel','due');go(...step(nowLevel()))}
+function playNext(){if(S.egg>=3)return go('hatch');if(S.fun)return go(S.fun.g,S.fun.i);const n=due().length;if(n>=5&&S.rev!==today())return go('duel','due');go(...step(nowLevel()))}
+/* Sssid's egg: three finished games make it ready, and one hatches a day. It never spoils, so a missed day costs nothing. */
+const eggOn=()=>S.egg>=3||S.hday!==today(),warm=()=>{if(eggOn())S.egg=Math.min(3,(S.egg||0)+1)};
 const gems=()=>S.gem-S.spent,tickets=()=>S.tix-S.used;
 
 /* sound: recordings in voice/, played through one audio context. voice.js says where each clip starts. */

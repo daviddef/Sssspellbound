@@ -1,7 +1,7 @@
 /* The five spelling games. Each one can only be won by spelling. */
 const pick=(i,n)=>shuf(LEVELS[i].w).sort((a,b)=>(S.w[a.w]?.n||0)-(S.w[b.w]?.n||0)).slice(0,n);
 const starFor=e=>e<=1?3:e<=4?2:1;
-function finish(i,g,errs,clean,per,extra={}){const st=starFor(errs),L=lvl(i);L[g]=Math.max(L[g]||0,st);if(S.fun?.g===g&&S.fun.i===i)S.fun=null;const gm=clean*per+st;S.gem+=gm;S.tix++;save();SFX.win();confetti();go('result',{i,g,st,gm,...extra})}
+function finish(i,g,errs,clean,per,extra={}){const st=starFor(errs),L=lvl(i);L[g]=Math.max(L[g]||0,st);if(S.fun?.g===g&&S.fun.i===i)S.fun=null;const gm=clean*per+st;S.gem+=gm;S.tix++;warm();save();SFX.win();confetti();go('result',{i,g,st,gm,...extra})}
 
 /* ---------- Potion: build the word from sound chunks ---------- */
 const potSvg=(f,c)=>`<svg viewBox="0 0 300 215" aria-hidden="true"><path d="M60 196l-16 16M240 196l16 16" stroke="#1b1f2a" stroke-width="15" stroke-linecap="round"/><path d="M44 62Q6 206 150 206T256 62z" fill="#2c3340"/><path d="M62 90Q50 180 116 192" stroke="#fff" stroke-width="9" fill="none" opacity=".2" stroke-linecap="round"/><ellipse cx="150" cy="60" rx="126" ry="27" fill="#1b1f2a"/><ellipse cx="150" cy="62" rx="110" ry="19" fill="${c}"/><g fill="${c}">${[[90,40,12],[205,34,15],[150,20,9],[118,8,6],[186,4,7]].slice(0,1+f*4|0).map(([x,y,r])=>`<circle cx="${x}" cy="${y+8}" r="${r}"/>`).join('')}</g></svg>`;
@@ -146,7 +146,7 @@ V.cross=i=>{world(LEVELS[i].world);const {put,cells}=weave(LEVELS[i].w),ks=Objec
 const checkSet=i=>LEVELS.filter(l=>l.i>=i&&l.g===1&&!open(l.i)&&!lvl(l.i).chk&&!lvl(l.i).story).slice(0,3).map(l=>l.i);
 let DU=null;
 V.duel=(i,chk)=>{const rev=i==='due',set=chk?checkSet(i):[i],list=(rev?due().slice(0,8):chk?shuf(set.flatMap(j=>shuf(LEVELS[j].w).slice(0,3))):shuf(LEVELS[i].w).slice(0,10)).map((x,at)=>({x,at,first:true}));if(!list.length)return go('home');
- const lv=rev?list[0].x.l:i;world(LEVELS[lv].world);const total=list.length;if(rev)S.rev=today();let q=[...list],cur,v,ok,ghost=0,busy=false,solo=0,res=Array(total).fill(''),missed=[],golds=[],later2=[];
+ const lv=rev?list[0].x.l:i;world(LEVELS[lv].world);const total=list.length;if(rev)S.rev=today();const k0=known(yearWords(LEVELS[lv].g));let q=[...list],cur,v,ok,ghost=0,busy=false,solo=0,res=Array(total).fill(''),missed=[],golds=[],later2=[];
  DU={cur:()=>cur.x,busy:()=>busy,left:()=>[...cur.x.w].filter((_,j)=>!ok[j]).join('')};
  show(bar('<span id="cnt"></span>','home',HEAR,1)+`<div class="game spell"><div class="in"><div class="host" id="host"></div><div id="sb"></div><div class="slots big" id="slots" role="status"></div>${kb(list.some(o=>o.x.w.includes("'")))}</div></div>`);SS.mount($('host'));
  const cells=(cls='')=>{$('slots').innerHTML=[...cur.x.w].map((c,j)=>`<span class="${ok[j]?'ok':v[j]?'f':''} ${cls&&!ok[j]?cls:''} ${cls&&ok[j]===2?'flash':''}">${v[j]?esc(v[j]):ghost?`<i>${esc(c)}</i>`:''}</span>`).join('')};
@@ -164,8 +164,8 @@ V.duel=(i,chk)=>{const rev=i==='due',set=chk?checkSet(i):[i],list=(rev?due().sli
   cells('bad');SFX.no();const w=SS.do('no');cur.miss++;
   if(cur.miss>2){later(()=>{v=[...ww];ok=v.map(()=>0);cells();res[cur.at]='c';count();later2.push(ww);cheer('skip')},1000);later(next,3600);return}
   later(()=>{v=v.map((c,j)=>ok[j]?c:'');ok=ok.map(o=>o?1:0);if(cur.miss>1)ghost=1;busy=false;cells();hear(cur.x,1)},SS.loud(w)?1700:1100)};
- const end=()=>{const pass=rev||solo>=Math.ceil(total*.7),x={solo,total,missed,golds,parked:later2};
-  if(rev){S.gem+=solo*3;S.tix++;save();SFX.win();confetti();return go('result',{i:lv,g:'due',st:starFor(total-solo),gm:solo*3,...x})}
-  if(chk){const won=set.filter(j=>!LEVELS[j].w.some(w=>missed.includes(w.w)));set.forEach(j=>{const L=lvl(j);L.chk=1;if(won.includes(j)){L.open=1;L.duel=Math.max(L.duel||0,3);S.tix++;S.gem+=5}});S.gem+=solo;S.fun=treat(set,won);save();if(won.length){SFX.win();confetti()}return go('result',{i:won[0]??i,g:'chk',st:3,gm:solo,won,set,...x})}
+ const end=()=>{const pass=rev||solo>=Math.ceil(total*.7),x={k0,solo,total,missed,golds,parked:later2};
+  if(rev){S.gem+=solo*3;S.tix++;warm();save();SFX.win();confetti();return go('result',{i:lv,g:'due',st:starFor(total-solo),gm:solo*3,...x})}
+  if(chk){const won=set.filter(j=>!LEVELS[j].w.some(w=>missed.includes(w.w)));set.forEach(j=>{const L=lvl(j);L.chk=1;if(won.includes(j)){L.open=1;L.duel=Math.max(L.duel||0,3);S.tix++;S.gem+=5}});S.gem+=solo;S.fun=treat(set,won);warm();save();if(won.length){SFX.win();confetti()}return go('result',{i:won[0]??i,g:'chk',st:3,gm:solo,won,set,...x})}
   const L=lvl(i),first=pass&&!L.open;if(pass)L.open=1;if(first){S.tix+=2;S.gem+=10}finish(i,'duel',total-solo,solo,3,{...x,pass,caught:first,bonus:first?10:0})};
  next()};
