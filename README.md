@@ -38,7 +38,7 @@ python tools/icons.py icons 440 32
 python tools/pack.py mon big small crit
 ```
 
-A word turns golden after it is spelt right from memory on three different days. A third miss leaves the word for another day.
+A word turns golden after it is spelt right from memory on three different days. A third miss leaves the word for another day. The snake game tests steering as well as spelling, so nothing that happens in it counts as a miss.
 
 Three finished games make Sssid's egg ready, and it hatches into a baby snake to keep. One egg hatches a day. An egg never spoils, so a missed day costs nothing. The babies come in the order of `BABIES` in `art.js`; only add to the end of that list, or babies already hatched will change.
 
