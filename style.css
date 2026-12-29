@@ -213,3 +213,5 @@ svg.coin{width:1.15em!important;height:1.15em!important;display:inline-block!imp
 /* practice letters: an orange ring, unlike the hearts, underlines and tiles that explain a word */
 .pl{box-shadow:0 0 0 .1em #e8590c;border-radius:.45em;padding:0 .14em;margin:0 .13em;-webkit-print-color-adjust:exact;print-color-adjust:exact}.spots b.pl{background:none;margin:3px 0 3px 3px;box-shadow:0 0 0 3px #e8590c;border-radius:12px}.lg{margin-top:12px}.lg>:first-child{display:inline-block;min-width:1.5em;text-align:center;margin-right:6px;font-size:1.15em}.tag.np{font-weight:400}
 .pzt{position:absolute;right:10px;top:10px;z-index:3}
+/* the voice is late or off */
+#vo{position:fixed;left:0;right:0;top:70px;display:flex;justify-content:center;align-items:center;gap:10px;pointer-events:none;z-index:10;font-size:20px}#vo b,#vo button{background:var(--paper);color:var(--ink);border-radius:16px;padding:8px 16px;box-shadow:0 3px 10px rgb(0 0 0/.3)}#vo button{pointer-events:auto;min-height:48px;background:var(--pink);color:#fff}
