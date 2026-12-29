@@ -16,9 +16,12 @@ const KEY='sssspellbound-v1',GAP=[0,1,3,14,30];
    fit: what the snake has on beside its hat {face,neck,body,prop,ring}, gift: 1 once the free snake is picked
    perf: rounds with no mistakes, five: days with all five right, for the trophies
    fun: the game to play next as a treat after a quick check */
-const blank=()=>({w:{},lv:{},days:{},gem:0,spent:0,tix:0,used:0,own:{coral:1,none:1,wizard:1},skin:'coral',col:'coral',hat:'wizard',prizes:PRIZES.map(([n,t])=>({n,t})),pu:0,claim:{},given:{},all:false,best:{},egg:0,hatch:0,hday:0,spd:3,pri:{},dc:null,dh:[],fit:{},gift:0,perf:0,five:0,sp:{},v:9,u:0});
+const blank=()=>({w:{},lv:{},days:{},gem:0,spent:0,tix:0,used:0,own:{coral:1,none:1,wizard:1},skin:'coral',col:'coral',hat:'wizard',prizes:PRIZES.map(([n,t])=>({n,t})),pu:0,claim:{},given:{},all:false,best:{},egg:0,hatch:0,hday:0,spd:3,pri:{},dc:null,dh:[],fit:{},gift:0,perf:0,five:0,sp:{},v:10,u:0});
+/* what one go of a bonus game costs. Bonus tickets were a separate reward before version 10: each one left over turned into the coins for one go */
+const GO=10;
 /* saves from before snakes could be decorated: lime, ocean and berry became free, so coins spent on them come back, and the last colour worn is remembered */
-const fair=o=>{if(!o)return o;if(COLOURS.includes(o.skin))o.col=o.skin;if(o.v>=9)return o;const own=o.own||{};o.spent=Math.max(0,(o.spent||0)-(own.lime?20:0)-(own.ocean?30:0)-(own.berry?70:0));if(!o.col)o.col='coral';o.v=9;return o};
+const fair=o=>{if(!o)return o;if(COLOURS.includes(o.skin))o.col=o.skin;if(!(o.v>=9)){const own=o.own||{};o.spent=Math.max(0,(o.spent||0)-(own.lime?20:0)-(own.ocean?30:0)-(own.berry?70:0));if(!o.col)o.col='coral'}
+ if(!(o.v>=10)){const c=Math.max(0,(o.tix||0)-(o.used||0))*GO;o.gem=(o.gem||0)+c;if(o.gs!=null)o.gs+=c;o.used=o.tix||0;o.v=10}return o};
 /* Players. who.list holds {id, n:name, u:changed, x:removed} and who.cur is the one playing on this device.
    The first player's progress stays under KEY, where it was before there were players, so old saves carry on. */
 const WHO=KEY+'-players',FIRST='p0',slot=id=>id===FIRST?KEY:KEY+'-'+id,mem={};
@@ -57,10 +60,10 @@ function merge(o){fair(o);const n=(o.u||0)>(S.u||0)?o:S,r={...blank(),...n};
  const p=(o.pu||0)>(S.pu||0)?o:S;r.prizes=p.prizes;r.pu=p.pu;r.all=p.all;r.pri=p.pri||{};r.skip1=p.skip1;r.from=p.from;r.yr=p.yr;return r}
 async function pull(r){const id=who.cur;try{const s=await r.get();if(s.metadata?.fromCache||id!==who.cur)return;if(s.exists)S=merge(JSON.parse(s.data().json));local();return true}catch{}}
 /* start saving the current player online, but only once what is there has been read and merged */
-async function attach(){const id=who.cur,r=refOf(id);if(await pull(r)&&id===who.cur){dbRef=r;push();if(['home','level','book','map','rewards','who'].includes(at[0]))go(...at);return true}}
+async function attach(){const id=who.cur,r=refOf(id);if(await pull(r)&&id===who.cur){dbRef=r;push();if(['home','level','book','map','rewards','who','hello'].includes(at[0]))go(...at);return true}}
 async function connect(){try{const c=window.claude;if(!c?.use)return;const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
  const base='data/users/'+id,w=db.doc(base+'/players'),l=await w.get();if(l.metadata?.fromCache)return;const had=many(),old=l.exists?l.data().json:'[]';mergeWho(JSON.parse(old));whoRef=w;if(JSON.stringify(who.list)!==old&&(many()||l.exists))saveWho();
- refOf=p=>db.doc(base+(p===FIRST?'/save':'/save-'+p));if(await attach())DB=db;if(!had&&many()&&at[0]==='home')go('who')}catch{}}
+ refOf=p=>db.doc(base+(p===FIRST?'/save':'/save-'+p));if(await attach())DB=db;if(!had&&many()&&['home','hello'].includes(at[0]))go('who')}catch{}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden||dirty||!refOf)return;if(dbRef)pull(dbRef);else attach()});
 
 /* word records */
@@ -174,9 +177,13 @@ const treat=set=>{const i=any(set);return{g:other(i,S.last?.k),i}};
 function step(i){const s=lvl(i),z=puzzle(i),k=S.last?.k;if(quick(LEVELS[i])&&!s.chk&&!s.story)return['duel',i,1];if(!s.story)return['story',i];
  const todo=[!s.snake&&'snake',!s.potion&&!s.cross&&!s.jumble&&z].filter(Boolean);if(todo.length)return[todo.find(g=>g!==k&&(todo.length<2||g===todo[i%2]))||todo[0],i];
  return k==='duel'?[other(i),i]:['duel',i]}
-function playNext(){if(S.egg>=3)return go('hatch');if(S.jk>=3)return go('joke');if(S.fun)return go(S.fun.g,S.fun.i);const d=today(),n=nowLevel(),W=waiting(),k=S.last?.k;
+/* A child who has just started learns a rule and plays a game with it before anything is tested. The level keeps its own
+   place in the order, so nothing is skipped. From Year 3 on it is a rule from their own year, not one from the years before. */
+const fresh=(s=S)=>!s.last&&!Object.keys(s.w).length&&!Object.values(s.lv).some(o=>Object.keys(o).length)&&!s.hatch;
+const firstRule=()=>year()>2&&S.yr?LEVELS.find(l=>l.g===year()).i:nowLevel();
+function playNext(){if(fresh()){const i=firstRule();S.fun={g:'snake',i};return go('story',i)}if(S.egg>=3)return go('hatch');if(S.jk>=3)return go('joke');if(S.fun)return go(S.fun.g,S.fun.i);const d=today(),n=nowLevel(),W=waiting(),k=S.last?.k;
  /* today's five words, unless the child has done them already. Never the first thing, and never two spelling tests in a row */
- if(S.last?.d===d&&k!=='duel'&&fiveLeft().length)return go('duel','day');
+ if(S.last?.d===d&&k!=='duel'&&Object.keys(S.days).length&&fiveLeft().length)return go('duel','day');
  /* a short round of old words, once a day, but never the first thing */
  if(S.last?.d===d&&k!=='duel'&&S.rev!==d&&due().length>=6)return go('duel','due');
  const L=late().find(quick);if(L&&S.last?.d===d&&k!=='duel'&&S.lt!==d){S.lt=d;return go('duel',L.i,1)}
@@ -186,10 +193,10 @@ function playNext(){if(S.egg>=3)return go('hatch');if(S.jk>=3)return go('joke');
  const o=shuf(W).map(step);go(...o.find(q=>q[0]!==k&&q[1]!==S.last?.i)||o.find(q=>q[0]!==k)||o[0])}
 const did=(k,i)=>{S.last={k,i,d:today()};if(k!=='story')S.jk=(S.jk||0)+1};
 /* monsters caught because every word asked from their level is now right */
-const settle=()=>waiting().filter(i=>{const l=LEVELS[i].w,t=l.filter(x=>status(x.w)!=='none');if(t.length<3||!t.every(solid))return false;lvl(i).open=1;S.tix++;S.gem+=5;return true});
+const settle=()=>waiting().filter(i=>{const l=LEVELS[i].w,t=l.filter(x=>status(x.w)!=='none');if(t.length<3||!t.every(solid))return false;lvl(i).open=1;S.gem+=5;return true});
 /* Sssid's egg: three finished games make it ready, and one hatches a day. It never spoils, so a missed day costs nothing. */
 const eggOn=()=>S.egg>=3||S.hday!==today(),warm=()=>{if(eggOn())S.egg=Math.min(3,(S.egg||0)+1)};
-const coins=()=>S.gem-S.spent,tickets=()=>S.tix-S.used;
+const coins=()=>S.gem-S.spent;
 
 /* sound: recordings in voice/, played through one audio context. voice.js says where each clip starts. */
 let ac;const audio=()=>{if(!ac)try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}ac=new(window.AudioContext||window.webkitAudioContext)}catch{}return ac};
