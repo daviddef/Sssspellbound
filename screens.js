@@ -4,17 +4,22 @@ const eggLine=()=>`<p class="egl">${eggOn()?`<span class="pips" aria-hidden="tru
 const claimable=()=>S.prizes.filter(p=>golden()>=p.n&&!S.claim[p.n]&&!S.given[p.n]).length;
 /* only seen when there are two or more players */
 /* the level another child is up to */
-const lvOf=id=>{const t=S;S=peek(id);try{return nowLevel()}finally{S=t}};
 const yearPick=g=>`<div class="yrs" role="radiogroup" aria-label="School year">${[1,2,3,4,5].map(y=>`<button type="button" role="radio" aria-checked="${y===g}" data-do="yr ${y}" class="${y===g?'on':''}">Year ${y}</button>`).join('')}</div>`;
+const STARTS=['Starts with the first Year 1 words.','Starts with quick checks of Year 1 words, then the Year 2 list.','Starts with quick checks of Year 2 words, then the Year 3 list.','Starts with quick checks of Year 3 words, then the Year 4 list.','Starts with quick checks of Year 3 and 4 words, then the Year 5 list.'];
+const yearTell=g=>g?STARTS[g-1]+(g>1?' Words they already know go by fast.':''):'';
+const pickYear=y=>{document.querySelectorAll('.yrs button').forEach((b,i)=>{b.classList.toggle('on',i===y-1);b.setAttribute('aria-checked',i===y-1)});$('jy').textContent=yearTell(y)};
+/* change a child's school year, one tap from "Who is playing?" */
+V.year=id=>{const p=players().find(p=>p.id===id);if(!p)return go('who');world(0);
+ show(bar('School year','who')+`<div class="in join" style="padding-block:18px 40px"><section class="card"><p><b>Which school year is ${esc(callName(p))} in, or about to start?</b></p>${yearPick(year(peek(id)))}<p id="jy"></p><p>Everything they have learnt and earned stays.</p></section><button class="go huge" data-go="who">Done</button></div>`);
+ pickYear(year(peek(id)));act={yr(y){setYear(id,+y);pickYear(+y)}}};
 /* add a child. The first time, it also asks who has been playing so far, so nobody's progress gets mixed up */
-V.join=()=>{let g=2;const one=!many()&&!me().n;world(0);
+V.join=()=>{let g=0;const one=!many()&&!me().n;world(0);
  show(bar('Add a child',many()?'who':'home')+`<div class="in join" style="padding-block:18px 40px"><form id="jf">${one?`<section class="card"><label for="j0"><b>Who has been playing so far?</b></label><input id="j0" maxlength="14" autocomplete="off" placeholder="First child"><p>They keep everything they have earned.</p></section>`:''}
- <section class="card"><label for="j1"><b>${one?'Who is joining?':'What is their name?'}</b></label><input id="j1" maxlength="14" autocomplete="off" placeholder="A nickname is enough"><p style="margin-top:14px"><b>Which school year are they in, or about to start?</b></p>${yearPick(2)}<p id="jy"></p></section><button class="go huge">Add</button></form></div>`);
- const tell=()=>{$('jy').textContent=['Starts with the first Year 1 words.','Starts with quick checks of Year 1 words, then the Year 2 list.','Starts with quick checks of Year 2 words, then the Year 3 list.','Starts with quick checks of Year 3 words, then the Year 4 list.','Starts with quick checks of Year 3 and 4 words, then the Year 5 list.'][g-1]+(g>1?' Words they already know go by fast.':'')};tell();
- act={yr(y){g=+y;document.querySelectorAll('.yrs button').forEach((b,i)=>{b.classList.toggle('on',i===g-1);b.setAttribute('aria-checked',i===g-1)});tell()}};
- $('jf').onsubmit=e=>{e.preventDefault();const nm=i=>($(i)?.value||'').trim();if(one&&nm('j0')){me().n=nm('j0');me().u=Date.now()}addPlayer(nm('j1'),null,g);go('who')}};
+ <section class="card"><label for="j1"><b>${one?'Who is joining?':'What is their name?'}</b></label><input id="j1" maxlength="14" autocomplete="off" placeholder="A nickname is enough"><p style="margin-top:14px"><b>Which school year are they in, or about to start?</b></p>${yearPick(0)}<p id="jy"></p></section><button class="go huge">Add</button></form></div>`);
+ act={yr(y){g=+y;pickYear(g);$('jy').classList.remove('ask')}};
+ $('jf').onsubmit=e=>{e.preventDefault();if(!g){$('jy').textContent='Tap a school year first.';$('jy').classList.add('ask');return}const nm=i=>($(i)?.value||'').trim();if(one&&nm('j0')){me().n=nm('j0');me().u=Date.now()}addPlayer(nm('j1'),null,g);go('who')}};
 V.who=()=>{world(0);const pic=p=>{const o=peek(p.id);return SS.ready?SS.pic(o.skin,o.hat):''};
- show(`<div class="home who">${place(0)}<div class="in"><h1>Who is playing?</h1><div class="faces">${players().map(p=>`<button data-do="me ${p.id}"><span>${pic(p)}</span><b>${esc(callName(p))}</b><small>Year ${Math.max(year(peek(p.id)),LEVELS[lvOf(p.id)].g)} words</small></button>`).join('')}</div><div class="row mid">${players().length<6?'<button data-go="join">Add a child</button>':''}<button data-go="parent">Grown-ups</button></div></div></div>`);
+ show(`<div class="home who">${place(0)}<div class="in"><h1>Who is playing?</h1><div class="faces">${players().map(p=>`<div><button data-do="me ${p.id}"><span>${pic(p)}</span><b>${esc(callName(p))}</b></button><button class="yb" data-go="year ${p.id}" aria-label="${esc(callName(p))} is in Year ${year(peek(p.id))}. Change school year.">Year ${year(peek(p.id))}<small>Change</small></button></div>`).join('')}</div><div class="row mid">${players().length<6?'<button data-go="join">Add a child</button>':''}<button data-go="parent">Grown-ups</button></div></div></div>`);
  act={me(id){SFX.pop();use(id);go('home')}};if(!SS.ready)SS.after=()=>{if(at[0]==='who')go('who')}};
 V.home=()=>{grown=false;const n=nowLevel(),L=LEVELS[n],warm=aim()!==L.g,list=yearWords(L.g),lv=LEVELS.filter(l=>l.g===L.g),of=warm?lv.length:list.length,k=warm?lv.filter(l=>open(l.i)).length:known(list),c=claimable(),e=eggOn();world(L.world);
  show(`<div class="home">${place(L.world)}<div class="in"><h1>${NAME}</h1><div class="sn"><div id="host"></div>${many()?`<button class="me" data-go="who" aria-label="${esc(callName(me()))} is playing. Change child."><b>${esc(callName(me()))}</b><small>Change</small></button>`:'<button class="me" data-go="join">Add a child</button>'}</div><button class="go huge" id="play">Play</button>

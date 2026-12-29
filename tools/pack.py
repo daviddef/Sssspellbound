@@ -6,7 +6,7 @@ from PIL import Image, ImageFilter
 mon, world, small, crit = sys.argv[1:5]; out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'img'); os.makedirs(out, exist_ok=True)
 DARK = {'r3': (.42, .56, .74), 'r4': (.72, .72, .72), 'r5': (.45, .42, .6)}
 def save(im, name, q): im.save(f'{out}/{name}.webp', quality=q, method=4)
-for i in range(97):
+for i in range(115):
     if not os.path.exists(f'{mon}/{i}-wow.png'): continue
     P = [Image.open(f'{mon}/{i}-{p}.png').convert('RGBA') for p in ('idle', 'blink', 'wow')]
     b = [p.getchannel('A').point(lambda a: 255 if a > 12 else 0).getbbox() for p in P]; x0, y0, x1, y1 = min(q[0] for q in b), min(q[1] for q in b), max(q[2] for q in b), max(q[3] for q in b)

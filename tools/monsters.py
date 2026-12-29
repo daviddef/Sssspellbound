@@ -4,7 +4,7 @@ Each monster is built from its number, so the same number always gives the same 
 import bpy, bmesh, math, random, sys, os
 from mathutils import Vector
 OUT, SIZE, SAMPLES = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-IDS = [int(a) for a in sys.argv[4:]] or range(97)
+IDS = [int(a) for a in sys.argv[4:]] or range(115)
 # fur, belly, accent (horns, spots, feet)
 COL = [('#ff6a2b','#ffc58a','#7a2a10'),('#12b5a0','#a8f0dc','#0b5a66'),('#ec3f83','#ffb8d0','#6b1040'),('#ffb81f','#fff0b0','#a8560a'),('#5d6cff','#c3caff','#262a86'),
        ('#7ccf2e','#e6f8a8','#2f6a18'),('#a653e0','#e6c4ff','#4a1a78'),('#29a9ec','#c0ecff','#114a86'),('#f2483e','#ffc4b0','#6e1414'),('#f4efe2','#ffffff','#5b6b80')]

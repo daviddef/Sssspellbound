@@ -83,7 +83,7 @@ def setup():
     K=Kokoro(f'{TTS}/kokoro-v1.0.onnx',f'{TTS}/voices-v1.0.bin');d=f'{TTS}/asr/sherpa-onnx-whisper-small.en/small.en-'
     ASR=so.OfflineRecognizer.from_whisper(encoder=d+'encoder.int8.onnx',decoder=d+'decoder.int8.onnx',tokens=d+'tokens.txt',num_threads=1)
 READ={'Mr':'Mister','Mrs':'Missus','meow':'miaow'}  # how to say words that the voice would spell out
-LONE={'live':'liv','use':'yooze','tear':'tare','aunt':'arnt'}  # on their own, these would be said the other way
+LONE={'live':'liv','read':'reed','use':'yooze','tear':'tare','aunt':'arnt'}  # on their own, these would be said the other way
 read=lambda t:re.sub(r'\b(Mr|Mrs|meow)\b',lambda m:READ[m[0]],t)
 beats=lambda w:len(re.findall('[aɪʊəɛɒʌɜɑɔæiueɐoᵊ]+',ph(w))) if w else 0
 def ph(t):return K.tokenizer.phonemize(t,'en-gb')
