@@ -10,6 +10,8 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 | `arcade.js` | Bonus games |
 | `screens.js` | Home, map, stories, results, the egg and babies, rewards, and the word tracker, the teacher's words, practice sheet and report for grown-ups |
 | `why.js` | What went wrong in a try, in one line, the page that shows it, and Feed the monsters |
+| `write.js` | Write it down: Sssid reads a silly sentence and the child writes all of it. `SILLY` holds the sentences, which only use words on the list |
+| `mine.js` | A grown-up's own school words, with recordings of their voice kept on the device |
 | `sleuth.js` | Word detective (build words from parts) and Find the mistake, for older children |
 | `prizes.js` | Real rewards a grown-up sets, the three ways to win one, and the ticket |
 | `talk.js` | Say it with Sssid: sound practice for sh, ch and both th sounds. Real recordings only, packed by `tools/sounds.py` |

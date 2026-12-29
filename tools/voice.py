@@ -99,6 +99,8 @@ CASES=json.loads(subprocess.check_output(['node','-e',"const s=require('fs').rea
 # Jokes that need other letters to be said well
 JSAY={"Hissss-tory!":"{hˈɪsːː}, tory!","A pie-thon!":"A {pˈaɪθɒn}!","A boa constructor!":"A {bˈəʊə}, constructor!","A fsh!":"A {fʃːː}!","The word wrong!":"The word, wrong!","A dino-snore!":"A dino snore!","An impasta!":"An {ɪmpˈɑːstə}!"}
 LV=json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(LEVELS.map(l=>({id:l.id,w:l.w.map(x=>[x.w,x.s]),b:[...l.beats.map(b=>b[1]),l.chant]}))))')"],cwd=ROOT))
+# The sentences of Write it down
+SILLY=re.search(r'const SILLY=`([^`]*)`',open(f'{ROOT}/write.js').read()).group(1).split('\n')
 def setup():
     global K,ASR
     from kokoro_onnx import Kokoro;import sherpa_onnx as so
@@ -183,6 +185,16 @@ def make(ids):
         elif i=='lines':
             idx['l']={}
             for k,t in LINES.items():b=talk(t,.85);idx['l'][k]=put(b);bad.append([t,listen(b)])
+        elif i=='silly':
+            idx['s']=[]
+            for t in SILLY:
+                b=talk(t,.84);h=listen(b)
+                for sp in (.8,.88,.92,.76):
+                    if same(h,t):break
+                    b2=talk(t,sp);h2=listen(b2)
+                    if same(h2,t):b,h=b2,h2
+                idx['s'].append(put(b))
+                if not same(h,t):bad.append([t,h])
         elif i=='why':
             idx['l']={}
             for k,t in WHYS.items():b=talk(t,.92);idx['l'][k]=put(b);bad.append([t,listen(b)])
@@ -215,7 +227,7 @@ def check(ws):
         for lead,sp in(('Here is the next one...',.85),('Say it now...',.85)):a,q=alone(w,lead,sp);print(w,'=>',listen(a),round(len(a)/SR,2))
 def index():
     d={}
-    for i in [l['id'] for l in LV]+['extra','jokes','lines','why','sfx']:
+    for i in [l['id'] for l in LV]+['extra','jokes','lines','why','silly','sfx']:
         if not os.path.exists(f'{TTS}/out/{i}.json'):print('missing',i);continue
         d[i]=json.load(open(f'{TTS}/out/{i}.json'));p=f'{TTS}/out/{i}w.json'
         if 'w' in d[i]:
