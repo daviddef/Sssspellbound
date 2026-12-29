@@ -13,7 +13,9 @@ setInterval(()=>{if(!S.timer||!TM||TM.w||document.hidden||!document.querySelecto
 function flipClock(){S.timer=S.timer?0:1;if(TM&&!TM.w){TM.left=TM.all;TM.lead=.5}SFX.tick();save();ring();flash(S.timer?'Clock on':'Clock off',1)}
 function finish(i,g,errs,clean,per,extra={}){did(g,i);const st=starFor(errs),L=lvl(i);L[g]=Math.max(L[g]||0,st);if(S.fun?.g===g&&S.fun.i===i)S.fun=null;const gm=clean*per+st;S.gem+=gm;warm();const won=perfect(!errs);save();SFX.win();confetti();go('result',{i,g,st,gm,...won,...extra})}
 /* a round with no mistakes counts towards the trophies. five: today's five were all right as well */
-const cups=t=>t.five?S.five||0:S.perf||0;
+const cups=t=>t.fam?WORDS.filter(x=>FAMILY[t.fam].re.test(x.w)&&solid(x)).length:t.five?S.five||0:S.perf||0;
+/* outfits won by learning words. Once won they are owned, so forgetting a word never takes one away */
+const wonFits=()=>{const l=Object.entries(FITS.out).filter(([k,v])=>v[2]&&!S.own[k]&&cups(v[2])>=v[2].need).map(([k])=>k);if(l.length){for(const k of l)S.own[k]=1;save()}return l};
 function perfect(ok,five){if(!ok)return{};S.perf=(S.perf||0)+1;if(five)S.five=(S.five||0)+1;return{ok:1,tro:Object.keys(TROPHY).filter(k=>cups(TROPHY[k])===TROPHY[k].need&&(five||!TROPHY[k].five))}}
 
 /* ---------- Potion: build the word from sound chunks ---------- */
