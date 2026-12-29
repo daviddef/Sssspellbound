@@ -95,6 +95,7 @@ LV_JOKES=json.loads(subprocess.check_output(['node','-e',"eval(require('fs').rea
 LINES={k:re.sub(r'[\[\]]','',t) for k,t in json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(Object.fromEntries(Object.entries(TALK).map(([k,d])=>[k,d.line]))))')"],cwd=ROOT)).items()}
 # What went wrong in a try, from LINES_WHY in why.js
 WHYS=json.loads(subprocess.check_output(['node','-e',"const s=require('fs').readFileSync('why.js','utf8');eval('var L='+/const LINES_WHY=(\\{[^}]*\\})/.exec(s)[1]);console.log(JSON.stringify(L).replace(/\u2019/g,String.fromCharCode(39)))"],cwd=ROOT))
+CASES=json.loads(subprocess.check_output(['node','-e',"const s=require('fs').readFileSync('sleuth.js','utf8'),a=s.indexOf('const CASES='),b=s.indexOf('/* parts that go in front');eval(s.slice(a,b).replace('const CASES','var CASES'));console.log(JSON.stringify(CASES))"],cwd=ROOT))
 # Jokes that need other letters to be said well
 JSAY={"Hissss-tory!":"{hˈɪsːː}, tory!","A pie-thon!":"A {pˈaɪθɒn}!","A boa constructor!":"A {bˈəʊə}, constructor!","A fsh!":"A {fʃːː}!","The word wrong!":"The word, wrong!","A dino-snore!":"A dino snore!","An impasta!":"An {ɪmpˈɑːstə}!"}
 LV=json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(LEVELS.map(l=>({id:l.id,w:l.w.map(x=>[x.w,x.s]),b:[...l.beats.map(b=>b[1]),l.chant]}))))')"],cwd=ROOT))
@@ -150,20 +151,24 @@ def alone(w,lead,speed):
     if (lead,speed) not in ENDS:b,_=K.create(lead,voice=VOICE,speed=speed,lang='en-gb');ENDS[lead,speed]=np.where(np.convolve(np.abs(b),np.ones(480)/480,'same')>.006)[0][-1]
     n=ENDS[lead,speed]
     lo,hi=int(max(n-.4*SR,0)),int(min(n+.3*SR,end-.22*SR));z=np.where(e[lo:hi]<.01)[0];k=int(z[0]) if len(z) else int(np.argmin(e[lo:hi]));cut=lo+k+int(np.argmin(e[lo+k:min(hi,lo+k+1400)]));return tidy(finish(a[cut:],w)),float(e[cut])
+def tries(w):
+    """One word said several ways, the best first: heard right by the recogniser, then the cleanest cut."""
+    got=[]
+    for lead,sp in(('Here is the next one...',.85),('Here is the next one:',.85),('Say it now...',.85),('Here is the next one...',.75),('Try this one!',.8),('Here we go...',.8),('Your word is...',.9),('Listen for this one...',.8)):
+        v=LONE.get(w,read(w));a0,q=alone(v,lead,sp);ok=False
+        for cut in(0,.08,.12,.16)+((.2,.24) if v[-1:]=='x' else ()):  # a long soft ending can sound like an extra syllable
+            a=a0[:len(a0)-int(cut*SR)].copy();a[-700:]*=np.linspace(1,0,700);h=listen(a);ok=same(h,v);got.append((not ok,-close(h,v),q,a,h))
+            if ok or len(a)<.4*SR:break
+        if ok and q<.02:break
+    got.sort(key=lambda g:g[:3]);return got
 def words(ids):
     """The words of each level, in voice/LEVELw.mp3."""
     setup();os.makedirs(OUT,exist_ok=True)
     for i in ids:
         clips=[];put=putter(clips);idx={};bad=[]
         for w,_ in next(l for l in LV if l['id']==i)['w']:
-            got=[]
-            for lead,sp in(('Here is the next one...',.85),('Here is the next one:',.85),('Say it now...',.85),('Here is the next one...',.75),('Try this one!',.8),('Here we go...',.8),('Your word is...',.9),('Listen for this one...',.8)):
-                v=LONE.get(w,read(w));a0,q=alone(v,lead,sp);ok=False
-                for cut in(0,.08,.12,.16)+((.2,.24) if v[-1:]=='x' else ()):  # a long soft ending can sound like an extra syllable
-                    a=a0[:len(a0)-int(cut*SR)].copy();a[-700:]*=np.linspace(1,0,700);h=listen(a);ok=same(h,v);got.append((not ok,-close(h,v),q,a,h))
-                    if ok or len(a)<.4*SR:break
-                if ok and q<.02:break
-            got.sort(key=lambda g:g[:3]);idx[w]=put(got[0][3])
+            got=tries(w)
+            idx[w]=put(got[0][3])
             if got[0][0]:bad.append([w,[g[4] for g in got]])
         write(i+'w',clips);json.dump(idx,open(f'{TTS}/out/{i}w.json','w'));json.dump(bad,open(f'{TTS}/out/{i}w.bad','w'),ensure_ascii=False)
 def make(ids):
@@ -181,6 +186,14 @@ def make(ids):
         elif i=='why':
             idx['l']={}
             for k,t in WHYS.items():b=talk(t,.92);idx['l'][k]=put(b);bad.append([t,listen(b)])
+        elif re.match('case\\d',i):  # Word detective: a clue and then its word, for a quarter of the cases
+            for n,c in enumerate(CASES):
+                if n%4!=int(i[4]):continue
+                idx[c['r']]={}
+                for o in c['w']:
+                    b=talk(o['clue'],.95);bad.append([o['clue'],listen(b)]);got=tries(o['w'])
+                    idx[c['r']][o['w']]=[put(b),put(got[0][3])]
+                    if got[0][0]:bad.append(['WORD '+o['w'],[g[4] for g in got]])
         elif i=='extra':idx['c']=[put(talk(t,1.0)) for t in CHEERS]
         else:
             l=next(l for l in LV if l['id']==i);idx['w']={}
@@ -208,6 +221,11 @@ def index():
         if 'w' in d[i]:
             one=json.load(open(p)) if os.path.exists(p) else print('missing words',i) or {}
             d[i]['w']={w:one.get(w,[])+c[-2:] for w,c in d[i]['w'].items()}
+    d['cases']={}
+    for f in range(4):
+        q=f'{TTS}/out/case{f}.json'
+        if os.path.exists(q):
+            for r,v in json.load(open(q)).items():d['cases'][r]={'f':f,**v}
     old=json.loads(open(f'{ROOT}/voice.js').read().split('const VOICE=',1)[1].strip().rstrip(';'))
     if 'snd' in old:d['snd']=old['snd']  # tools/sounds.py looks after these
     open(f'{ROOT}/voice.js','w').write("/* Made by tools/voice.py. Where each clip starts and how long it is, in seconds.\n   w: word start and length in voice/LEVELw.mp3, sentence start and length in voice/LEVEL.mp3. b: story lines. c: cheers. j: jokes, question then answer. sfx: sound effects by name. */\nconst VOICE="+json.dumps(d,separators=(',',':'))+";\n")
