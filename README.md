@@ -11,6 +11,7 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 | `screens.js` | Home, map, stories, results, the egg and babies, rewards, and the word tracker, the teacher's words, practice sheet and report for grown-ups |
 | `why.js` | What went wrong in a try, in one line, the page that shows it, and Feed the monsters |
 | `sleuth.js` | Word detective (build words from parts) and Find the mistake, for older children |
+| `prizes.js` | Real rewards a grown-up sets, the three ways to win one, and the ticket |
 | `talk.js` | Say it with Sssid: sound practice for sh, ch and both th sounds. Real recordings only, packed by `tools/sounds.py` |
 | `snake3d.js` | Sssid, his skins, hats and reactions, his eggs and the babies |
 | `scene.js` | The living places: moving water, trees and sky, day turning to night, and the animals that cross. `LIVE` says who lives where |
