@@ -7,6 +7,8 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 | `words.js` | The game's name, all words, sentences, rule stories and starting prizes. Never change a level's id, because saved progress uses it. |
 | `core.js` | Saving, players, word records, sound, the keyboard and moving between screens |
 | `arcade.js` | The three side games (Sky Slither, Gem Rain, Wall Whacker) and the games page |
+| `sync.js` | Match my devices: locks the progress and keeps it the same on two devices |
+| `tools/sync/` | The online store for it (a Cloudflare Worker and D1), with `deploy.py` |
 | `slither.js` | The snake game: Sssid follows the finger and swallows the letters in order |
 | `toot.js` | Sssid's Fart Back: bonk the monkeys that hold the letters, from Monkey Madness |
 | `line.js` | Sssid's One Line: draw one line through the letters without crossing it, from TraceLine! |
