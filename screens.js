@@ -72,8 +72,12 @@ V.nest=()=>{world(0);const n=S.hatch,all=Math.max(BABIES.length,Math.ceil((n+1)/
  act={see};if(!n)return;see(cur,1);
  /* one portrait at a time, so the screen never freezes */
  const paint=i=>{if(i<0)return;if(SS.ready){const b=$('b'+i);if(b)b.firstChild.innerHTML=SS.babyPic(i);later(()=>paint(i-1),40)}else later(()=>paint(i),300)};later(()=>paint(n-1),200)};
+/* ---------- Letter teams: tap a team to see what it says and hear its words ---------- */
+const teamWords=(k,T=shown())=>T.flatMap(l=>l.w).filter(x=>x.t.some(t=>t.k===k));
+const teamRow=(T,on)=>`<h2 style="margin-top:18px">Letter teams</h2><div class="tms">${Object.keys(TEAMS).filter(k=>teamWords(k,T).length).map(k=>`<button data-go="teams ${k}" class="tm t-${TEAMS[k].by[0][0]}" ${k===on?'aria-current="true"':''}>${k}</button>`).join('')}</div>`;
+V.teams=k=>{const T=shown(),q=TEAMS[k],l=teamWords(k,T);world(0);show(bar('Letter teams','book')+`<div class="in" style="padding-block:20px 40px">${teamRow(T,k)}<section class="card" style="margin-top:18px"><p style="font-size:21px">${q.say}</p>${q.by.map(b=>{const w=l.filter(x=>x.t.some(t=>t.k===k&&t.say===b[1]));return w.length?`<h3 style="margin-top:16px"><span class="tm t-${b[0]}">${k}</span> ${saysIt(b[1])}</h3><div class="hw">${w.slice(0,24).map(x=>`<button data-do="say ${WORDS.indexOf(x)}">${teamed(x)}</button>`).join('')}</div>`:''}).join('')}<p style="margin-top:12px">Tap a word to hear it.</p></section></div>`);act={say(i){hear(WORDS[i],1)}}};
 V.book=()=>{const n=[0,0,0,0],T=shown(),mine=T.flatMap(l=>l.w);mine.forEach(x=>n[stage(x.w)]++);world(0);
- show(bar('All my words','home')+`<div class="in" style="padding-block:20px 40px"><h1>My ${mine.length} words</h1><p style="margin-top:10px">A word turns blue when you spell it from memory. Spell it again on two more days and it turns golden forever.</p><div class="row" style="margin-top:10px"><button data-go="parent all">Grown-ups: see right and wrong</button></div><ul class="words"><li class="s3">${n[3]} golden</li><li class="s2">${n[2]} from memory</li><li class="s1">${n[1]} met</li><li class="s0">${n[0]} still to meet</li></ul>
+ show(bar('All my words','home')+`<div class="in" style="padding-block:20px 40px"><h1>My ${mine.length} words</h1><p style="margin-top:10px">A word turns blue when you spell it from memory. Spell it again on two more days and it turns golden forever.</p>${teamRow(T)}<div class="row" style="margin-top:10px"><button data-go="parent all">Grown-ups: see right and wrong</button></div><ul class="words"><li class="s3">${n[3]} golden</li><li class="s2">${n[2]} from memory</li><li class="s1">${n[1]} met</li><li class="s0">${n[0]} still to meet</li></ul>
  ${WORLDS.map((W,j)=>!T.some(l=>l.world===j)?'':`<section class="card" style="background:${W.sky}"><h2 style="color:${W.ink}">${W.n}</h2>${T.filter(l=>l.world===j).map(l=>`<h3 style="margin-top:16px;color:${W.ink}">${esc(l.t)}</h3><ul class="words" style="margin-bottom:0">${l.w.map(x=>`<li class="s${stage(x.w)}">${hotWord(x)}</li>`).join('')}</ul>`).join('')}</section>`).join('')}
  <h2>Monster zoo</h2><div class="grid">${T.map(l=>{const o=open(l.i);return `<div class="card ${o?'':'lock'}">${monster(l.m)}<b>${o?esc(l.boss):`Level ${l.i+1}`}</b></div>`}).join('')}</div></div>`)};
 V.shop=()=>{world(3);const c=(kind,k,n,price,svg)=>{const own=S.own[k]||!price,on=S[kind]===k;return `<div class="card">${svg}<b>${n}</b><button style="margin-top:8px" data-do="buy ${kind} ${k} ${price}" ${on||!own&&gems()<price?'disabled':''} class="${own?'':'go'}">${on?'Wearing it':own?'Wear it':price+' gems'}</button></div>`};
@@ -98,14 +102,17 @@ const wrote=(w,t)=>{const o=lineUp(w,t).t;return [...t].map((c,i)=>o[i]?esc(c):`
 /* how often a word was right and wrong from memory. Leaving a word after three misses in a game counts as wrong */
 const score=x=>{const r=S.w[x.w]||{};return{yes:Math.max(r.c||0,r.a==null?r.b||0:0),no:r.m||0}},times=x=>{const q=score(x),h=S.w[x.w]?.h||'';return `<span class="ct"><span>Right <b>${q.yes}</b></span> <span>Wrong <b>${q.no}</b></span></span>${h.length>1?`<span class="hs" role="img" aria-label="Last tries, oldest first: ${[...h].map(c=>+c?'right':'wrong').join(', ')}">${[...h].map(c=>`<i class="${+c?'y':'n'}">${+c?'✓':'✗'}</i>`).join('')}</span>`:''}`};
 /* ---------- The practice sheet: every word, right or wrong, and the letters that went wrong ---------- */
-/* the spelling chunks of a word that were wrong in a try, such as "ai" in rain */
-const slips=(x,t)=>{const o=lineUp(x.w,t).w;let at=0;return x.c.filter(c=>{const a=at;at+=c.t.length;return o.slice(a,at).includes(false)}).map(c=>c.t)};
+/* the parts of a word: its tricky part, its letter teams, and single letters */
+const bits=x=>x.bits||=(()=>{const o=[],hot=[];x.c.forEach(c=>{for(const _ of c.t)hot.push(c.hot)});const S0=new Map;let at=0;x.c.forEach(c=>{if(c.hot)S0.set(at,c.t.length);at+=c.t.length});
+ for(let i=0;i<x.w.length;){const t=x.t.find(t=>t.i===i&&!hot.slice(i,i+t.n).some(Boolean)),n=S0.get(i)||(t?t.n:1);o.push(x.w.slice(i,i+n));i+=n}return o})();
+/* the parts of a word that were wrong in a try, such as "ai" in rain */
+const slips=(x,t)=>{const o=lineUp(x.w,t).w;let at=0;return bits(x).filter(c=>{const a=at;at+=c.length;return o.slice(a,at).includes(false)})};
 const triesOf=x=>[...new Set((S.w[x.w].x||[]).map(q=>q[1]))];
 /* the word with the letters to watch marked */
-const watch=x=>{const T=triesOf(x).map(t=>lineUp(x.w,t).w);let at=0;return x.c.map(c=>{const a=at;at+=c.t.length;return T.some(o=>o.slice(a,at).includes(false))?`<u>${esc(c.t)}</u>`:esc(c.t)}).join('')};
+const watch=x=>{const T=triesOf(x).map(t=>lineUp(x.w,t).w);let at=0;return bits(x).map(c=>{const a=at;at+=c.length;return T.some(o=>o.slice(a,at).includes(false))?`<u>${esc(c)}</u>`:esc(c)}).join('')};
 const asked=()=>WORDS.filter(x=>status(x.w)!=='none');
 /* the letters that go wrong most, over every word, and how often they were right. of: tries at words with those letters */
-function spotCard(all){const L={};all.forEach(x=>{const X=S.w[x.w].x||[],yes=score(x).yes;new Set(x.c.map(c=>c.t.toLowerCase())).forEach(k=>{const o=L[k]||={n:0,of:0,w:[]},n=X.filter(q=>slips(x,q[1]).some(c=>c.toLowerCase()===k)).length;o.of+=yes+X.length;o.n+=n;if(n)o.w.push(x)})});for(const k in L)if(!L[k].n)delete L[k];
+function spotCard(all){const L={};all.forEach(x=>{const X=S.w[x.w].x||[],yes=score(x).yes;new Set(bits(x).map(c=>c.toLowerCase())).forEach(k=>{const o=L[k]||={n:0,of:0,w:[]},n=X.filter(q=>slips(x,q[1]).some(c=>c.toLowerCase()===k)).length;o.of+=yes+X.length;o.n+=n;if(n)o.w.push(x)})});for(const k in L)if(!L[k].n)delete L[k];
  const l=Object.entries(L).sort((a,b)=>b[1].n-a[1].n||b[1].w.length-a[1].w.length||b[0].length-a[0].length).slice(0,6);
  return l.length?`<section class="card"><h2>Letters that go wrong</h2><ul class="spots">${l.map(([c,o])=>`<li><b>${esc(c)}</b><span>right ${o.of-o.n} of ${o.of} times, wrong in ${o.w.slice(0,4).map(x=>esc(x.w)).join(', ')}${o.w.length>4?` and ${o.w.length-4} more`:''}</span></li>`).join('')}</ul></section>`:''}
 const HERE='Progress stays on the device and app where your child plays, so open this page there.';

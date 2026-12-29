@@ -189,7 +189,15 @@ const kb=ap=>`<div class="kb">${['qwertyuiop','asdfghjkl'+(ap?"'":''),'zxcvbnm']
 const tall=(w,j,k)=>w[j]&&w[j]!==w[j].toLowerCase()?k.toUpperCase():k;
 /* one dot for each word: green for right first go, gold for right in the end, grey for another day */
 const dots=(res,now)=>`<span class="dots" role="img" aria-label="${res.filter(Boolean).length} of ${res.length} done">${res.map((r,i)=>`<i class="${r||''} ${i===now?'on':''}"></i>`).join('')}</span>`;
-const hotWord=x=>x.c.map(c=>c.hot?`<mark${LEVELS[x.l].heart?' class="h"':''}>${esc(c.t)}</mark>`:esc(c.t)).join('');
+/* a word with each letter team on its own coloured tile, and its tricky letters marked if hot is set */
+const teamed=(x,hot)=>{const H=[];x.c.forEach((c,k)=>{for(const _ of c.t)H.push(hot&&c.hot?k:-1)});const seen=new Set,h=LEVELS[x.l].heart;
+ const run=(a,b)=>{let o='';for(let i=a,j;i<b;i=j){for(j=i+1;j<b&&H[j]===H[i];j++);const t=esc(x.w.slice(i,j));o+=H[i]<0?t:`<mark${h&&!seen.has(H[i])?' class="h"':''}>${t}</mark>`;seen.add(H[i])}return o};
+ let o='',i=0;for(const t of x.t){o+=run(i,t.i)+`<span class="tm t-${t.c}">${run(t.i,t.i+t.n)}</span>`;i=t.i+t.n}return o+run(i,x.w.length)};
+const hotWord=x=>teamed(x,1);
+/* for the boxes in a game: which team a letter is in, and whether it is joined to the next box */
+const joined=(x,j)=>{const t=x.t.find(t=>j>=t.i&&j<t.i+t.n);return t?` tl t-${t.c}${j===t.i?' ta':''}${j===t.i+t.n-1?' tz':''}`:''};
+const saysIt=s=>/^b(lows|uzz)/.test(s)?s:`says <b>${s}</b>`;
+const teamSays=x=>x.t.length?`<span class="ts">${x.t.slice(0,2).map(t=>`<span class="tm t-${t.c}">${t.k}</span> ${saysIt(t.say)}`).join(' &nbsp; ')}</span>`:'';
 const gapText=x=>esc(x.s).replace('___','<b aria-label="gap">_____</b>');
 const sentBox=x=>`<p class="sent" id="sent">${gapText(x)}</p>`;
 /* the speaker lives in the top corner of every spelling game */

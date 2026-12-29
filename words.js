@@ -1224,3 +1224,25 @@ const JOKES=[["What is a snake's favourite subject at school?","Hissss-tory!"],[
 ["Why was the maths book so sad?","It had too many problems!"],["Why can't your nose be twelve inches long?","Because then it would be a foot!"],["What do you call a fake noodle?","An impasta!"],["Why did the scarecrow win a prize?","He was outstanding in his field!"],
 ["What has four letters, sometimes nine, but never five?","Exactly. Count them!"],["Which word has five letters but sounds like one?","Queue. The rest are just waiting in line!"],["Why don't scientists trust atoms?","They make up everything!"],["What is the longest word in the dictionary?","Smiles. There is a mile between the first and last letters!"],
 ["Why did the full stop break up with the comma?","It wanted the sentence to end!"],["What do you call a dinosaur who knows a lot of words?","A thesaurus!"],["I tried to catch some fog.","I mist!"],["Why are ghosts such bad liars?","You can see right through them!"]];
+/* Letter teams: letters that stand together and make one sound. The colour belongs to the sound, so ph, gh and f words match.
+   TEAMS: the letters, then each sound they can make: a colour key, what to tell the child, and the words (none listed means all the rest). */
+const TEAMS={
+sh:{say:'S and H stop saying their own sounds. Together they say shh, like asking for quiet.',by:[['sh','shh']]},
+ch:{say:'C and H team up three ways. Mostly they say ch, like a train. Sometimes they say k or shh.',by:[['ch','ch'],['k','k','school character echo chaos anchor stomach chorus headache orchestra chemist technology echoes'],['sh','shh','machine machinery chef parachute moustache']]},
+th:{say:'Poke out your tongue a little. In thin, th blows air. In this, th buzzes and tickles your tongue.',by:[['th','blows air'],['dh','buzzes',"that them then this with the they these father another their there they're together other mother brother though although weather whether breathe rhythm"]]},
+ph:{say:'P and H never say puh or huh here. Together they say f, just like the F in fish.',by:[['f','f']]},
+gh:{say:'At the end of a few words, G and H say f, just like ph does.',by:[['f','f','laugh laughter rough tough enough cough']],only:1},
+wh:{say:'W and H mostly say w. In who and whole, they say h.',by:[['w','w'],['h','h','who whom whose whole']]},
+ck:{say:'C and K both say k, so together they say it just once, after a short vowel.',by:[['k','k']]},
+ng:{say:'N and G say ng, like a ringing bell. Feel it hum in your nose.',by:[['ng','ng']]},
+tch:{say:'Three letters, one sound. The T is quiet and they all say ch.',by:[['ch','ch']]},
+dge:{say:'Three letters, one sound. Together they say j, as in jump.',by:[['j','j']]},
+qu:{say:'Q never goes out without U. Together they say kw. In words from French they say k.',by:[['w','kw'],['k','k','bouquet antique unique mosque mosquitoes']]},
+kn:{say:'The K is asleep. You only hear n.',by:[['n','n']]},
+wr:{say:'The W is asleep. You only hear r.',by:[['r','r']]},
+gn:{say:'The G is asleep. You only hear n.',by:[['n','n']]},
+mb:{say:'The B is asleep. You only hear m.',by:[['m','m']]}};
+/* words where the letters are only neighbours and each keeps its own sound */
+const APART='dishonest yacht change dangerous jungle angrily triangle kangaroo fungi darkness recognise magnify remember ambitious wombat embarrass queue'.split(' ');
+WORDS.forEach(x=>{const w=x.w.toLowerCase();x.t=[];if(APART.includes(w))return;for(let i=0;i<w.length;i++){const k=['tch','dge',...Object.keys(TEAMS)].find(k=>w.startsWith(k,i));if(!k)continue;const T=TEAMS[k],b=T.by.find(b=>b[2]?.split(' ').includes(w))||(T.only?null:T.by[0]);if(b){x.t.push({k,i,n:k.length,c:b[0],say:b[1]});i+=k.length-1}}});
+
