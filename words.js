@@ -1208,8 +1208,8 @@ YEAR4.forEach((l,i)=>Object.assign(l,{id:'f'+i,m:64+i}));
 YEAR5.forEach((l,i)=>Object.assign(l,{id:'v'+i,m:79+i}));
 /* Everyday words: the plain words children write most, sorted by pattern. */
 const EVERY1=[
-{k:'a',t:'Snap goes the short a',boss:'Apple Snapper',chant:'A, a, apple! Open wide and snap! Cat and man and sad and bad!',
-beats:[['c a:mad t','Short a opens its mouth wide, like you are biting an apple.'],['a n d','And is the busiest word you own. Listen for all three sounds.'],['s a:heart d','Change one letter and sad turns into bad, had or sat. Try it!']],
+{k:'a',t:'Snap goes the short a',boss:'Apple Snapper',chant:'Apple, apple! Open wide and snap! Cat and man and sad and bad!',
+beats:[['c a:mad t','The first sound in apple opens your mouth wide, like a big bite.'],['a n d','And is the busiest word you own. Listen for all three sounds.'],['s a:heart d','Change one letter and sad turns into bad, had or sat. Try it!']],
 q:['Which word has a short a?','man','made'],fakes:['e','u','ai'],words:`(a)t | Meet me ___ the gate.
 (a)m | I ___ six years old.
 (a)n | She ate ___ orange.
@@ -1222,8 +1222,8 @@ r(a)n | The dog ___ after the stick.
 c(a)t | My ___ likes to nap in the sun.
 s(a)t | Grandpa ___ in his chair.
 d(a)d | My ___ makes the best pancakes.`},
-{k:'e',t:'The short e egg',boss:'Eggy Meg',chant:'E, e, egg! Crack it on the bed! Ten red pets went off to get fed!',
-beats:[['r e:mad d','Short e is the sound at the start of egg. Crack!'],['w e n t','Went has four sounds. Do not lose the N, it hides behind the E.'],['w e l:heart l:heart','Well ends in twins, just like bell and tell.']],
+{k:'e',t:'The short e egg',boss:'Eggy Meg',chant:'Egg, egg, egg! Crack it on the bed! Ten red pets went off to get fed!',
+beats:[['r e:mad d','Listen to the first sound in egg. You hear it in red and bed too. Crack!'],['w e n t','Went has four sounds. Do not lose the N, it hides behind the E.'],['w e l:heart l:heart','Well ends in twins, just like bell and tell.']],
 q:['Which one is right?','went','wet to the shop'],fakes:['i','a','ea'],words:`g(e)t | Please ___ your hat.
 l(e)t | Mum ___ me stay up late.
 r(e)d | A fire truck is ___.
@@ -1236,8 +1236,8 @@ w(e)nt | We ___ to the zoo.
 h(e)lp | Can you ___ me carry this?
 n(e)xt | Who is ___ in line?
 f(ell) | The cup ___ on the floor.`},
-{k:'i',t:'The itchy short i',boss:'Itchy Iggy',chant:'I, i, itchy! Scratch it with a stick! Big and hit and six and quick!',
-beats:[['b i:mad g','Short i is quick and itchy, like the start of insect.'],['h i m','It, in, if and him are tiny. Say them fast and spell every sound.'],['w i l:heart l:heart','Will and still end in twins, so write the L two times.']],
+{k:'i',t:'The itchy short i',boss:'Itchy Iggy',chant:'Itchy, itchy, itchy! Scratch it with a stick! Big and hit and six and quick!',
+beats:[['b i:mad g','The first sound in insect is quick and itchy. You hear it in big and six.'],['h i m','It, in, if and him are tiny. Say them fast and spell every sound.'],['w i l:heart l:heart','Will and still end in twins, so write the L two times.']],
 q:['How does still end?','ll','l'],fakes:['e','y','ee'],words:`(i)t | Look at the puppy, ___ is so small.
 (i)n | The milk is ___ the fridge.
 (i)f | We can swim ___ it is hot.
@@ -1250,8 +1250,8 @@ s(i)x | A beetle has ___ legs.
 w(ill) | I ___ see you tomorrow.
 st(ill) | Sit ___ while I cut your hair.
 th(i)ng | What is that slimy ___?`},
-{k:'o',t:'The short o octopus',boss:'Octopus Todd',chant:'O, o, octopus! Hop, stop, pop! Got a hot dog on the top!',
-beats:[['h o:mad t','Make your mouth round for short o, like the start of octopus.'],['b o x:crown','X says two sounds by itself, k and s. So box needs only three letters.'],['s t o p','Stop starts with two sounds. Say s, then t, then op.']],
+{k:'o',t:'The short o octopus',boss:'Octopus Todd',chant:'Octopus, octopus! Hop, stop, pop! Got a hot dog on the top!',
+beats:[['h o:mad t','Say octopus. Your mouth goes round at the start. It does that in hot and dog too.'],['b o x:crown','X does the job of K and S all by itself. So box needs only three letters.'],['s t o p','Stop starts with two sounds, S and T. Say it slowly and catch them both.']],
 q:['Which one is right?','box','boks'],fakes:['a','u','aw'],words:`(o)n | Put the lid ___ the pot.
 g(o)t | I ___ a letter from Nan.
 n(o)t | It is ___ time for bed yet.
