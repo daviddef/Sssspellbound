@@ -14,7 +14,7 @@ const KEY='sssspellbound-v1',GAP=[0,1,3,14,30];
    spd: how fast the snake goes, 0 to 10. timer: 1 when the clock is on, pace: how much time it gives (1 is normal)
    jk: games since the last joke, joke: the next one to tell
    fun: the game to play next as a treat after a quick check */
-const blank=()=>({w:{},lv:{},days:{},gem:0,spent:0,tix:0,used:0,own:{coral:1,none:1,wizard:1},skin:'coral',col:'coral',hat:'wizard',prizes:PRIZES.map(([n,t])=>({n,t})),pu:0,claim:{},given:{},all:false,best:{},egg:0,hatch:0,hday:0,spd:3,pri:{},u:0});
+const blank=()=>({w:{},lv:{},days:{},gem:0,spent:0,tix:0,used:0,own:{coral:1,none:1,wizard:1},skin:'coral',col:'coral',hat:'wizard',prizes:PRIZES.map(([n,t])=>({n,t})),pu:0,claim:{},given:{},all:false,best:{},egg:0,hatch:0,hday:0,spd:3,pri:{},dc:null,dh:[],u:0});
 /* Players. who.list holds {id, n:name, u:changed, x:removed} and who.cur is the one playing on this device.
    The first player's progress stays under KEY, where it was before there were players, so old saves carry on. */
 const WHO=KEY+'-players',FIRST='p0',slot=id=>id===FIRST?KEY:KEY+'-'+id,mem={};
@@ -45,6 +45,9 @@ function merge(o){const n=(o.u||0)>(S.u||0)?o:S,r={...blank(),...n};
  r.hatch=Math.max(S.hatch||0,o.hatch||0);r.hday=Math.max(S.hday||0,o.hday||0);r.egg=Math.max(0,...[S,o].filter(x=>(x.hatch||0)===r.hatch).map(x=>x.egg||0));
  for(const k of['own','claim','given'])r[k]={...S[k],...o[k]};
  r.days={...S.days};for(const k in o.days||{}){const a=r.days[k]||[0,0],b=o.days[k];r.days[k]=[Math.max(a[0],b[0]),Math.max(a[1],b[1])]}
+ /* today's five words: the same list on both devices, so add the answers together. A miss on either one counts */
+ {const a=S.dc,b=o.dc;r.dc=!a||!b?a||b||null:a.d!==b.d?(a.d>b.d?a:b):a.w.join()===b.w.join()?{...a,r:Object.fromEntries(a.w.map(w=>[w,a.r[w]==='n'||b.r[w]==='n'?'n':a.r[w]||b.r[w]]).filter(q=>q[1])),f:{...a.f,...b.f},done:a.done||b.done||0}:Object.keys(b.r).length>Object.keys(a.r).length?b:a;
+  const m=new Map([...(o.dh||[]),...(S.dh||[])].map(h=>[h[0],h]));r.dh=[...m.values()].filter(h=>h[0]!==r.dc?.d).sort((x,y)=>x[0]-y[0]).slice(-60)}
  r.best={...S.best};for(const k in o.best||{})r.best[k]=Math.max(r.best[k]||0,o.best[k]);
  const p=(o.pu||0)>(S.pu||0)?o:S;r.prizes=p.prizes;r.pu=p.pu;r.all=p.all;r.pri=p.pri||{};r.skip1=p.skip1;r.from=p.from;r.yr=p.yr;return r}
 async function pull(r){const id=who.cur;try{const s=await r.get();if(s.metadata?.fromCache||id!==who.cur)return;if(s.exists)S=merge(JSON.parse(s.data().json));local();return true}catch{}}
@@ -107,6 +110,20 @@ function choose(i,n,fit=()=>true){const d=today(),L=LEVELS[i],fresh=x=>S.w[x.w]?
   near=sort(LEVELS.filter(l=>l.g===L.g&&l.i!==i&&Math.abs(l.i-i)<4&&unlocked(l.i)).flatMap(l=>l.w)).filter(fresh),
   first=teacher(Math.min(2,n),fit),out=[...first,...back.filter(x=>!first.includes(x)).slice(0,Math.max(0,Math.round(n*.4)-first.length))],add=l=>{for(const x of l)if(out.length<n&&!out.includes(x))out.push(x)};
  add(own.filter(fresh));add(near);add(back);add(own);return shuf(out)}
+/* The daily challenge: five words a day. A word leaves the list only when it is right first time. One that was missed, or never
+   reached, is back the next day with new words to make five. A word that left stays away for three weeks, or until it is wrong in another game.
+   A missed day costs nothing. The list is worked out from the day, not by chance, so two devices agree on it.
+   S.dc: d day, w words, r answers (y right first time, n missed), f missed words put right the same day, done. S.dh: the days before it. */
+const FIVE=5,seeded=(w,d)=>{let h=d*2654435761|0;for(const c of w)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>13;h=Math.imul(h,1540483477);return(h^h>>>15)>>>0};
+function daily(){const d=today(),D=S.dc;if(D&&D.d>=d)return D;if(D)S.dh=[...(S.dh||[]).filter(h=>h[0]!==D.d),[D.d,D.w,D.r]].slice(-60);
+ const out=D?D.w.filter(w=>BY[w]&&D.r[w]!=='y'):[],left=n=>new Set((S.dh||[]).filter(h=>h[0]>=d-n).flatMap(h=>h[1].filter(w=>h[2][w]==='y'))),new3=left(3),gone=left(21),i=nowLevel(),L=LEVELS[i],
+  mix=l=>[...l].sort((a,b)=>seeded(a.w,d)-seeded(b.w,d)),add=(l,not,n=FIVE)=>{for(const x of l){if(out.length>=FIVE||!n)return;if(!not.has(x.w)&&!out.includes(x.w)&&(x.w.length>2||S.pri[x.w]!=null)){out.push(x.w);n--}}},
+  fit=l=>mix(l).filter(x=>status(x.w)!=='gold'&&!solid(x)).sort((a,b)=>!S.w[a.w]?.n-!S.w[b.w]?.n),near=LEVELS.filter(l=>l.g===L.g&&l.i!==i&&!skip(l));
+ add(mix(chosen().filter(x=>!doneP(x))),new3);add(mix(WORDS.filter(x=>status(x.w)==='needs')),new3,2);add(fit(L.w),gone);
+ add(fit(near.filter(l=>unlocked(l.i)).flatMap(l=>l.w)),gone);add(mix(due()),gone);add(fit(near.filter(l=>l.i>i&&l.i<i+4).flatMap(l=>l.w)),gone);add(mix(LEVELS.filter(l=>!skip(l)&&unlocked(l.i)).flatMap(l=>l.w)),gone);add(mix(WORDS),new3);
+ return S.dc={d,w:out,r:{},f:{},done:0}}
+/* the words still to ask today */
+const fiveLeft=()=>{const D=daily();return D.done?[]:D.w.filter(w=>D.r[w]!=='y'&&!D.f[w])};
 /* a treat after each quick check: a different game each time, mostly with words the check did not ask */
 const other=(i,not)=>any(['snake','jumble','potion','cross'].filter(g=>g!==not&&canPlay(g,i)));
 const treat=set=>{const i=any(set);return{g:other(i,S.last?.k),i}};
@@ -114,6 +131,8 @@ function step(i){const s=lvl(i),z=puzzle(i),k=S.last?.k;if(quick(LEVELS[i])&&!s.
  const todo=[!s.snake&&'snake',!s.potion&&!s.cross&&!s.jumble&&z].filter(Boolean);if(todo.length)return[todo.find(g=>g!==k&&(todo.length<2||g===todo[i%2]))||todo[0],i];
  return k==='duel'?[other(i),i]:['duel',i]}
 function playNext(){if(S.egg>=3)return go('hatch');if(S.jk>=3)return go('joke');if(S.fun)return go(S.fun.g,S.fun.i);const d=today(),n=nowLevel(),W=waiting(),k=S.last?.k;
+ /* today's five words, unless the child has done them already. Never the first thing, and never two spelling tests in a row */
+ if(S.last?.d===d&&k!=='duel'&&fiveLeft().length)return go('duel','day');
  /* a short round of old words, once a day, but never the first thing */
  if(S.last?.d===d&&k!=='duel'&&S.rev!==d&&due().length>=6)return go('duel','due');
  const L=late().find(quick);if(L&&S.last?.d===d&&k!=='duel'&&S.lt!==d){S.lt=d;return go('duel',L.i,1)}
