@@ -21,7 +21,7 @@ V.snake=i=>{const list=choose(i,5),k=seen(LEVELS[i].world);ahead(list);world(k);
  const put=(ch,j=0)=>{const [a,b]=spot();G.tiles.push({ch,x:a,y:b,vx:0,vy:0,r:Math.random()*6,a:-j*.09,hop:0,blink:Math.random()*4})};
  const say=(t,a,b,big)=>G.say.push({t,x:a,y:b,a:1,big}),burst=(a,b,c,n=12,v0=160)=>{if(calm)n=4;for(let j=0;j<n;j++){const q=Math.random()*7,v=v0*(.4+Math.random());G.bits.push({x:a,y:b,vx:Math.cos(q)*v,vy:Math.sin(q)*v,c:Array.isArray(c)?any(c):c,a:1,r:2+Math.random()*4})}};
  const puff=(a,b,n=1,z=1)=>{for(let j=0;j<n;j++)G.gas.push({x:a+(Math.random()-.5)*th,y:b+(Math.random()-.5)*th,a:1,z:z*(.7+Math.random()*.6),r:Math.random()*6})};
- const slots=()=>$('slots').innerHTML=[...x().w].map((ch,j)=>`<span class="${j<G.need?'ok'+joined(x(),j):''}">${j<G.need?esc(ch):''}</span>`).join('');
+ const slots=()=>$('slots').innerHTML=[...x().w].map((ch,j)=>`<span class="${j<G.need?'ok'+joined(x(),j):needsBox(x(),G.bad||G.miss)?boxOf(x(),j):''}">${j<G.need?esc(ch):''}</span>`).join('');
  for(let r=0;r<Math.min(3,Math.floor(Math.max(0,D-5)/4));r++){const [a,b]=spot();G.rocks.push({x:a,y:b,r:s*.5,wob:0})}
  for(let j=0,z=0;j<(w>700?6:3)&&z<60;z++){const a=L+Math.random()*(Rt-L),b=Tp+Math.random()*(Bt-Tp);if(lone(a,b,s*2.4)&&G.rocks.every(q=>dist(a,b,q.x,q.y)>s*1.6)){deco.push({x:a,y:b,f:2,z:s*1.15});j++}}
  const SOON=6,word=()=>{Object.assign(G,{need:0,miss:0,bad:0,over:false,lets:[],tiles:[],aim:null,chilli:null,want:th*(4.5+G.n*1.1)});const ww=x().w,dec=shuf([...'aeiourtnslkfgjy'].filter(q=>!ww.includes(q))).slice(0,D<6?1:2);
