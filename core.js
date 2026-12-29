@@ -16,7 +16,7 @@ const KEY='sssspellbound-v1',GAP=[0,1,3,14,30];
    fit: what the snake has on beside its hat {face,neck,body,prop,ring}, gift: 1 once the free snake is picked
    perf: rounds with no mistakes, five: days with all five right, for the trophies
    fun: the game to play next as a treat after a quick check */
-const blank=()=>({w:{},lv:{},days:{},gem:0,spent:0,tix:0,used:0,own:{coral:1,none:1,wizard:1},skin:'coral',col:'coral',hat:'wizard',prizes:PRIZES.map(([n,t])=>({n,t})),pu:0,claim:{},given:{},all:false,best:{},egg:0,hatch:0,hday:0,spd:3,pri:{},dc:null,dh:[],fit:{},gift:0,perf:0,five:0,v:9,u:0});
+const blank=()=>({w:{},lv:{},days:{},gem:0,spent:0,tix:0,used:0,own:{coral:1,none:1,wizard:1},skin:'coral',col:'coral',hat:'wizard',prizes:PRIZES.map(([n,t])=>({n,t})),pu:0,claim:{},given:{},all:false,best:{},egg:0,hatch:0,hday:0,spd:3,pri:{},dc:null,dh:[],fit:{},gift:0,perf:0,five:0,sp:{},v:9,u:0});
 /* saves from before snakes could be decorated: lime, ocean and berry became free, so coins spent on them come back, and the last colour worn is remembered */
 const fair=o=>{if(!o)return o;if(COLOURS.includes(o.skin))o.col=o.skin;if(o.v>=9)return o;const own=o.own||{};o.spent=Math.max(0,(o.spent||0)-(own.lime?20:0)-(own.ocean?30:0)-(own.berry?70:0));if(!o.col)o.col='coral';o.v=9;return o};
 /* Players. who.list holds {id, n:name, u:changed, x:removed} and who.cur is the one playing on this device.
@@ -202,7 +202,7 @@ function bank(id){let b=banks.get(id);if(b){banks.delete(id);banks.set(id,b);ret
  b=bytes(id).then(d=>{files.delete(id);return new Promise((y,n)=>ac.decodeAudioData(d,y,n))});
  b.catch(()=>{if(banks.get(id)===b)banks.delete(id)});banks.set(id,b);
  /* word files are small, so more of them stay ready than the long ones */
- const small=k=>/w$/.test(k),old=[...banks.keys()].filter(k=>k!=='sfx'&&k!=='extra'&&small(k)===small(id));while(old.length>(small(id)?14:6))banks.delete(old.shift());return b}
+ const small=k=>/w$/.test(k),old=[...banks.keys()].filter(k=>!/^(sfx|extra|sounds)$/.test(k)&&small(k)===small(id));while(old.length>(small(id)?14:6))banks.delete(old.shift());return b}
 /* fetch the word files a game is about to need, one at a time and in order, so no word has to wait for its voice */
 let aheadN=0;async function ahead(l){const n=++aheadN;for(const id of [...new Set(l.map(x=>LEVELS[x.l].id+'w'))].slice(0,12)){if(n!==aheadN)return;if(!banks.has(id))try{await bytes(id)}catch{}}}
 /* A phone can leave the sound switched off or frozen, after a call or another app. True once it really runs. */
@@ -230,6 +230,17 @@ async function say(t,rate=.85){const n=++sayN;quiet();if(TTS)try{await TTS.speak
  try{const vs=synth.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return false;const u=new SpeechSynthesisUtterance(t);u.voice=vs.sort((a,b)=>nice(b)-nice(a))[0];u.lang=u.voice.lang;u.rate=rate;synth.speak(u);return true}catch{return false}}
 async function hear(x,short){again=()=>hear(x);const id=LEVELS[x.l].id,c=VOICE[id]?.w[x.w],n=sayN+1;if(c?.length===4){const one=[c[0],c[1],id+'w'];if(await speak(id,short?[one]:[one,c.slice(2),one],.42))return}
  if(n!==sayN)return;const ok=await say(short?x.w:`${x.w}. ${x.s.replace('___',x.w)} ${x.w}.`);if(n+1!==sayN)return;if(!ok)flash(x.w);note('The voice didn’t load.','Try again')}
+/* One letter team's sound. VOICE.snd holds real recordings, made by tools/sounds.py. Until one exists the tile still lights up and a note says the sound. */
+const hasSnd=k=>VOICE.snd?.[k]?.length>1,sndClip=k=>[...VOICE.snd[k],'sounds'],SAYS={sh:'shh',ch:'ch',th:'a soft blowing sound',dh:'a buzzing sound',f:'f',k:'k',w:'w',kw:'kw',h:'h',ng:'ng',j:'j',n:'n',r:'r',m:'m'};
+const glow=(els,s=.9)=>{els=[...els];els.forEach(e=>e.classList.add('lit'));setTimeout(()=>els.forEach(e=>e.classList.remove('lit')),s*1000)};
+async function sound(k,els=()=>[]){again=()=>sound(k,els);if(!hasSnd(k)){glow(els());note(`These letters say: ${SAYS[k]}`);const n=sayN;later(()=>n===sayN&&note(''),2600);return}
+ const c=sndClip(k);if(await speak('sounds',[c]))glow(els(),c[1])}
+/* after a mistake in a letter team: its own sound with the tile lit, then the word again */
+async function teamAgain(x,t,els=()=>[]){const id=LEVELS[x.l].id,c=VOICE[id]?.w[x.w],k=sndOf(t);if(!hasSnd(k)||c?.length!==4){glow(els());return hear(x,1)}again=()=>teamAgain(x,t,els);
+ const s=sndClip(k);if(await speak(id,[s,[c[0],c[1],id+'w']],.35))glow(els(),s[1]);else hear(x,1)}
+/* a tap on any letter team tile, in a game or on a page, plays only that sound */
+document.addEventListener('click',e=>{const b=e.target.closest?.('.slots .tl,button.tm');const k=b&&/ s-(\w+)/.exec(b.className)?.[1];if(!k)return;
+ sound(k,()=>{if(b.matches('button'))return [b];const l=[...document.querySelectorAll('.slots>span')];let i=l.indexOf(b);if(i<0)return [];while(i>0&&!l[i].classList.contains('ta'))i--;const o=[l[i]];while(!l[i].classList.contains('tz')&&l[++i])o.push(l[i]);return o})});
 async function tell(i,b){again=()=>tell(i,b);const l=LEVELS[i],n=sayN+1;if(!await speak(l.id,[VOICE[l.id]?.b[b]])&&n===sayN)say(b<3?l.beats[b][1]:l.chant,.95)}
 const CHEER={yes:[0,1,2,3,4,5],no:[6,7,8,9],skip:[10],gold:[11]};
 const cheer=k=>{const c=CHEER[k];return speak('extra',[VOICE.extra?.c[c[Math.random()*c.length|0]]],.32,1)};
@@ -283,9 +294,11 @@ const teamed=(x,hot,P)=>{const H=[];x.c.forEach((c,k)=>{for(const _ of c.t)H.pus
  let o='',i=0;for(const [a,b] of G){o+=span(i,a)+`<span class="pl">${span(a,b)}</span>`;i=b}return o+span(i,x.w.length)};
 const hotWord=x=>teamed(x,1),ringWord=(x,P)=>teamed(x,1,S.w[x.w]?.a||S.w[x.w]?.m?P:null);
 /* for the boxes in a game: which team a letter is in, and whether it is joined to the next box */
-const joined=(x,j)=>{const t=x.t.find(t=>j>=t.i&&j<t.i+t.n);return t?` tl t-${t.c}${j===t.i?' ta':''}${j===t.i+t.n-1?' tz':''}`:''};
+const joined=(x,j)=>{const t=x.t.find(t=>j>=t.i&&j<t.i+t.n);return t?` tl t-${t.c} s-${sndOf(t)}${j===t.i?' ta':''}${j===t.i+t.n-1?' tz':''}`:''};
 const saysIt=s=>/^b(lows|uzz)/.test(s)?s:`says <b>${s}</b>`;
-const teamSays=x=>x.t.length?`<span class="ts">${x.t.slice(0,2).map(t=>`<span class="tm t-${t.c}">${t.k}</span> ${saysIt(t.say)}`).join(' &nbsp; ')}</span>`:'';
+/* the recording a letter team uses (qu shares its colour with wh, but not its sound), and a tile that plays it */
+const sndOf=t=>t.say==='kw'?'kw':t.c,tile=(t,k=t.k)=>`<button class="tm t-${t.c} s-${sndOf(t)}" aria-label="Hear the sound of ${t.k}">${k}</button>`;
+const teamSays=x=>x.t.length?`<span class="ts">${x.t.slice(0,2).map(t=>`${tile(t)} ${saysIt(t.say)}`).join(' &nbsp; ')}</span>`:'';
 const gapText=x=>esc(x.s).replace('___','<b aria-label="gap">_____</b>');
 const sentBox=x=>`<p class="sent" id="sent">${gapText(x)}</p>`;
 /* the speaker lives in the top corner of every spelling game */

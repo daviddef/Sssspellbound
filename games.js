@@ -53,7 +53,7 @@ V.jumble=i=>{const L=LEVELS[i],list=choose(i,5,x=>x.w.length>2);ahead(list);worl
   if(hit){draw();SFX.eat(lock.filter(Boolean).length);tip('Yes! Keep going.');return}
   miss++;errs++;SFX.no();
   if(miss>2){busy=true;park(w);res[n]='c';const pool=[...arr];arr=[...w].map(c=>pool.splice(pool.findIndex(t=>t.ch===c),1)[0]);lock=arr.map(()=>1);draw();SS.do('palm');tip(`It is <b>${esc(w)}</b>. We'll come back to that one.`);cheer('skip');later(next,3000);return}
-  draw();SS.do('no');tip(miss>1?'The little letters show you the way.':'Not there. Say the word slowly.')};
+  draw();SS.do('no');const T=x().t.find(t=>[a,b].some(j=>j>=t.i&&j<t.i+t.n));tip(T?`Not there. Listen for ${tile(T)}`:miss>1?'The little letters show you the way.':'Not there. Say the word slowly.');if(T){const X=x();later(()=>X===x()&&!busy&&teamAgain(X,T,()=>document.querySelectorAll('.tell .tm')),900)}};
  act={hear:()=>hear(x()),tap(j){j=+j;if(busy||skip||lock[j])return;if(sel==null){sel=j;SFX.tick();draw();tip('Now tap where it goes.')}else if(sel===j){sel=null;draw()}else swap(sel,j)}};
  /* drag a letter onto another and the two trade places. A tap picks a letter up instead. */
  const centre=b=>{const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
@@ -215,7 +215,7 @@ V.duel=(i,chk)=>{const day=i==='day'?daily():null,rev=!!day||i==='due'||i==='fix
    gold?SFX.gold():SFX.yes();const w=SS.do('yes');if(gold){flash('Golden word!',1);confetti();later(()=>cheer('gold'),500)}else if(!SS.loud(w))later(()=>cheer('yes'),380);later(next,SS.time(w));return}
   cells('bad');SFX.no();const w=SS.do('no');cur.miss++;
   if(cur.miss>2){later(()=>{v=[...ww];ok=v.map(()=>0);cells();res[cur.at]='c';count();later2.push(ww);if(day){S.dc.f[ww]=1;save()}cheer('skip')},1000);later(next,3600);return}
-  later(()=>{v=v.map((c,j)=>ok[j]?c:'');ok=ok.map(o=>o?1:0);if(cur.miss>1)ghost=1;busy=false;cells();hear(cur.x,1)},SS.loud(w)?1700:1100)};
+  later(()=>{v=v.map((c,j)=>ok[j]?c:'');ok=ok.map(o=>o?1:0);if(cur.miss>1)ghost=1;busy=false;cells();const t=cur.x.t.find(t=>ok.some((o,j)=>!o&&j>=t.i&&j<t.i+t.n));t?teamAgain(cur.x,t,()=>[...$('slots').children].slice(t.i,t.i+t.n)):hear(cur.x,1)},SS.loud(w)?1700:1100)};
  const end=()=>{const own=rev?[]:LEVELS[i].w,left=Math.ceil(own.length*.7)-own.filter(solid).length,pass=rev||left<=0,x={left,k0,solo,total,missed,golds,parked:later2};
   did('duel',lv);
   if(day){const D=S.dc,y=D.w.filter(w=>D.r[w]==='y').length,back=D.w.filter(w=>D.r[w]!=='y');D.done=1;x.also=settle();const gm=y*3+10;S.gem+=gm;S.tix++;warm();save();SFX.win();const won=perfect(!back.length,1);save();confetti(y===D.w.length?80:36);return go('result',{i:lv,g:'day',st:back.length?starFor(back.length):3,gm,...x,...won,solo:y,missed:back,parked:[],all:!back.length})}

@@ -91,6 +91,8 @@ SAY={'z0/0':"In walked and jumped, E D sounds like a T. But you still write E D!
 'v12/2':"Recognise hides a G that lazy talkers skip. Say it properly: {ɹˈɛk}, {ˈəɡ}, {nˈaɪz}.",'v12/3':"Add {ˈaɪz}, add {ɪfˈaɪ}, add {ˈeɪt}, and then a naming word does things again!",'v13/2':"A secretary once kept secrets. Secret plus A R Y! That is how you remember it.",
 'v14/2':"Who sits in parliament? Liam does! {pˈɑː}, Liam, {mˈənt}.",'v15/2':"Conscience has science inside it. {kˈɒn}, science. Conscious keeps the S C I too."}
 LV_JOKES=json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(JOKES))')"],cwd=ROOT))
+# The silly lines of Say it with Sssid. Single sounds are never made here: they are real recordings, see tools/sounds.py.
+LINES={k:re.sub(r'[\[\]]','',t) for k,t in json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(Object.fromEntries(Object.entries(TALK).map(([k,d])=>[k,d.line]))))')"],cwd=ROOT)).items()}
 # Jokes that need other letters to be said well
 JSAY={"Hissss-tory!":"{hˈɪsːː}, tory!","A pie-thon!":"A {pˈaɪθɒn}!","A boa constructor!":"A {bˈəʊə}, constructor!","A fsh!":"A {fʃːː}!","The word wrong!":"The word, wrong!","A dino-snore!":"A dino snore!","An impasta!":"An {ɪmpˈɑːstə}!"}
 LV=json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(LEVELS.map(l=>({id:l.id,w:l.w.map(x=>[x.w,x.s]),b:[...l.beats.map(b=>b[1]),l.chant]}))))')"],cwd=ROOT))
@@ -171,6 +173,9 @@ def make(ids):
             idx['j']=[]
             for q,a in LV_JOKES:
                 for t in (q,a):b=talk(JSAY.get(t,t),.95);idx['j'].append(put(b));bad.append([t,listen(b)])
+        elif i=='lines':
+            idx['l']={}
+            for k,t in LINES.items():b=talk(t,.85);idx['l'][k]=put(b);bad.append([t,listen(b)])
         elif i=='extra':idx['c']=[put(talk(t,1.0)) for t in CHEERS]
         else:
             l=next(l for l in LV if l['id']==i);idx['w']={}
@@ -192,12 +197,14 @@ def check(ws):
         for lead,sp in(('Here is the next one...',.85),('Say it now...',.85)):a,q=alone(w,lead,sp);print(w,'=>',listen(a),round(len(a)/SR,2))
 def index():
     d={}
-    for i in [l['id'] for l in LV]+['extra','jokes','sfx']:
+    for i in [l['id'] for l in LV]+['extra','jokes','lines','sfx']:
         if not os.path.exists(f'{TTS}/out/{i}.json'):print('missing',i);continue
         d[i]=json.load(open(f'{TTS}/out/{i}.json'));p=f'{TTS}/out/{i}w.json'
         if 'w' in d[i]:
             one=json.load(open(p)) if os.path.exists(p) else print('missing words',i) or {}
             d[i]['w']={w:one.get(w,[])+c[-2:] for w,c in d[i]['w'].items()}
+    old=json.loads(open(f'{ROOT}/voice.js').read().split('const VOICE=',1)[1].strip().rstrip(';'))
+    if 'snd' in old:d['snd']=old['snd']  # tools/sounds.py looks after these
     open(f'{ROOT}/voice.js','w').write("/* Made by tools/voice.py. Where each clip starts and how long it is, in seconds.\n   w: word start and length in voice/LEVELw.mp3, sentence start and length in voice/LEVEL.mp3. b: story lines. c: cheers. j: jokes, question then answer. sfx: sound effects by name. */\nconst VOICE="+json.dumps(d,separators=(',',':'))+";\n")
 if __name__=='__main__':
     os.makedirs(f'{TTS}/out',exist_ok=True);cmd,ids=sys.argv[1],sys.argv[2:];dict(check=lambda:check(ids),make=lambda:make(ids),words=lambda:words(ids),index=index)[cmd]()

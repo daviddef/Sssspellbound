@@ -9,6 +9,7 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 | `games.js` | Potion, sneeze scramble (drag the letters into order), snake, crossword and the from-memory duel |
 | `arcade.js` | Bonus games |
 | `screens.js` | Home, map, stories, results, the egg and babies, rewards, and the word tracker, the teacher's words, practice sheet and report for grown-ups |
+| `talk.js` | Say it with Sssid: sound practice for sh, ch and both th sounds. Real recordings only, packed by `tools/sounds.py` |
 | `snake3d.js` | Sssid, his skins, hats and reactions, his eggs and the babies |
 | `scene.js` | The living places: moving water, trees and sky, day turning to night, and the animals that cross. `LIVE` says who lives where |
 | `art.js` | The monster and place pictures, small flat drawings, and the babies' names, tricks and colours |
