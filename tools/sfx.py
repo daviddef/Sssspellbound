@@ -41,8 +41,8 @@ def hiss():t=T(1.1);return band(R.standard_normal(len(t)),3000,8200)*np.sin(np.p
 def buzz():t=T(2.0);f=165+22*np.sin(2*np.pi*1.4*t)+9*np.sin(2*np.pi*5.3*t);ph=np.cumsum(f)/SR;return low(2*(ph%1)-1,2600)*np.sin(np.pi*t/2.0)**.6*(.55+.45*np.sin(2*np.pi*.67*t+1))
 def gulp():t=T(.3);return np.sin(2*np.pi*np.cumsum(np.interp(t,[0,.09,.16,.3],[420,150,190,520]))/SR)*np.exp(-t*8)*np.minimum(1,t/.008)
 def thud():t=T(.35);return np.sin(2*np.pi*np.cumsum(95*np.exp(-t*9)+42)/SR)*np.exp(-t*12)+.35*low(R.standard_normal(len(t)),420)*np.exp(-t*26)
-def sid(s,speed=1.05,up=1.32):
-    a,_=v.K.create(s,voice='bm_fable',speed=speed/up*1.12,lang='en-gb');return v.tidy(resample(a,int(len(a)/up)).astype(np.float32))
+def sid(s,speed=1.05,up=1.32,voice='bm_fable'):
+    a,_=v.K.create(s,voice=voice,speed=speed/up*1.12,lang='en-gb');return v.tidy(resample(a,int(len(a)/up)).astype(np.float32))
 t=T(.09);tick=low(R.standard_normal(len(t)),2600)*np.exp(-t*170)*.8+np.sin(2*np.pi*720*t)*np.exp(-t*75)
 b=T(.3);t4=T(.55)
 S=dict(tick=norm(tick,.3),pop=norm(sweep([420,760],.08)*np.exp(-T(.08)*24),.3),pluck=norm(bar(523.25,.45),.42),
@@ -53,8 +53,22 @@ big1=norm(fart(1.25,[70,96,82,104,76,64,58],.45,.4),.75),big2=norm(fart(1.1,[135
 sneeze=norm(sneeze(),.5),thud=norm(thud(),.7),boing=norm(sweep([180,420,300,390,320,360,335],.55)*np.exp(-t4*5),.4),
 wobble=norm(sweep([520,380,470,330,420,280,370,240,310,200],1.0)*np.exp(-T(1.0)*1.4),.3),slide=norm(sweep([330,560,1050],.5)*np.minimum(1,(.5-T(.5))/.1),.28))
 S.update(burp1=norm(burp(.85,[62,78,70,88,74,60]),.72),burp2=norm(burp(.5,[80,98,84]),.68),burp3=norm(burp(1.35,[54,70,60,82,66,76,58,50],.45),.75),hiss=norm(hiss(),.16),buzz=norm(buzz(),.16),gulp=norm(gulp(),.42))
+def rattle():
+    t=T(1.0);return band(R.standard_normal(len(t)),2600,8800)*(.5+.5*np.sign(np.sin(2*np.pi*23*t)))*np.minimum(1,t/.05)*np.clip((1.0-t)/.25,0,1)
+def splash():
+    t=T(1.1);a=band(R.standard_normal(len(t)),700,6000)*np.minimum(1,t/.04)*np.clip((1.1-t)/.35,0,1)*(.7+.3*np.sin(2*np.pi*11*t))
+    for i in range(9):s=int(R.uniform(.05,.95)*SR);b=sweep([500+90*i,1100+120*i],.07)*np.exp(-T(.07)*30)*1.6;m=min(len(b),len(a)-s);a[s:s+m]+=b[:m]
+    return a
+def roar():
+    t=T(1.25);a=burp(1.25,[92,120,104,112,96,84,70],.8);w=low(R.standard_normal(len(t)),1500)*np.minimum(1,t/.15)*np.clip((1.25-t)/.45,0,1);return a/np.abs(a).max()+1.1*w/np.abs(w).max()
+S.update(rattle=norm(rattle(),.26),splash=norm(splash(),.32),roar=norm(roar(),.6),boo=norm(sweep([330,520,470,300,210],.8)*(1+.25*np.sin(2*np.pi*7*T(.8)))*np.sin(np.pi*T(.8)/.8)**.7,.36),
+beep=norm(np.tanh(3*sweep([660,660],.14))*np.minimum(1,(.14-T(.14))/.03),.17),twinkle=norm(tune([88,95,91,100,96,103],.09,.5,.9),.3))
 v.setup()
 for k,s in dict(excuse='Excuse me!',whoops='Whoopsie!',pardon='Pardon me!',notme="That wasn't me!",achoo='Ah, choo!',silly='Hee hee hee!').items():S['s_'+k]=sid(s)
+# what each snake in the marketplace says: words, voice, pitch
+OWN=dict(rattles=("Shake, shake, shake!",'bm_fable',1.25),splash=("Splish, splash!",'bf_isabella',1.3),dusty=("You can't see me!",'bm_lewis',1.12),coco=("Bow to the queen!",'bf_emma',1.0),
+boo=("Boo! Did I scare you?",'bm_daniel',1.3),bolts=("Hello. I am a robot.",'bm_george',1.12),cosmo=("Up, up and away!",'bf_lily',1.25),blaze=("Oops! Hot breath!",'bm_lewis',.95))
+for k,(s,vo,up) in OWN.items():S['s_'+k]=sid(s,1.0,up,vo)
 x=[np.zeros(int(.2*SR))];idx={}
 for k,a in S.items():
     if not k.startswith('s_'):a=fade(a)
@@ -63,4 +77,4 @@ x=np.concatenate(x).astype(np.float32);idx['on']=round(int(np.argmax(np.abs(x)>.
 os.makedirs(v.OUT,exist_ok=True);subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','80k',v.OUT+'/sfx.mp3'],input=x.tobytes(),check=True)
 json.dump(idx,open(v.TTS+'/out/sfx.json','w'));print(len(x)/SR,idx)
 if __name__=='__main__':
-    for k in('s_excuse','s_whoops','s_pardon','s_notme','s_achoo'):print(k,v.listen(S[k]))
+    for k in('s_excuse','s_whoops','s_pardon','s_notme','s_achoo',*('s_'+k for k in OWN)):print(k,v.listen(S[k]))
