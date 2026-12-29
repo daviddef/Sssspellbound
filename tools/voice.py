@@ -93,6 +93,8 @@ SAY={'z0/0':"In walked and jumped, E D sounds like a T. But you still write E D!
 LV_JOKES=json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(JOKES))')"],cwd=ROOT))
 # The silly lines of Say it with Sssid. Single sounds are never made here: they are real recordings, see tools/sounds.py.
 LINES={k:re.sub(r'[\[\]]','',t) for k,t in json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(Object.fromEntries(Object.entries(TALK).map(([k,d])=>[k,d.line]))))')"],cwd=ROOT)).items()}
+# What went wrong in a try, from LINES_WHY in why.js
+WHYS=json.loads(subprocess.check_output(['node','-e',"const s=require('fs').readFileSync('why.js','utf8');eval('var L='+/const LINES_WHY=(\\{[^}]*\\})/.exec(s)[1]);console.log(JSON.stringify(L).replace(/\u2019/g,String.fromCharCode(39)))"],cwd=ROOT))
 # Jokes that need other letters to be said well
 JSAY={"Hissss-tory!":"{hˈɪsːː}, tory!","A pie-thon!":"A {pˈaɪθɒn}!","A boa constructor!":"A {bˈəʊə}, constructor!","A fsh!":"A {fʃːː}!","The word wrong!":"The word, wrong!","A dino-snore!":"A dino snore!","An impasta!":"An {ɪmpˈɑːstə}!"}
 LV=json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(LEVELS.map(l=>({id:l.id,w:l.w.map(x=>[x.w,x.s]),b:[...l.beats.map(b=>b[1]),l.chant]}))))')"],cwd=ROOT))
@@ -176,6 +178,9 @@ def make(ids):
         elif i=='lines':
             idx['l']={}
             for k,t in LINES.items():b=talk(t,.85);idx['l'][k]=put(b);bad.append([t,listen(b)])
+        elif i=='why':
+            idx['l']={}
+            for k,t in WHYS.items():b=talk(t,.92);idx['l'][k]=put(b);bad.append([t,listen(b)])
         elif i=='extra':idx['c']=[put(talk(t,1.0)) for t in CHEERS]
         else:
             l=next(l for l in LV if l['id']==i);idx['w']={}
@@ -197,7 +202,7 @@ def check(ws):
         for lead,sp in(('Here is the next one...',.85),('Say it now...',.85)):a,q=alone(w,lead,sp);print(w,'=>',listen(a),round(len(a)/SR,2))
 def index():
     d={}
-    for i in [l['id'] for l in LV]+['extra','jokes','lines','sfx']:
+    for i in [l['id'] for l in LV]+['extra','jokes','lines','why','sfx']:
         if not os.path.exists(f'{TTS}/out/{i}.json'):print('missing',i);continue
         d[i]=json.load(open(f'{TTS}/out/{i}.json'));p=f'{TTS}/out/{i}w.json'
         if 'w' in d[i]:
