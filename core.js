@@ -259,11 +259,16 @@ const any=a=>a[Math.random()*a.length|0],vary=()=>.94+Math.random()*.14;
 const SFX={tick:()=>fx('tick',{rate:vary()}),pop:()=>fx('pop'),eat:n=>fx('pluck',{rate:2**([0,2,4,7,9,12,14,16,19,21][Math.min(9,n)]/12)}),yes:()=>fx('yes'),no:()=>fx('no'),win:()=>fx('win'),gold:()=>fx('gold'),
  toot:big=>fx(big?any(['big1','big2']):any(['toot1','toot2','toot3','toot4']),{rate:vary()}),sneeze:()=>fx('sneeze'),thud:()=>fx('thud'),boing:()=>fx('boing'),wobble:()=>fx('wobble'),slide:()=>fx('slide'),burp:small=>fx(small?'burp2':any(['burp1','burp2','burp3']),{rate:vary()}),gulp:()=>fx('gulp'),buzz:()=>fx('buzz'),hiss:()=>fx('hiss',{rate:vary()}),line:k=>fx('s_'+k,{rate:SNAKES[k]?1:SS.pitch||1}),rattle:()=>fx('rattle',{rate:vary()}),splash:()=>fx('splash'),boo:()=>fx('boo'),beep:n=>fx('beep',{rate:2**([0,4,7,12,5,9][n%6]/12)}),twinkle:()=>fx('twinkle'),roar:()=>fx('roar')};
 let flT;function flash(t,small){$('flash').innerHTML=`<b class="${small?'sm':''}">${esc(t)}</b>`;clearTimeout(flT);flT=setTimeout(()=>$('flash').innerHTML='',small?1500:2200)}
+/* in a game without Sssid on the screen, he pops up to act the word out. Gives back how long that takes. */
+function popWord(w){if(!SS.ready||!ALIVE[w]||matchMedia('(prefers-reduced-motion:reduce)').matches){flash(w);return 0}clearTimeout(flT);$('flash').innerHTML=`<div class="popw"><div class="host" id="pop"></div><b>${esc(w)}</b></div>`;SS.mount($('pop'));const ms=SS.time(SS.yes(w));flT=setTimeout(()=>{if($('pop'))$('flash').innerHTML=''},ms+150);return ms}
 function confetti(n=36){$('fx').innerHTML=Array.from({length:n},(_,i)=>`<i style="left:${Math.random()*100}vw;top:${-5-Math.random()*20}vh;--dx:${(Math.random()*200-100)|0}px;animation-delay:${Math.random()*.4}s;background:${['#ff4f7b','#ffd23f','#2fb6e8','#8fd62e','#fff'][i%5]}"></i>`).join('');setTimeout(()=>$('fx').innerHTML='',2400)}
 
 /* screens */
 const V={};let at=['home'],keyFn=null,act={},stops=[];
 const later=(f,ms)=>{const t=setTimeout(f,ms);stops.push(()=>clearTimeout(t));return t};
+/* a win: wait for the fun to finish, or for a tap to skip the rest of it */
+const moment=(f,ms)=>{let off=()=>{},t,done=0;const run=()=>{if(done)return;done=1;clearTimeout(t);off();f()},tap=e=>{if(e.target.closest?.('.bar,.tools'))return;e.stopPropagation();e.preventDefault();run()};t=later(run,ms);
+ later(()=>{if(done)return;document.addEventListener('click',tap,true);off=()=>document.removeEventListener('click',tap,true);stops.push(()=>off())},350)};
 function go(v,...a){S.gs??=S.gem;stops.forEach(f=>f());stops=[];keyFn=null;act={};hush();$('flash').innerHTML='';at=[v,...a];TM=null;if(v in NAMES)TW=0;V[v](...a);if(v in NAMES)ring();scrollTo(0,0)}
 /* A child in Year 4 or up gets a look of their own: sharper shapes, cooler colours, places from the later worlds, and the longer jokes. */
 const older=()=>year()>3,seen=w=>older()&&w<5?[5,7,6,4,7][w]:w;
