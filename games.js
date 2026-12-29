@@ -165,21 +165,24 @@ V.snake=i=>{const list=choose(i,5),w=seen(LEVELS[i].world),W=WORLDS[w],[ca,cb,cc
  raf=requestAnimationFrame(frame);stops.push(()=>{cancelAnimationFrame(raf);SN=null});word()};
 
 /* ---------- Crossword ---------- */
-function weave(ws){let best=null;for(let z=0;z<260;z++){const cells={},put=[];const at=(a,b)=>cells[a+','+b];
+/* tries many layouts and keeps the one with the most words in the smallest square, so the boxes are big */
+function weave(ws){let best=null;for(let z=0;z<220;z++){const cells={},put=[];const at=(a,b)=>cells[a+','+b];
   for(const x of shuf(ws.filter(x=>x.w.length>1&&x.w===x.w.toLowerCase()))){if(put.length>=6)break;const w=x.w;let opts=[];if(!put.length)opts=[[0,0,z%2]];else for(const k in cells){const [a,b]=k.split(',').map(Number);for(let j=0;j<w.length;j++)if(w[j]===cells[k])for(const d of[0,1])opts.push(d?[a,b-j,1]:[a-j,b,0])}
    opts=shuf(opts).filter(([a,b,d])=>{const dx=d?0:1,dy=d?1:0;if(at(a-dx,b-dy)||at(a+dx*w.length,b+dy*w.length))return false;let cross=0;
     for(let j=0;j<w.length;j++){const p=a+dx*j,q=b+dy*j,v=at(p,q);if(v){if(v!==w[j])return false;cross++}else if(at(p+dy,q+dx)||at(p-dy,q-dx))return false}
     const xs=[...put.map(o=>o.a),a,...put.map(o=>o.d?o.a:o.a+o.x.w.length-1),d?a:a+w.length-1],ys=[...put.map(o=>o.b),b,...put.map(o=>o.d?o.b+o.x.w.length-1:o.b),d?b+w.length-1:b];
     return cross<w.length&&Math.max(...xs)-Math.min(...xs)<11&&Math.max(...ys)-Math.min(...ys)<10});
    if(opts.length){const [a,b,d]=opts[0];put.push({x,a,b,d});for(let j=0;j<w.length;j++)cells[(d?a:a+j)+','+(d?b+j:b)]=w[j]}}
-  const sc=put.length;if(!best||sc>best.sc)best={sc,put,cells};if(sc>=6)break}return best}
+  const K=Object.keys(cells).map(k=>k.split(',').map(Number)),wd=q=>Math.max(...K.map(k=>k[q]))-Math.min(...K.map(k=>k[q]))+1,sc=put.length*4-Math.max(wd(0),wd(1)*1.1);if(!best||sc>best.sc)best={sc,put,cells}}return best}
 let CW=null;
 V.cross=i=>{world(LEVELS[i].world);const {put,cells}=weave(choose(i,10,x=>x.w.length>1&&x.w===x.w.toLowerCase())),_=ahead(put.map(p=>p.x)),ks=Object.keys(cells).map(k=>k.split(',').map(Number)),x0=Math.min(...ks.map(k=>k[0])),y0=Math.min(...ks.map(k=>k[1])),cols=Math.max(...ks.map(k=>k[0]))-x0+1,rows=Math.max(...ks.map(k=>k[1]))-y0+1;
  const C={};ks.forEach(([a,b])=>C[a+','+b]={ch:cells[a+','+b],v:'',ok:0,bad:0});put.forEach(p=>{p.k=[...p.x.w].map((_,j)=>(p.d?p.a:p.a+j)+','+(p.d?p.b+j:p.b));p.miss=0;p.done=0;p.res=''});
  let cur=put[0],pos=0,errs=0,busy=false;CW={put,cur:()=>cur};
  const ap=put.some(p=>p.x.w.includes("'"));
- show(bar('<span id="nth"></span>','home',HEAR,1)+`<div class="game"><div class="in"><div id="sb"></div><div class="cw" id="cw" style="--cr:${(cols/rows).toFixed(3)};grid-template-columns:repeat(${cols},minmax(0,1fr));max-width:min(${cols*50}px,${cols/rows*44}vh)"></div>${kb(ap)}</div></div>`);
- const draw=()=>{$('nth').innerHTML=dots(put.map(p=>p.res),put.indexOf(cur));$('sb').innerHTML=sentBox(cur.x);$('cw').innerHTML=ks.map(([a,b])=>{const k=a+','+b,q=C[k],on=cur.k.includes(k);return `<button data-do="cell ${k}" style="grid-area:${b-y0+1}/${a-x0+1}" class="${q.ok?'ok':q.bad?'bad':on?'on':''} ${cur.k[pos]===k?'cur':''}" aria-label="${q.v||'empty'}">${esc(q.v)}</button>`}).join('')};
+ /* numbers run from the top left, as in a printed crossword */
+ const nums={};{let n=0;const st=new Set(put.map(p=>p.k[0]));for(const k of ks.map(q=>q.join()).filter(k=>st.has(k)).sort((a,b)=>{const [p,q]=a.split(','),[r,s]=b.split(',');return q-s||p-r}))nums[k]=++n}
+ show(bar('<span id="nth"></span>','home',HEAR,1)+`<div class="game scn">${place(LEVELS[i].world)}<div class="in"><div id="sb"></div><div class="cw" id="cw" style="--cr:${(cols/rows).toFixed(3)};grid-template-columns:repeat(${cols},minmax(0,1fr));max-width:min(${cols*50}px,${cols/rows*44}vh)"></div>${kb(ap)}</div></div>`);
+ const draw=()=>{$('nth').innerHTML=dots(put.map(p=>p.res),put.indexOf(cur));$('sb').innerHTML=sentBox(cur.x).replace('id="sent">',`id="sent"><b class="cn" aria-label="${nums[cur.k[0]]} ${cur.d?'down':'across'}">${nums[cur.k[0]]}<i>${cur.d?'↓':'→'}</i></b>`);$('cw').innerHTML=ks.map(([a,b])=>{const k=a+','+b,q=C[k],on=cur.k.includes(k);return `<button data-do="cell ${k}" style="grid-area:${b-y0+1}/${a-x0+1}" class="${q.ok?'ok':q.bad?'bad':on?'on':''} ${cur.k[pos]===k?'cur':''}" aria-label="${q.v||'empty'}">${nums[k]?`<small>${nums[k]}</small>`:''}${esc(q.v)}</button>`}).join('')};
  /* going back to a word carries on with the time it had left */
  const tick1=p=>{if(p.tm)TM=p.tm;else{clock(14+3.5*p.x.w.length,()=>!!WY);p.tm=TM}};
  const free=()=>{pos=cur.k.findIndex(k=>!C[k].v);if(pos<0)pos=0};

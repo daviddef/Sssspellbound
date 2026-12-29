@@ -174,6 +174,8 @@ function daily(){own();const d=today(),D=S.dc;if(D&&D.d>=d)return D;if(D)S.dh=[.
 const fiveLeft=()=>{const D=daily();return D.done?[]:D.w.filter(w=>D.r[w]!=='y'&&!D.f[w])};
 /* a treat after each quick check: a different game each time, mostly with words the check did not ask */
 const other=(i,not)=>any(['snake','jumble','potion','cross','feed','case','slip','write','write'].filter(g=>g!==not&&canPlay(g,i)));
+/* the level a crossword is made from: the one the child is up to, or the nearest one before or after it that has enough words */
+const crossAt=()=>{const n=nowLevel(),l=LEVELS.map(l=>l.i).filter(i=>unlocked(i)&&canPlay('cross',i)).sort((a,b)=>Math.abs(a-n)-Math.abs(b-n));return l[0]??LEVELS.findIndex((_,i)=>canPlay('cross',i))};
 const treat=set=>{const i=any(set);return{g:other(i,S.last?.k),i}};
 function step(i){const s=lvl(i),z=puzzle(i),k=S.last?.k;if(quick(LEVELS[i])&&!s.chk&&!s.story)return['duel',i,1];if(!s.story)return['story',i];
  const todo=[!s.snake&&'snake',!s.potion&&!s.cross&&!s.jumble&&z].filter(Boolean);if(todo.length)return[todo.find(g=>g!==k&&(todo.length<2||g===todo[i%2]))||todo[0],i];
@@ -185,6 +187,8 @@ const firstRule=()=>year()>2&&S.yr?LEVELS.find(l=>l.g===year()).i:nowLevel();
 function playNext(){if(fresh()){const i=firstRule();S.fun={g:'snake',i};return go('story',i)}if(S.egg>=3)return go('hatch');if(S.jk>=3)return go('joke');if(S.fun)return go(S.fun.g,S.fun.i);const d=today(),n=nowLevel(),W=waiting(),k=S.last?.k;
  /* today's five words, unless the child has done them already. Never the first thing, and never two spelling tests in a row */
  if(S.last?.d===d&&k!=='duel'&&Object.keys(S.days).length&&fiveLeft().length)return go('duel','day');
+ /* a crossword once a day, after a spelling test */
+ if(S.last?.d===d&&k==='duel'&&S.cwd!==d){const c=crossAt();if(c>=0){S.cwd=d;return go('cross',c)}}
  /* a short round of old words, once a day, but never the first thing */
  if(S.last?.d===d&&k!=='duel'&&S.rev!==d&&due().length>=6)return go('duel','due');
  const L=late().find(quick);if(L&&S.last?.d===d&&k!=='duel'&&S.lt!==d){S.lt=d;return go('duel',L.i,1)}
@@ -275,10 +279,11 @@ function go(v,...a){own();S.gs??=S.gem;stops.forEach(f=>f());stops=[];keyFn=null
 const older=()=>year()>3,seen=w=>older()&&w<5?[5,7,6,4,7][w]:w;
 const world=q=>{const w=seen(q);document.documentElement.classList.toggle('older',older());const s=document.documentElement.style,W=WORLDS[w];s.setProperty('--sky',W.sky);s.setProperty('--mid',W.mid);s.setProperty('--deep',W.deep);s.setProperty('--dark',W.ink)};
 const show=h=>{$('app').innerHTML=h;ring();SC.wake()};
-const bar=(title,back='home',right='<span style="width:64px"></span>',html)=>`<div class="bar"><div class="in"><button data-go="${back}">Back</button><b>${html?title:esc(title)}</b>${right}</div></div>`;
+const ARROW='<svg viewBox="0 0 30 24" width="28" height="22" aria-hidden="true"><path d="M13 3L4 12l9 9M5 12h21" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const bar=(title,back='home',right='<span style="width:64px"></span>',html)=>`<div class="bar"><div class="in"><button class="bk" data-go="${back}" aria-label="Back">${ARROW}</button><b>${html?title:esc(title)}</b>${right}</div></div>`;
 /* keys act the moment a finger lands, not when it lifts */
 const down=new Map,lift=e=>{const b=down.get(e.pointerId);if(b){down.delete(e.pointerId);setTimeout(()=>b.classList.remove('dn'),70)}};
-document.addEventListener('pointerdown',e=>{if(e.button!==0)return;let b=e.target.closest?.('button[data-k]');const k=e.target.closest?.('.kb');
+document.addEventListener('pointerdown',e=>{if(e.button!==0)return;let b=e.target.closest?.('button[data-k]');const k=!e.target.closest?.('.swk')&&e.target.closest?.('.kb');
  if(k&&!b){let best=1e9;for(const q of k.querySelectorAll('button')){const r=q.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom));if(d<best){best=d;b=q}}}
  if(b&&!b.disabled){e.preventDefault();if(k){lift(e);b.classList.add('dn');down.set(e.pointerId,b)}keyFn?.(b.dataset.k)}});
 for(const n of['pointerup','pointercancel'])document.addEventListener(n,lift);
@@ -289,6 +294,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(b.dataset.k!=null){if(!e.detail)keyFn?.(b.dataset.k)}
  else if(b.id==='play')playNext();
  else if(b.classList.contains('clk'))flipClock();
+ else if(b.classList.contains('swk'))swapKeys();
  else if(b.dataset.do){const [f,...a]=b.dataset.do.split(' ');act[f]?.(...a)}});
 document.addEventListener('keydown',e=>{if(!keyFn||e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;const k=e.key;
  if(keyFn.raw&&k!=='Enter'&&k.length===1){if(e.target.tagName==='BUTTON')e.target.blur();e.preventDefault();const c=k==='’'?"'":k;if(/^[a-z'.?! ]$/i.test(c))keyFn(c)}
@@ -297,7 +303,12 @@ document.addEventListener('keydown',e=>{if(!keyFn||e.ctrlKey||e.metaKey||e.altKe
  else if(/^[a-z'’]$/i.test(k))keyFn(k==='’'?"'":k.toLowerCase())});
 /* letters only: answers check themselves. Drawn once per game, so a fast typist never loses a key. */
 const RUB='<button data-k="Backspace" class="rub" aria-label="Rub out"><svg viewBox="0 0 30 24" width="30"><path d="M10 3h17v18H10L2 12z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 8l8 8M22 8l-8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>';
-const kb=ap=>`<div class="kb">${['qwertyuiop','asdfghjkl'+(ap?"'":''),'zxcvbnm'].map((r,i)=>`<div>${[...r].map(c=>`<button data-k="${c}">${c}</button>`).join('')}${i===2?RUB:''}</div>`).join('')}</div>`;
+/* two ways to lay the letters out, remembered for each child: like a computer, or in alphabet order. Vowels have their own colour. */
+const keyFor=c=>`<button data-k="${c}"${'aeiou'.includes(c)?' class="vw"':''}>${c}</button>`;
+const swk=()=>`<button class="swk" aria-label="${S.abc?'Use the computer keyboard order':'Put the letters in alphabet order'}">${S.abc?'qwe':'abc'}<svg viewBox="0 0 24 10" width="22" aria-hidden="true"><path d="M5 1L1 5l4 4M1 5h22M19 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+const keyRows=(ap,first)=>(S.abc?['abcdefghij','klmnopqrs','tuvwxyz']:['qwertyuiop','asdfghjkl','zxcvbnm']).map((r,i)=>`<div>${i===2?first:''}${[...r].map(keyFor).join('')}${i===1&&ap?keyFor("'"):''}${i===2?RUB:''}</div>`).join('');
+const kb=ap=>`<div class="kb" data-ap="${ap?1:''}">${keyRows(ap,swk())}</div>`;
+function swapKeys(){S.abc=S.abc?0:1;save();SFX.pop();const k=document.querySelector('.kb');if(!k)return;const up=k.classList.contains('up'),wide=k.classList.contains('wkb'),t=document.createElement('div');t.innerHTML=wide?kbw():kb(k.dataset.ap);k.innerHTML=t.firstElementChild.innerHTML;if(up)k.querySelector('.shf')?.setAttribute('aria-pressed','true');k.querySelector('.swk')?.focus({preventScroll:true})}
 /* names and days keep their capital: a letter typed where a capital belongs turns tall by itself */
 const tall=(w,j,k)=>w[j]&&w[j]!==w[j].toLowerCase()?k.toUpperCase():k;
 /* one dot for each word: green for right first go, gold for right in the end, grey for another day */

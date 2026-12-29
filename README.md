@@ -6,8 +6,8 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 | --- | --- |
 | `words.js` | The game's name, all words, sentences, rule stories and starting prizes. Never change a level's id, because saved progress uses it. |
 | `core.js` | Saving, players, word records, sound, the keyboard and moving between screens |
+| `arcade.js` | The three side games (Sky Slither, Gem Rain, Wall Whacker) and the games page |
 | `games.js` | Potion, sneeze scramble (drag the letters into order), snake, crossword and the from-memory duel |
-| `arcade.js` | Bonus games |
 | `screens.js` | Home, map, stories, results, the egg and babies, rewards, and the word tracker, the teacher's words, practice sheet and report for grown-ups |
 | `why.js` | What went wrong in a try, in one line, the page that shows it, and Feed the monsters |
 | `write.js` | Write it down: Sssid reads a silly sentence and the child writes all of it. `SILLY` holds the sentences, which only use words on the list |
