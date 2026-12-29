@@ -7,7 +7,10 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 | `words.js` | The game's name, all words, sentences, rule stories and starting prizes. Never change a level's id, because saved progress uses it. |
 | `core.js` | Saving, players, word records, sound, the keyboard and moving between screens |
 | `arcade.js` | The three side games (Sky Slither, Gem Rain, Wall Whacker) and the games page |
-| `games.js` | Potion, sneeze scramble (drag the letters into order), snake, crossword and the from-memory duel |
+| `slither.js` | The snake game: Sssid follows the finger and swallows the letters in order |
+| `toot.js` | Sssid's Fart Back: bonk the monkeys that hold the letters, from Monkey Madness |
+| `line.js` | Sssid's One Line: draw one line through the letters without crossing it, from TraceLine! |
+| `games.js` | Potion, sneeze scramble (drag the letters into order), crossword and the from-memory duel |
 | `screens.js` | Home, map, stories, results, the egg and babies, rewards, and the word tracker, the teacher's words, practice sheet and report for grown-ups |
 | `why.js` | What went wrong in a try, in one line, the page that shows it, and Feed the monsters |
 | `write.js` | Write it down: Sssid reads a silly sentence and the child writes all of it. `SILLY` holds the sentences, which only use words on the list |
@@ -24,7 +27,7 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 | `img/` | Pictures of the 115 monsters (`m`), their blinking and shouting faces five to a file (`x`), eight places (`w` wide, `p` tall), each by day, at sunset (`e`), at night (`n`) and with a mask of what moves (`k`), snake boards (`b`), rocks (`r`), animals (`a`, eight steps side by side) and the cauldron (`c0`). An `x` after a monster's number is its blink and surprise faces side by side. Made by `tools/` |
 | `voice/`, `voice.js` | Recordings, and where each clip starts. Made by `tools/` |
 | `tools/voice.py`, `tools/sfx.py` | Make the recordings and sound effects. Run them again after changing words or stories |
-| `tools/monsters.py`, `tools/worlds.py`, `tools/critters.py`, `tools/icons.py`, `tools/pack.py` | Model and render the pictures with Blender, then shrink them into `img/` |
+| `tools/monsters.py`, `tools/worlds.py`, `tools/critters.py`, `tools/monkeys.py`, `tools/props.py`, `tools/icons.py`, `tools/pack.py` | Model and render the pictures with Blender, then shrink them into `img/` |
 | `sw.js`, `manifest.webmanifest`, `icons/` | The Home Screen icon, and playing without internet |
 | `tools/offline.py` | Lists every file in `sw.js`. **Run it last, after changing any file**, or devices keep the old version |
 | `fonts/` | Andika and Grandstander (Open Font License), Latin letters only |
