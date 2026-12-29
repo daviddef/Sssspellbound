@@ -6,12 +6,16 @@ from PIL import Image, ImageFilter
 mon, world, small, crit = sys.argv[1:5]; out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'img'); os.makedirs(out, exist_ok=True)
 DARK = {'r3': (.42, .56, .74), 'r4': (.72, .72, .72), 'r5': (.45, .42, .6)}
 def save(im, name, q): im.save(f'{out}/{name}.webp', quality=q, method=4)
+def faces(i, blink, wow):
+    """Blinking and shouting faces, five monsters to a picture: the Claude page holds at most 512 files."""
+    f = f'{out}/x{i//5}.webp'; s = Image.open(f).convert('RGBA') if os.path.exists(f) else Image.new('RGBA', (720, 1800)); y = i%5*360
+    s.paste(blink, (0, y)); s.paste(wow, (360, y)); save(s, f'x{i//5}', 80)
 for i in range(115):
     if not os.path.exists(f'{mon}/{i}-wow.png'): continue
     P = [Image.open(f'{mon}/{i}-{p}.png').convert('RGBA') for p in ('idle', 'blink', 'wow')]
     b = [p.getchannel('A').point(lambda a: 255 if a > 12 else 0).getbbox() for p in P]; x0, y0, x1, y1 = min(q[0] for q in b), min(q[1] for q in b), max(q[2] for q in b), max(q[3] for q in b)
     n = max(x1-x0, y1-y0)+8; cx = (x0+x1)//2; box = (cx-n//2, y1+4-n, cx-n//2+n, y1+4)    # square, feet at the bottom
-    P = [p.crop(box).resize((360, 360), Image.LANCZOS) for p in P]; save(P[0], f'm{i}', 82); s = Image.new('RGBA', (720, 360)); s.paste(P[1], (0, 0)); s.paste(P[2], (360, 0)); save(s, f'm{i}x', 80)
+    P = [p.crop(box).resize((360, 360), Image.LANCZOS) for p in P]; save(P[0], f'm{i}', 82); faces(i, P[1], P[2])
 def night(im):
     """moonlight: dark places turn blue and a little brighter, lamps and windows stay warm"""
     a = np.asarray(im.convert('RGB'), np.float32)/255; l = (a*[.3, .55, .15]).sum(2, keepdims=True); warm = np.clip((a[..., :1]-.55)/.25, 0, 1); b = (a*.5+l*np.array([.42, .62, 1.05])*.5)*1.25+np.array([.008, .018, .045]); return Image.fromarray((np.clip(b*(1-warm)+a*warm, 0, 1)*255).astype(np.uint8))

@@ -12,7 +12,7 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 | `snake3d.js` | Sssid, his skins, hats and reactions, his eggs and the babies |
 | `scene.js` | The living places: moving water, trees and sky, day turning to night, and the animals that cross. `LIVE` says who lives where |
 | `art.js` | The monster and place pictures, small flat drawings, and the babies' names, tricks and colours |
-| `img/` | Pictures of the 97 monsters (`m`), eight places (`w` wide, `p` tall), each by day, at sunset (`e`), at night (`n`) and with a mask of what moves (`k`), snake boards (`b`), rocks (`r`), animals (`a`, eight steps side by side) and the cauldron (`c0`). An `x` after a monster's number is its blink and surprise faces side by side. Made by `tools/` |
+| `img/` | Pictures of the 115 monsters (`m`), their blinking and shouting faces five to a file (`x`), eight places (`w` wide, `p` tall), each by day, at sunset (`e`), at night (`n`) and with a mask of what moves (`k`), snake boards (`b`), rocks (`r`), animals (`a`, eight steps side by side) and the cauldron (`c0`). An `x` after a monster's number is its blink and surprise faces side by side. Made by `tools/` |
 | `voice/`, `voice.js` | Recordings, and where each clip starts. Made by `tools/` |
 | `tools/voice.py`, `tools/sfx.py` | Make the recordings and sound effects. Run them again after changing words or stories |
 | `tools/monsters.py`, `tools/worlds.py`, `tools/critters.py`, `tools/icons.py`, `tools/pack.py` | Model and render the pictures with Blender, then shrink them into `img/` |
