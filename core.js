@@ -80,8 +80,11 @@ function setYear(id,y){const s=peek(id);s.yr=y;s.from=START[y-1];s.pu=Date.now()
 /* the year whose word list the charts count. For an older child on quick checks that is their own year, not the one being checked */
 const aim=()=>{const L=LEVELS[nowLevel()];return quick(L)&&year()>2?year():L.g};
 const waiting=()=>LEVELS.filter(l=>quick(l)&&!skip(l)&&!open(l.i)&&(lvl(l.i).chk||lvl(l.i).story)).map(l=>l.i);
-const nowLevel=()=>{const l=LEVELS.filter(l=>!open(l.i)&&!skip(l)),n=l.find(l=>quick(l)&&!lvl(l.i).chk&&!lvl(l.i).story)||l[0];return n?n.i:LEVELS.length-1};
-const unlocked=i=>S.all||open(i)||i===nowLevel()||!!(lvl(i).chk||lvl(i).story);
+/* Levels added to the game after a child was already past that spot. They must not pull Play back: a quick check of three
+   comes by once a day, and any from the child's own year come before the next year starts. */
+const begun=l=>open(l.i)||lvl(l.i).chk||lvl(l.i).story,late=()=>{const far=LEVELS.findLastIndex(begun);return LEVELS.filter(l=>/^[yz]/.test(l.id)&&l.i<far&&!skip(l)&&!begun(l))};
+const nowLevel=()=>{const L=late(),l=LEVELS.filter(l=>!open(l.i)&&!skip(l)&&!L.includes(l)),n=l.find(l=>quick(l)&&!lvl(l.i).chk&&!lvl(l.i).story)||l[0],o=L.find(l=>!n||!quick(l)&&l.g<n.g);return(o||n||LEVELS.at(-1)).i};
+const unlocked=i=>S.all||open(i)||i===nowLevel()||!!(lvl(i).chk||lvl(i).story)||late().includes(LEVELS[i]);
 const beaten=()=>LEVELS.filter(l=>open(l.i)).length;
 /* The one Play button: old words first, then the next step of the next level. */
 /* The puzzle changes from level to level. The scramble comes up most from Year 2 on, where words are longer. */
@@ -113,6 +116,7 @@ function step(i){const s=lvl(i),z=puzzle(i),k=S.last?.k;if(quick(LEVELS[i])&&!s.
 function playNext(){if(S.egg>=3)return go('hatch');if(S.jk>=3)return go('joke');if(S.fun)return go(S.fun.g,S.fun.i);const d=today(),n=nowLevel(),W=waiting(),k=S.last?.k;
  /* a short round of old words, once a day, but never the first thing */
  if(S.last?.d===d&&k!=='duel'&&S.rev!==d&&due().length>=6)return go('duel','due');
+ const L=late().find(quick);if(L&&S.last?.d===d&&k!=='duel'&&S.lt!==d){S.lt=d;return go('duel',L.i,1)}
  if(!W.length||W.includes(n)&&W.length<2)return go(...step(n));
  const front=!W.includes(n);
  if(front&&W.length<4){const s=k!=='story'&&W.find(i=>!lvl(i).story);return s||s===0?go('story',s):go(...step(n))}

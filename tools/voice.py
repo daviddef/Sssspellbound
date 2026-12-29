@@ -114,6 +114,7 @@ def finish(a,w,most=.34):
     """It also adds a stray sound after many words ("froggy" for frog). Find the last dip near the end and stop there,
     or just after the little puff of a final p, b, t, d, k or g."""
     e=np.convolve(np.abs(a),np.ones(360)/360,'same');end=np.where(e>.006)[0][-1];last=re.sub(r'[^a-zŋʃʒðθəɪɛɒʌʊɜɑɔæɹɡ]','',ph(w))[-2:]
+    if last=='ks':return a  # the gap inside x looks like the end of the word
     lo,hi=int(max(end-most*SR,end*.55)),int(end-.035*SR);m=lo+int(np.argmin(e[lo:hi]))
     if e[m:].max()<max(.012,1.7*e[m]):return a
     if last[-1:] in 'szfvʃθ':  # a real final s or f is a hiss, with little sound below 1 kHz
@@ -137,7 +138,7 @@ def words(ids):
             got=[]
             for lead,sp in(('Here is the next one...',.85),('Here is the next one:',.85),('Say it now...',.85),('Here is the next one...',.75),('Try this one!',.8),('Here we go...',.8),('Your word is...',.9),('Listen for this one...',.8)):
                 v=LONE.get(w,read(w));a0,q=alone(v,lead,sp);ok=False
-                for cut in(0,.08,.12,.16):  # a long soft ending can sound like an extra syllable
+                for cut in(0,.08,.12,.16)+((.2,.24) if v[-1:]=='x' else ()):  # a long soft ending can sound like an extra syllable
                     a=a0[:len(a0)-int(cut*SR)].copy();a[-700:]*=np.linspace(1,0,700);h=listen(a);ok=same(h,v);got.append((not ok,-close(h,v),q,a,h))
                     if ok or len(a)<.4*SR:break
                 if ok and q<.02:break
