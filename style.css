@@ -369,3 +369,5 @@ button.tm{font:inherit;font-weight:700;min-height:0;box-shadow:none;border-radiu
 /* a standing monster is one of five in a file */
 .mon.st{position:relative;overflow:hidden}.mon.st img{position:absolute;left:0;top:0;width:100%!important;height:500%!important;max-height:none!important;max-width:none!important;margin:0!important;object-fit:fill;display:block}.grid .mon{width:120px;margin:0 auto 6px}
 .two .mon.st{width:88px;flex:none}@media(max-width:520px){.two .mon.st{width:62px}}.gm .shot>.mon.st{width:118px;margin:auto auto 0}
+/* the pencil stands for "change" */
+.pen{width:26px;height:26px;flex:none;display:block}.home .me{display:flex;align-items:center;justify-content:center;gap:8px;min-width:50px;padding:4px 12px}.home .me b{margin:0;overflow:hidden;text-overflow:ellipsis}.faces .yb .pen{width:28px;height:28px}.faces .yb i{font-style:normal;white-space:nowrap}
