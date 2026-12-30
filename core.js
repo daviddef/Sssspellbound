@@ -81,7 +81,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden||dirty||!re
 const rec=w=>S.w[w]||={b:0,d:0,t:0,n:0,m:0,u:0};
 const stage=w=>{const r=S.w[w];return !r?0:r.g?3:r.b>0?2:1};
 const golden=()=>WORDS.filter(x=>stage(x.w)===3).length,known=l=>l.filter(x=>stage(x.w)>=2).length;
-function met(w){const r=rec(w);r.n++;r.s=today();r.u=Date.now()}
+/* the words of this game, and of the two before it (S.lw), so the next game can ask for others */
+let nowW=new Set;const lately=w=>nowW.has(w)||S.lw?.[0]?.includes(w)?2:S.lw?.[1]?.includes(w)?1:0;
+/* sort words so that the ones just used come last. A word that went wrong today may come back sooner */
+const rested=l=>{const d=today(),r=x=>{const q=S.w[x.w],n=lately(x.w);return n>1?3:q?.md===d?0:n||q?.s===d?1+n:0};return shuf(l).sort((a,b)=>r(a)-r(b))};
+function met(w){nowW.add(w);const r=rec(w);r.n++;r.s=today();r.u=Date.now()}
 /* the last eight tries at a word, oldest first: 1 is right, 0 is wrong */
 const mark=(r,ok)=>{r.h=((r.h||'')+(ok?1:0)).slice(-8)};
 /* ---------- Practice until secure ----------
@@ -119,7 +123,7 @@ function markLetters(w,ok,typed){const x=BY[w],bad=!x?null:ok?new Set:wrongParts
   else if(o.on&&o.md!==d&&o.cd!==d){o.cd=d;if(++o.c>=lettersNeed(o)){o.on=0;o.m=o.c=0;o.h=''}}}}
 const practice=()=>new Set(Object.entries(letters()).filter(q=>q[1].on).map(q=>q[0])),hasAny=(x,P)=>P.size>0&&parts(x).some(k=>P.has(k));
 /* spelt from memory. A word turns golden after three right answers on three different days, once it needs no more practice. */
-function recall(w,ok,typed){letters();const r=rec(w),d=today();if(r.m&&r.cl==null&&!(r.g&&r.k!==0)){r.cl=cleanOf(w);r.cd=r.t}const day=S.days[d]||=[0,0];r.n++;r.a=(r.a||0)+1;if(ok)r.c=(r.c||0)+1;else r.x=[...r.x||[],[d,typed]].slice(-6);mark(r,ok);r.s=d;day[ok?0:1]++;r.k=ok?1:0;r.u=Date.now();markLetters(w,ok,typed);let gold=false;
+function recall(w,ok,typed){nowW.add(w);letters();const r=rec(w),d=today();if(r.m&&r.cl==null&&!(r.g&&r.k!==0)){r.cl=cleanOf(w);r.cd=r.t}const day=S.days[d]||=[0,0];r.n++;r.a=(r.a||0)+1;if(ok)r.c=(r.c||0)+1;else r.x=[...r.x||[],[d,typed]].slice(-6);mark(r,ok);r.s=d;day[ok?0:1]++;r.k=ok?1:0;r.u=Date.now();markLetters(w,ok,typed);let gold=false;
  if(ok){if(r.cl!=null&&r.md!==d&&r.cd!==d){r.cl++;r.cd=d}if(!r.b&&!r.l)r.l=d;if(!r.b||(d>=r.d&&r.t!==d)){r.b=Math.min(4,r.b+1);r.d=d+(r.b===1&&!r.m?3:GAP[r.b]);}if(r.b>=3&&!r.g&&!owes(w)){r.g=1;r.gd=d;gold=true;S.gem+=5}}
  else{r.m++;r.cl=0;r.cd=0;r.md=d;r.b=Math.min(r.b,1);r.d=d+1}
  r.t=d;return gold}
@@ -158,10 +162,10 @@ const chosen=()=>pool().filter(x=>S.pri?.[x.w]!=null),doneP=x=>solid(x)&&!owes(x
 let lastP=[];
 function teacher(n,fit=()=>true){const R=new Map(chosen().map(x=>{const q=S.w[x.w]||{};return[x,(lastP.includes(x.w)?50:0)+(q.s===today()?3:0)+(doneP(x)?4:0)-(toDo(x)?3:0)+Math.min(3,q.n||0)+Math.random()*5]})),r=x=>R.get(x),l=chosen().filter(fit).sort((a,b)=>r(a)-r(b)).filter((x,_,a)=>a.length>4||!lastP.includes(x.w)).slice(0,n);lastP=l.map(x=>x.w);return l}
 /* The words for a game: mostly this level's, with old words that need another go mixed in.
-   Words the child has not seen today come first, so the same word does not keep turning up.
+   Words the child has not seen today come first, so the same word does not keep turning up. The ones saved for Today's 5 wait for it.
    Words with a practice letter come sooner, and one from another level joins each game. */
-function choose(i,n,fit=()=>true){const d=today(),L=LEVELS[i],P=practice(),fresh=x=>S.w[x.w]?.s!==d&&S.w[x.w]?.t!==d,
-  rank=x=>(fresh(x)?0:solid(x)?40:20)+({needs:0,part:1,none:3,ok:6,gold:9})[stand(x.w)]-(hasAny(x,P)?3:0)+Math.min(2,S.w[x.w]?.n||0),
+function choose(i,n,fit=()=>true){const d=today(),L=LEVELS[i],P=practice(),five=new Set(fiveLeft()),fresh=x=>S.w[x.w]?.s!==d&&S.w[x.w]?.t!==d&&!five.has(x.w),
+  rank=x=>(fresh(x)?0:solid(x)?40:20)+(five.has(x.w)?30:lately(x.w)*20)+({needs:0,part:1,none:3,ok:6,gold:9})[stand(x.w)]-(hasAny(x,P)?3:0)+Math.min(2,S.w[x.w]?.n||0),
   sort=l=>shuf(l.filter(fit)).sort((a,b)=>rank(a)-rank(b)),own=sort(L.w),
   back=shuf(pool().filter(x=>x.l!==i&&fit(x)&&fresh(x)&&S.w[x.w]&&(toDo(x)||S.w[x.w].t&&S.w[x.w].d<=d))).sort((a,b)=>toDo(b)-toDo(a)),
   near=sort(LEVELS.filter(l=>l.g===L.g&&l.i!==i&&Math.abs(l.i-i)<4&&unlocked(l.i)).flatMap(l=>l.w)).filter(fresh),
@@ -206,7 +210,7 @@ function playNext(){if(fresh()){const i=firstRule();S.fun={g:'snake',i};return g
  const front=!W.includes(n);
  if(front&&W.length<4){const s=k!=='story'&&W.find(i=>!lvl(i).story);return s||s===0?go('story',s):go(...step(n))}
  const o=shuf(W).map(step);go(...o.find(q=>q[0]!==k&&q[1]!==S.last?.i)||o.find(q=>q[0]!==k)||o[0])}
-const did=(k,i)=>{S.last={k,i,d:today()};if(k!=='story')S.jk=(S.jk||0)+1};
+const did=(k,i)=>{if(nowW.size){S.lw=[[...nowW],...S.lw||[]].slice(0,2);nowW=new Set}S.last={k,i,d:today()};if(k!=='story')S.jk=(S.jk||0)+1};
 /* monsters caught because every word asked from their level is now right */
 const settle=()=>waiting().filter(i=>{const l=LEVELS[i].w,t=l.filter(x=>status(x.w)!=='none');if(t.length<3||!t.every(solid))return false;lvl(i).open=1;S.gem+=5;return true});
 /* Sssid's egg: three finished games make it ready, and one hatches a day. It never spoils, so a missed day costs nothing. */
@@ -214,15 +218,17 @@ const eggOn=()=>S.egg>=3||S.hday!==today(),warm=()=>{if(eggOn())S.egg=Math.min(3
 const coins=()=>S.gem-S.spent;
 
 /* sound: recordings in voice/, played through one audio context. voice.js says where each clip starts. */
-let ac;const audio=()=>{if(!ac)try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}ac=new(window.AudioContext||window.webkitAudioContext)}catch{}return ac};
+let ac;const audio=()=>{if(!ac)try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}ac=new(window.AudioContext||window.webkitAudioContext);const c=ac;c.addEventListener('statechange',()=>{if(c===ac&&c.state==='interrupted')stuck=true})}catch{}return ac};
+/* unpacking a voice file does not need the live context, so that one can be closed at any time */
+const unpack=d=>new Promise((y,n)=>new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100).decodeAudioData(d,y,n));
 /* bytes: a file on its way or waiting. A failed download is tried three times. banks: files ready to play */
 const files=new Map,banks=new Map,wait=ms=>new Promise(y=>setTimeout(y,ms));
 function bytes(id){let p=files.get(id);if(p)return p;
  if(id.startsWith('me:')){p=clipGet(id.slice(3));files.set(id,p);p.catch(()=>files.delete(id));return p}
  const get=async()=>{const c=new AbortController,t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(`voice/${id}.mp3`,{priority:'high',signal:c.signal});if(!r.ok)throw 0;return await r.arrayBuffer()}finally{clearTimeout(t)}};
  p=get().catch(()=>wait(600).then(get)).catch(()=>wait(1500).then(get));files.set(id,p);p.catch(()=>{if(files.get(id)===p)files.delete(id)});return p}
-function bank(id){let b=banks.get(id);if(b){banks.delete(id);banks.set(id,b);return b}if(!audio())return Promise.reject();
- b=bytes(id).then(d=>{files.delete(id);return new Promise((y,n)=>ac.decodeAudioData(d,y,n))});
+function bank(id){let b=banks.get(id);if(b){banks.delete(id);banks.set(id,b);return b}
+ b=bytes(id).then(d=>{files.delete(id);return unpack(d)});
  b.catch(()=>{if(banks.get(id)===b)banks.delete(id)});banks.set(id,b);
  /* word files are small, so more of them stay ready than the long ones */
  const small=k=>/w$/.test(k),old=[...banks.keys()].filter(k=>!/^(sfx|extra|sounds)$/.test(k)&&small(k)===small(id));while(old.length>(small(id)?14:6))banks.delete(old.shift());return b}
@@ -230,21 +236,31 @@ function bank(id){let b=banks.get(id);if(b){banks.delete(id);banks.set(id,b);ret
 let aheadN=0;async function ahead(l){const n=++aheadN;for(const id of [...new Set(l.map(x=>x.own?'me:'+x.w:LEVELS[x.l].id+'w'))].slice(0,12)){if(n!==aheadN)return;if(!banks.has(id))try{await bytes(id)}catch{}}}
 /* A phone can leave the sound switched off or frozen, after a call or another app. True once it really runs. */
 let stuck=false;
-async function awake(){if(!audio())return false;const live=async()=>{if(ac.state!=='running')return false;const t=ac.currentTime;for(let k=0;k<6;k++){await wait(50);if(ac.currentTime>t)return true}return false};
- if(await live())return true;try{await Promise.race([ac.resume(),wait(500)])}catch{}if(await live())return true;stuck=true;return false}
+async function awake(){if(!audio())return false;const live=async()=>{const c=audio();if(c?.state!=='running')return false;const t=c.currentTime;for(let k=0;k<6;k++){await wait(50);if(c.currentTime>t)return c===ac}return false};
+ if(await live())return true;try{await Promise.race([audio().resume(),wait(500)])}catch{}if(await live())return true;stuck=true;return false}
 /* a note under the bar when the voice is late or silent, with a button to try again */
-let again=null;const note=(t,b)=>{const o=$('vo');if(o)o.innerHTML=t?`<b>${t}</b>${b?`<button id="vb">${b}</button>`:''}`:''};
+let again=null;const note=(t,b)=>{const o=$('vo');if(!o)return;const c=document.querySelector('.sent')?.getBoundingClientRect();
+ /* never over the sentence, which a child needs most when there is no sound */
+ o.style.top=t&&c&&c.top<125&&c.bottom>70?Math.max(c.bottom,$('slots')?.getBoundingClientRect().bottom||0)+10+'px':'';o.innerHTML=t?`<b>${t}</b>${b?`<button id="vb">${b}</button>`:''}`:''};
 document.addEventListener('click',e=>{if(e.target.id!=='vb')return;note('');const f=again;f?.()});
 function clipAt(buf,[s,len],when,o={}){const n=ac.createBufferSource(),g=ac.createGain();n.buffer=buf;n.playbackRate.value=o.rate||1;g.gain.value=o.vol||1;n.connect(g).connect(ac.destination);n.start(when,Math.max(0,s+(o.shift||0)),len+.1);return n}
+/* The other way to play the voice, for a phone where the first way stays silent: the clips are joined into one small sound file
+   and played by an ordinary audio tag. viaTag turns on when someone keeps asking to hear a word. */
+let viaTag=false,tag=null,tagUrl='';
+function joinUp1(l,gap){const R=l[0][0].sampleRate,n=l.map(([,c])=>Math.ceil((c[1]+gap)*R)),N=n.reduce((a,b)=>a+b,Math.ceil(.12*R)),v=new DataView(new ArrayBuffer(44+N*2)),s=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ s(0,'RIFF');v.setUint32(4,36+N*2,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,N*2,true);
+ let at=Math.ceil(.12*R);l.forEach(([b,c],k)=>{const d=b.getChannelData(0),o=Math.round(c[0]*R),m=Math.min(d.length-o,Math.ceil((c[1]+.1)*R),N-at);for(let i=0;i<m;i++)v.setInt16(44+(at+i)*2,Math.max(-1,Math.min(1,d[o+i]))*32767,true);at+=n[k]});return new Blob([v.buffer],{type:'audio/wav'})}
+async function tagPlay(blob){tag||=new Audio;const u=URL.createObjectURL(blob);tag.src=u;if(tagUrl)URL.revokeObjectURL(tagUrl);tagUrl=u;await tag.play()}
 let sayN=0,playing=[];
 /* Play clips one after another with a short breath between them. The first clip starts as soon as its own file is in.
    False means there is no recording to play. shy: say nothing when it fails, for cheers. */
 async function speak(id,parts,gap=.32,shy){const n=++sayN;quiet();if(!parts?.every(c=>c?.length>1)||!parts.length)return false;
  const late=shy?0:setTimeout(()=>n===sayN&&note('The voice is loading…'),1800);let end=0,k=0;const all=parts.map(c=>bank(c[2]||id));all.forEach(b=>b.catch(()=>{}));
- try{for(;k<parts.length;k++){const b=await all[k];if(n!==sayN)return true;if(!k&&!await awake()){if(n===sayN&&!shy)note('The sound is off.','Turn it on');return true}if(n!==sayN)return true;
+ try{if(viaTag){const B=await Promise.all(all);if(n!==sayN)return true;clearTimeout(late);if(!shy)note('');const ok=await tagPlay(joinUp1(B.map((b,j)=>[b,parts[j]]),gap)).then(()=>1,e=>e?.name==='AbortError');if(ok)return true;viaTag=false}
+  for(;k<parts.length;k++){const b=await all[k];if(n!==sayN)return true;if(!k&&!await awake()){if(n===sayN&&!shy)note('The sound is off.','Turn it on');return true}if(n!==sayN)return true;
   clearTimeout(late);if(!shy)note('');const t=Math.max(end,ac.currentTime+.04);playing.push(clipAt(b,parts[k],t));end=t+parts[k][1]+gap}return true}
  catch{return n!==sayN||k>0}finally{clearTimeout(late)}}
-function quiet(){playing.forEach(p=>{try{p.stop()}catch{}});playing=[];try{synth?.cancel();TTS?.stop?.()}catch{}}
+function quiet(){playing.forEach(p=>{try{p.stop()}catch{}});playing=[];try{tag?.pause();synth?.cancel();TTS?.stop?.()}catch{}}
 const hush=()=>{sayN++;aheadN++;note('');quiet()};
 /* without a recording: Claude's voice if the page has it, else the device's */
 let TTS=null;if(window.claude?.use)window.claude.use('tts').then(t=>{TTS=t},()=>{});
@@ -299,17 +315,19 @@ document.addEventListener('pointerdown',e=>{if(e.button!==0)return;let b=e.targe
  if(k&&!b){let best=1e9;for(const q of k.querySelectorAll('button')){const r=q.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom));if(d<best){best=d;b=q}}}
  if(b&&!b.disabled){e.preventDefault();if(k){lift(e);b.classList.add('dn');down.set(e.pointerId,b)}keyFn?.(b.dataset.k)}});
 for(const n of['pointerup','pointercancel'])document.addEventListener(n,lift);
-/* A new sound context. The old one closes a little later, because it may still be unpacking a voice file.
-   In the snake game the speaker answers as the finger goes down, so the word is said again on the new one. */
-const renew=e=>{const old=ac;quiet();ac=null;setTimeout(()=>{try{old.close()}catch{}},1500);if(e?.target.closest?.('#tools .ear'))setTimeout(()=>act.hear?.(),30)};
+/* Close the sound for good. The next touch opens a new one. An iPhone only wakes its sound again when the last one has closed,
+   so a new one must never open while the old one is still there. */
+const shut=()=>{const o=ac;quiet();ac=null;stuck=false;try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch{}try{o?.close()?.catch(()=>{})}catch{}};
 /* phones only allow sound after a touch */
-/* An iPhone can go silent after another app has used the sound, and still say it is running. So the sound starts afresh on the
-   first touch after the game was away, and when someone asks to hear a word again within a few seconds. */
+/* An iPhone can go silent after another app was open, and still say it is running. So the sound closes when the game comes back, and
+   starts afresh on the first touch, and when someone asks to hear a word again within a few seconds. */
 let earAt=0,earN=0;
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac)stuck=true});addEventListener('pageshow',e=>{if(e.persisted&&ac)stuck=true});
-document.addEventListener('pointerup',e=>{if(!e.target.closest?.('.ear[data-do=hear]'))return;const t=Date.now();earN=t-earAt<8000?earN+1:0;earAt=t;if(earN)stuck=true;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ac)stuck=true}else if(stuck)shut()});addEventListener('pageshow',e=>{if(e.persisted&&ac)shut()});
+document.addEventListener('pointerup',e=>{if(!e.target.closest?.('.ear[data-do=hear]'))return;const t=Date.now();earN=t-earAt<8000?earN+1:0;earAt=t;if(earN)stuck=true;if(earN>1){viaTag=true;/* a tag must first play inside a touch */tagPlay(joinUp1([[{sampleRate:8000,getChannelData:()=>new Float32Array(800)},[0,.05]]],0)).catch(()=>{})}
  if(earN>1)setTimeout(()=>{if(earAt!==t)return;note('No sound? Turn the volume up.');setTimeout(()=>{if($('vo')?.textContent.startsWith('No sound'))note('')},5000)},1200)},true);
-for(const n of['pointerup','touchend','keydown'])document.addEventListener(n,e=>{if(stuck&&ac){stuck=false;renew(e)}if(audio()&&ac.state!=='running')ac.resume?.();if(!fxBuf&&!banks.has('sfx')){fxLoad();bank('extra').catch(()=>{})}},true);
+for(const n of['pointerup','touchend','click','keydown'])document.addEventListener(n,e=>{if(stuck&&ac){shut();
+  /* the later events of the same touch open the new one. In the snake game the speaker answers as the finger goes down, so the word is said again */
+  if(n==='pointerup'){if(e.target.closest?.('#tools .ear'))setTimeout(()=>act.hear?.(),120);return}}if(audio()&&ac.state!=='running')ac.resume?.();if(!fxBuf&&!banks.has('sfx')){fxLoad();bank('extra').catch(()=>{})}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.go){const [v,...a]=b.dataset.go.split(' ');go(v,...a.map(x=>/^\d+$/.test(x)?+x:x))}
  else if(b.dataset.k!=null){if(!e.detail)keyFn?.(b.dataset.k)}
@@ -348,7 +366,7 @@ const joined=(x,j)=>{const t=x.t.find(t=>j>=t.i&&j<t.i+t.n);return t?` tl t-${t.
    They show while a word is new or was wrong last time, and again after a mistake. A first try that counts for the report never has them. */
 /* y is the vowel in words with no other, such as my and fly */const vowelAt=(w,a,n=1)=>(/[aeiou]/i.test(w)?/^[aeiou]+$/i:/^y$/i).test(w.slice(a,a+n));
 const boxOf=(x,j)=>joined(x,j)||(vowelAt(x.w,j)?' vb':''),needsBox=(x,miss)=>miss>0||!solid(x);
-const boxTip=()=>{if(S.bx)return;S.bx=1;save();const t='Joined boxes make one sound. Blue boxes are vowels.';note(t);setTimeout(()=>{if($('vo')?.textContent===t)note('')},6000)};
+const boxTip=()=>{if($('vo')?.textContent)return;if(S.bx)return;S.bx=1;save();const t='Joined boxes make one sound. Blue boxes are vowels.';note(t);setTimeout(()=>{if($('vo')?.textContent===t)note('')},6000)};
 const saysIt=s=>/^b(lows|uzz)/.test(s)?s:`says <b>${s}</b>`;
 /* the recording a letter team uses (qu shares its colour with wh, but not its sound), and a tile that plays it */
 const sndOf=t=>t.say==='kw'?'kw':t.c,tile=(t,k=t.k)=>`<button class="tm t-${t.c} s-${sndOf(t)}" aria-label="Hear the sound of ${t.k}">${k}</button>`;
