@@ -297,8 +297,17 @@ document.addEventListener('pointerdown',e=>{if(e.button!==0)return;let b=e.targe
  if(k&&!b){let best=1e9;for(const q of k.querySelectorAll('button')){const r=q.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom));if(d<best){best=d;b=q}}}
  if(b&&!b.disabled){e.preventDefault();if(k){lift(e);b.classList.add('dn');down.set(e.pointerId,b)}keyFn?.(b.dataset.k)}});
 for(const n of['pointerup','pointercancel'])document.addEventListener(n,lift);
+/* A new sound context. The old one closes a little later, because it may still be unpacking a voice file.
+   In the snake game the speaker answers as the finger goes down, so the word is said again on the new one. */
+const renew=e=>{const old=ac;quiet();ac=null;setTimeout(()=>{try{old.close()}catch{}},1500);if(e?.target.closest?.('#tools .ear'))setTimeout(()=>act.hear?.(),30)};
 /* phones only allow sound after a touch */
-for(const n of['pointerup','touchend','keydown'])document.addEventListener(n,()=>{if(stuck&&ac){stuck=false;try{ac.close()}catch{}ac=null}if(audio()&&ac.state!=='running')ac.resume?.();if(!fxBuf&&!banks.has('sfx')){fxLoad();bank('extra').catch(()=>{})}},true);
+/* An iPhone can go silent after another app has used the sound, and still say it is running. So the sound starts afresh on the
+   first touch after the game was away, and when someone asks to hear a word again within a few seconds. */
+let earAt=0,earN=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac)stuck=true});addEventListener('pageshow',e=>{if(e.persisted&&ac)stuck=true});
+document.addEventListener('pointerup',e=>{if(!e.target.closest?.('.ear[data-do=hear]'))return;const t=Date.now();earN=t-earAt<8000?earN+1:0;earAt=t;if(earN)stuck=true},true);
+document.addEventListener('click',e=>{if(earN>1&&e.target.closest?.('.ear[data-do=hear]')){const n=sayN;setTimeout(()=>{if(sayN<=n+1){note('No sound? Turn the volume up.');setTimeout(()=>{if($('vo')?.textContent.startsWith('No sound'))note('')},5000)}},1200)}});
+for(const n of['pointerup','touchend','keydown'])document.addEventListener(n,e=>{if(stuck&&ac){stuck=false;renew(e)}if(audio()&&ac.state!=='running')ac.resume?.();if(!fxBuf&&!banks.has('sfx')){fxLoad();bank('extra').catch(()=>{})}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.go){const [v,...a]=b.dataset.go.split(' ');go(v,...a.map(x=>/^\d+$/.test(x)?+x:x))}
  else if(b.dataset.k!=null){if(!e.detail)keyFn?.(b.dataset.k)}

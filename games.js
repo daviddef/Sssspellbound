@@ -77,7 +77,7 @@ const pics2={},pic=k=>pics2[k]||=Object.assign(new Image,{src:`img/${k}.webp`});
 /* a smooth line through the middle of each segment: points every few pixels, with their direction and distance from the head */
 const smoothTrail=(P,c)=>{const out=[];let d=0,last=null,cut=true;const put=(x,y)=>{if(last){const dx=x-last[0],dy=y-last[1],n=Math.hypot(dx,dy);if(n<2.6)return;if(!cut)d+=n;out.push({x,y,a:Math.atan2(dy,dx)-Math.PI/2,d,cut});cut=false}last=[x,y]};
  for(let j=0;j<P.length;j++){const p=P[j],n=P[j+1],b=P[j-1],far=q=>!q||Math.hypot(q[0]-p[0],q[1]-p[1])>c*2.3,s=far(b)?p:[(p[0]+b[0])/2,(p[1]+b[1])/2],e=far(n)?p:[(p[0]+n[0])/2,(p[1]+n[1])/2];if(far(b)&&j){last=null;cut=true}
-  for(let k=0;k<=10;k++){const t=k/10,u=1-t;put(u*u*s[0]+2*u*t*p[0]+t*t*e[0],u*u*s[1]+2*u*t*p[1]+t*t*e[1])}}out.len=d;return out};
+  const m=Math.max(10,Math.ceil((Math.hypot(p[0]-s[0],p[1]-s[1])+Math.hypot(e[0]-p[0],e[1]-p[1]))/5));for(let k=0;k<=m;k++){const t=k/m,u=1-t;put(u*u*s[0]+2*u*t*p[0]+t*t*e[0],u*u*s[1]+2*u*t*p[1]+t*t*e[1])}}out.len=d;return out};
 function press(z){let t=0;z.onpointerdown=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();t=Date.now();b.click()};
  z.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-t<900){e.stopPropagation();e.preventDefault()}},true)}
 /* ---------- Crossword ---------- */
