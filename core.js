@@ -286,6 +286,8 @@ const moment=(f,ms)=>{let off=()=>{},t,done=0;const run=()=>{if(done)return;done
  later(()=>{if(done)return;document.addEventListener('click',tap,true);off=()=>document.removeEventListener('click',tap,true);stops.push(()=>off())},350)};
 function go(v,...a){own();S.gs??=S.gem;stops.forEach(f=>f());stops=[];keyFn=null;act={};hush();$('flash').innerHTML='';at=[v,...a];TM=null;if(v in NAMES)TW=0;V[v](...a);if(v in NAMES)ring();scrollTo(0,0)}
 /* A child in Year 4 or up gets a look of their own: sharper shapes, cooler colours, places from the later worlds, and the longer jokes. */
+/* the look this child has chosen: 'toon' for the cartoon one */
+const toony=()=>S.look==='toon';
 const older=()=>year()>3,seen=w=>older()&&w<5?[5,7,6,4,7][w]:w;
 const world=q=>{const w=seen(q);document.documentElement.classList.toggle('older',older());const s=document.documentElement.style,W=WORLDS[w];s.setProperty('--sky',W.sky);s.setProperty('--mid',W.mid);s.setProperty('--deep',W.deep);s.setProperty('--dark',W.ink)};
 const show=h=>{$('app').innerHTML=h;ring();SC.wake()};
