@@ -365,7 +365,7 @@ button.tm{font:inherit;font-weight:700;min-height:0;box-shadow:none;border-radiu
 
 .lk2{position:absolute;z-index:3;left:12px;top:72px;display:flex;padding:3px;border:0;border-radius:99px;background:rgb(255 255 255/.92);box-shadow:0 3px 0 rgb(0 0 0/.18);min-height:44px}.lk2 i{font:700 15px/38px Andika,sans-serif;padding:0 11px;border-radius:99px;color:var(--ink)}.lk2 i.on{background:var(--good);color:#fff}
 /* the words learnt card on the first screen opens My words */
-.home .wl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;color:var(--dark);border-radius:22px;font-weight:400}.wl small{display:flex;align-items:center;gap:7px;font-weight:700;font-size:clamp(15px,4.2vw,18px);color:#0b5f8f;white-space:nowrap}.wl svg{height:.85em}.wl .meter{grid-column:1/-1;display:block}
+.home .wl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;color:var(--dark);border-radius:22px;font-weight:400}.wl small{display:flex;align-items:center;gap:7px;font-weight:700;font-size:clamp(15px,4.2vw,18px);color:#0b5f8f;white-space:nowrap}.wl svg{height:.85em}.wl .meter{grid-column:1/-1;display:flex}
 /* a standing monster is one of five in a file */
 .mon.st{position:relative;overflow:hidden}.mon.st img{position:absolute;left:0;top:0;width:100%!important;height:500%!important;max-height:none!important;max-width:none!important;margin:0!important;object-fit:fill;display:block}.grid .mon{width:120px;margin:0 auto 6px}
 .two .mon.st{width:88px;flex:none}@media(max-width:520px){.two .mon.st{width:62px}}.gm .shot>.mon.st{width:118px;margin:auto auto 0}
