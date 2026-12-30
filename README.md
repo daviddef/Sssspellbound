@@ -11,7 +11,7 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 | `tools/sync/` | The online store for it (a Cloudflare Worker and D1), with `deploy.py` |
 | `slither.js` | The snake game: Sssid follows the finger and swallows the letters in order |
 | `toot.js` | Sssid's Fart Back: bonk the monkeys that hold the letters, from Monkey Madness |
-| `line.js` | Sssid's One Line: draw one line through the letters without crossing it, from TraceLine! |
+| `line.js` | Sssid's One Line: draw one thin line freely on an open board through the letters, without crossing it, from TraceLine! |
 | `games.js` | Potion, sneeze scramble (drag the letters into order), crossword and the from-memory duel |
 | `screens.js` | Home, map, stories, results, the egg and babies, rewards, and the word tracker, the teacher's words, practice sheet and report for grown-ups |
 | `why.js` | What went wrong in a try, in one line, the page that shows it, and Feed the monsters |
