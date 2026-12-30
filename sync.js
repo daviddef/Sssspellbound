@@ -63,7 +63,7 @@ let working=false;
 const work=f=>async(...a)=>{if(working)return;working=true;tellM('One moment…');try{await f(...a)}catch{tellM(LATE)}finally{working=false}};
 /* start a new record from this device */
 const begin=work(async()=>{const code=newCode(),k=await keysOf(code),inv=(INV||$('mi')?.value||'').trim();if(!inv)return tellM('Type the setup code first.');M={code,dev:newDev(),rev:0};let r;
- try{players().forEach(p=>{delete peek(p.id).cn});const t=record0();r=await ask('/new',null,'POST',{invite:inv,id:k.id,token:k.token,body:await lockUp(t,k)});if(r.s===200){M.rev=r.rev;M.h=await stamp(t);M.t=Date.now()}}finally{if(r?.s!==200)M=null}
+ try{players().forEach(p=>{delete peek(p.id).cn});const t=record0();r=await ask('/new',null,'POST',{invite:inv,id:k.id,token:k.token,body:await lockUp(t,k)});if(r.s===200){M.rev=r.rev;M.h=await stamp(t);M.t=Date.now()}}finally{if(r?.s!==200){M=null;players().forEach(p=>{delete peek(p.id).cn;write(slot(p.id),peek(p.id))})}}
  if(!M)return tellM(r.s===403?'That setup code is not right.':r.s===409?'Matching is already on. Use the family code from your other device.':LATE);
  players().forEach(p=>write(slot(p.id),peek(p.id)));keepM();go('match','new')});
 const newDev=()=>'d'+hex(crypto.getRandomValues(new Uint8Array(4)));
