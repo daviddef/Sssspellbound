@@ -19,7 +19,7 @@ const wonFits=()=>{const l=Object.entries(FITS.out).filter(([k,v])=>v[2]&&!S.own
 function perfect(ok,five){if(!ok)return{};S.perf=(S.perf||0)+1;if(five)S.five=(S.five||0)+1;return{ok:1,tro:Object.keys(TROPHY).filter(k=>cups(TROPHY[k])===TROPHY[k].need&&(five||!TROPHY[k].five))}}
 
 /* the hint for a box that holds a piece of a word: a whole team, or vowels such as ai */
-const unitBox=(x,a,n)=>{const t=x.t.find(t=>t.i===a&&t.n===n);return t?` tl ta tz t-${t.c}`:/^[aeiou]+$/i.test(x.w.slice(a,a+n))?' vb':''},partBox=(x,P,j)=>unitBox(x,P.slice(0,j).reduce((t,c)=>t+c.t.length,0),P[j].t.length);
+const unitBox=(x,a,n)=>{const t=x.t.find(t=>t.i===a&&t.n===n);return t?` tl ta tz t-${t.c}`:vowelAt(x.w,a,n)?' vb':''},partBox=(x,P,j)=>unitBox(x,P.slice(0,j).reduce((t,c)=>t+c.t.length,0),P[j].t.length);
 
 /* ---------- Potion: build the word from sound chunks ---------- */
 const potSvg=(f,c)=>`<div class="cauldron"><img src="img/c0.webp" alt=""><svg viewBox="0 0 480 480" aria-hidden="true"><defs><radialGradient id="brew"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="${c}" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient><radialGradient id="bub" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></radialGradient></defs><ellipse cx="240" cy="141" rx="129" ry="24" fill="${c}"/><ellipse cx="240" cy="141" rx="129" ry="24" fill="url(#brew)"/>${[[170,136,20],[300,132,24],[236,120,17],[200,96,12],[284,84,14]].slice(0,1+f*4|0).map(([x,y,r],i)=>`<circle class="bubble" style="animation-delay:${-i*.37}s" cx="${x}" cy="${y}" r="${r}" fill="url(#bub)"/>`).join('')}</svg></div>`;
