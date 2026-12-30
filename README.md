@@ -26,6 +26,7 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 | `outfits.js` | The ten whole outfits: clothes, 3D pieces, how each one moves while he waits, and its own big move. Names, prices and the word families that win three of them are in `FITS.out`, `OUTACT` and `FAMILY` in `art.js` |
 | `scene.js` | The living places: moving water, trees and sky, day turning to night, and the animals that cross. `LIVE` says who lives where |
 | `art.js` | The monster and place pictures, small flat drawings, and the babies' names, tricks and colours |
+| `toon.js`, `toon.css` | The cartoon look, on unless a child picks Real: the drawn places, their day, evening and night colours, the buttons and icons. `tools/toonify.py` makes the cartoon copies of the rendered pictures |
 | `img/` | Pictures of the 115 monsters (`m`), their blinking and shouting faces five to a file (`x`), eight places (`w` wide, `p` tall), each by day, at sunset (`e`), at night (`n`) and with a mask of what moves (`k`), snake boards (`b`), rocks (`r`), animals (`a`, eight steps side by side) and the cauldron (`c0`). An `x` after a monster's number is its blink and surprise faces side by side. Made by `tools/` |
 | `voice/`, `voice.js` | Recordings, and where each clip starts. Made by `tools/` |
 | `tools/voice.py`, `tools/sfx.py` | Make the recordings and sound effects. Run them again after changing words or stories |
