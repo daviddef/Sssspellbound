@@ -24,7 +24,7 @@ V.sayit=(k,solo)=>{const D=TALK[k],rec=n=>hasSnd(n),W2=w=>WORDS.find(x=>x.w===w)
  const play=async()=>{again=play;const s=st(),i=item();if(s===0)return speak('x',[wc(want)]);
   if(s===1){if(rec(k)&&await speak('sounds',[sndClip(k)]))glow(lit(),VOICE.snd[k][1]);else glow(lit());return}
   if(s===2){const j=i[2];$('tk').querySelector('.jn')?.getAnimations?.({subtree:true}).forEach(a=>{a.cancel();a.play()});if(rec(j))await speak('sounds',[sndClip(j)]);return}
-  if(s===3){glow(lit(),1.2);return hear(W2(i),1)}const c=VOICE.lines?.l[k];if(!c||!await speak('lines',[c]))say(D.line.replace(/[[\]]/g,''),.85)};
+  if(s===3){glow(lit(),1.2);return hear(W2(i),1)}const c=VOICE.lines?.l[k];if(!c||!await speak('lines',[c]))say(D.line.replace(/[[\]]/g,''),.80)};
  const first=t=>solo?'':`<p class="ask">Grown-up, say it first: <b>${t}</b></p>`;
  const talkB=()=>{$('tb').innerHTML=!solo?'<button class="huge" data-do="no">Nearly</button><button class="go huge" data-do="yes">Got it</button>':said?'<button class="huge" data-do="no">Try again</button><button class="go huge" data-do="yes">Same</button>':'<button class="go huge" data-do="said">I said it</button>'};
  const draw=()=>{busy=false;said=false;head();const s=st(),i=item(),h=t=>`<h2>${t}</h2>`;document.querySelector('.talk').dataset.s=s;

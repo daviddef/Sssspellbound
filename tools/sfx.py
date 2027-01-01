@@ -41,8 +41,9 @@ def hiss():t=T(1.1);return band(R.standard_normal(len(t)),3000,8200)*np.sin(np.p
 def buzz():t=T(2.0);f=165+22*np.sin(2*np.pi*1.4*t)+9*np.sin(2*np.pi*5.3*t);ph=np.cumsum(f)/SR;return low(2*(ph%1)-1,2600)*np.sin(np.pi*t/2.0)**.6*(.55+.45*np.sin(2*np.pi*.67*t+1))
 def gulp():t=T(.3);return np.sin(2*np.pi*np.cumsum(np.interp(t,[0,.09,.16,.3],[420,150,190,520]))/SR)*np.exp(-t*8)*np.minimum(1,t/.008)
 def thud():t=T(.35);return np.sin(2*np.pi*np.cumsum(95*np.exp(-t*9)+42)/SR)*np.exp(-t*12)+.35*low(R.standard_normal(len(t)),420)*np.exp(-t*26)
-def sid(s,speed=1.05,up=1.32,voice='bm_fable'):
-    a,_=v.K.create(s,voice=voice,speed=speed/up*1.12,lang='en-gb');return v.tidy(resample(a,int(len(a)/up)).astype(np.float32))
+def sid(s,speed=1.0,up=None,voice=None):
+    up=v.SID_UP if up is None else up;voice=v.SID if voice is None else voice
+    a,_=v.K.create(s,voice=voice,speed=speed/up*1.08,lang='en-gb');return v.tidy(resample(a,int(len(a)/up)).astype(np.float32))
 t=T(.09);tick=low(R.standard_normal(len(t)),2600)*np.exp(-t*170)*.8+np.sin(2*np.pi*720*t)*np.exp(-t*75)
 b=T(.3);t4=T(.55)
 S=dict(tick=norm(tick,.3),pop=norm(sweep([420,760],.08)*np.exp(-T(.08)*24),.3),pluck=norm(bar(523.25,.45),.42),
@@ -66,7 +67,7 @@ beep=norm(np.tanh(3*sweep([660,660],.14))*np.minimum(1,(.14-T(.14))/.03),.17),tw
 v.setup()
 for k,s in dict(excuse='Excuse me!',whoops='Whoopsie!',pardon='Pardon me!',notme="That wasn't me!",achoo='Ah, choo!',silly='Hee hee hee!').items():S['s_'+k]=sid(s)
 # what each snake in the marketplace says: words, voice, pitch
-OWN=dict(rattles=("Shake, shake, shake!",'bm_fable',1.25),splash=("Splish, splash!",'bf_isabella',1.3),dusty=("You can't see me!",'bm_lewis',1.12),coco=("Bow to the queen!",'bf_emma',1.0),
+OWN=dict(rattles=("Shake, shake, shake!",'bm_fable',1.18),splash=("Splish, splash!",'bf_isabella',1.3),dusty=("You can't see me!",'bm_lewis',1.12),coco=("Bow to the queen!",'bf_alice',.96),
 boo=("Boo! Did I scare you?",'bm_daniel',1.3),bolts=("Hello. I am a robot.",'bm_george',1.12),cosmo=("Up, up and away!",'bf_lily',1.25),blaze=("Oops! Hot breath!",'bm_lewis',.95))
 for k,(s,vo,up) in OWN.items():S['s_'+k]=sid(s,1.0,up,vo)
 x=[np.zeros(int(.2*SR))];idx={}

@@ -84,8 +84,8 @@ V.result=r=>{r.out??=wonFits();const L=LEVELS[r.i],d=r.g==='duel',c0=coins()-(S.
 /* a joke from Sssid after every third game */
 V.joke=()=>{const n=older()?20+(S.joke||0)%(JOKES.length-20):(S.joke||0)%32,[q,a]=JOKES[n],w=LEVELS[nowLevel()].world,C=VOICE.jokes?.j||[];S.jk=0;S.joke=(S.joke||0)+1;save();world(w);let told=false;
  show(bar('Joke break!')+`<div class="game spell scn joke">${place(w)}<div class="in"><p class="bub" id="jq">${esc(q)}</p><div class="host" id="host"></div><p class="bub ans" id="ja" role="status"></p><button class="go huge" id="jb" data-do="tell">Tell me!</button></div></div>`);SS.mount($('host'));
- const tellIt=()=>{if(told)return;told=true;$('ja').textContent=a;$('ja').classList.add('on');$('jb').outerHTML='<button class="go huge" id="play">Keep going</button>';speak('jokes',[C[n*2+1]]).then(ok=>{if(!ok)say(a,.95)});later(()=>SS.do(n%3===2||n===19?'burp':'laugh'),900+(C[n*2+1]?.[1]||1)*600)};
- act={tell:tellIt};keyFn=k=>{if(k==='Enter')told?playNext():tellIt()};SS.do('wave');speak('jokes',[C[n*2]]).then(ok=>{if(!ok)say(q,.95)});later(()=>SS.do('think'),1700);later(tellIt,(C[n*2]?.[1]||3)*1000+5200)};
+ const tellIt=()=>{if(told)return;told=true;$('ja').textContent=a;$('ja').classList.add('on');$('jb').outerHTML='<button class="go huge" id="play">Keep going</button>';speak('jokes',[C[n*2+1]]).then(ok=>{if(!ok)say(a,.88)});later(()=>SS.do(n%3===2||n===19?'burp':'laugh'),900+(C[n*2+1]?.[1]||1)*600)};
+ act={tell:tellIt};keyFn=k=>{if(k==='Enter')told?playNext():tellIt()};SS.do('wave');speak('jokes',[C[n*2]]).then(ok=>{if(!ok)say(q,.88)});later(()=>SS.do('think'),1700);later(tellIt,(C[n*2]?.[1]||3)*1000+5200)};
 /* tap the egg three times and the baby climbs out */
 V.hatch=()=>{if(S.egg<3)return go('nest');const i=S.hatch,B=baby(i);let n=0,done=false;world(LEVELS[nowLevel()].world);
  show(bar('')+`<div class="stage hat">${place(LEVELS[nowLevel()].world)}<div class="in"><h1 id="ht">Tap the egg!</h1><div class="host" id="host"></div><div id="hb" role="status"></div></div></div>`);

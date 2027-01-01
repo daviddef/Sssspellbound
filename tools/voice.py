@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Make the recorded voice in ../voice from ../words.js.
 
-Voice: Kokoro 82M (Apache 2.0), British voice bf_emma. Each word is checked by a speech recogniser, and is
-re-recorded another way until it is heard correctly. Needs: pip install kokoro-onnx soundfile sherpa-onnx, node,
-ffmpeg, and in $TTS: kokoro-v1.0.onnx, voices-v1.0.bin (kokoro-onnx releases on GitHub) and
-asr/sherpa-onnx-whisper-small.en (sherpa-onnx releases on GitHub).
+Voice: Kokoro 82M (Apache 2.0), British teaching voice bf_emma. Sssid's jokes and write-it-down
+sentences use bm_fable, kept lower than the teaching voice. Each word is checked by a speech
+recogniser, and is re-recorded another way until it is heard correctly. Needs: pip install
+kokoro-onnx soundfile sherpa-onnx scipy, node, ffmpeg, and in $TTS: kokoro-v1.0.onnx,
+voices-v1.0.bin (kokoro-onnx releases on GitHub) and asr/sherpa-onnx-whisper-small.en
+(sherpa-onnx releases on GitHub).
 
   voice.py make LEVEL_ID...   record sentences and stories for the given levels (or "extra" for the cheers)
   voice.py words LEVEL_ID...  record the single words
@@ -12,7 +14,7 @@ asr/sherpa-onnx-whisper-small.en (sherpa-onnx releases on GitHub).
 """
 import json,os,re,subprocess,sys,numpy as np
 from difflib import SequenceMatcher
-HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(HERE);TTS=os.environ.get('TTS','/tmp/tts');OUT=os.path.join(ROOT,'voice');SR=24000;VOICE='bf_emma'
+HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(HERE);TTS=os.environ.get('TTS','/tmp/tts');OUT=os.path.join(ROOT,'voice');SR=24000;VOICE='bf_emma';SID='bm_fable';SID_UP=1.0
 # Sssid's jokes: the question, then the answer. The game shows the words from JOKES in words.js.
 CHEERS=["Yes!","Brilliant!","You got it!","Woohoo!","Super spelling!","Nailed it!","Nearly!","So close!","Have another go!","Oopsie!","We'll come back to that one.","Golden word!"]
 # Lines that a reading voice gets wrong as written. {x} is a sound, in phonetic letters.
@@ -54,7 +56,7 @@ SAY={'z0/0':"In walked and jumped, E D sounds like a T. But you still write E D!
 '15/1':"Then E S pushes in behind it. Y is not last any more, and it is not happy!",'15/2':"So Y puts on a disguise and turns into I: baby, babies. Cry, cried. Happy, happier.",'15/3':"Y says bye and changes to I!",
 '16/1':"It makes A say {ˈɒ}! We write want, but we say {wˈɒnt}. Wash, watch, swan.",'16/2':"It makes O R say {ˈɜː}! Word, work, world, worm.",'16/3':"W is a bossy bird: A says {ˈɒ}, and O R says {ˈɜː}, like in word!",
 '17/2':"The second too has too many O's. It means as well, or too much. Two, the number, has a silent W.",'18/1':"Pop! The O gets squashed out. Now there is a gap.",'19/1':"A friend is with you to the end. See the word end, in friend?",'19/2':"Laugh is a wild one. Use the first letters: Laugh And You Get Happy!",
-'n0/0':"The word I is always tall. It stands up straight because it is so proud.",'n0/1':"In is, the letter S puts on a bee suit. It buzzes like this: {zːː}!",'n0/2':"In of, the letter F purrs like a V: {vːː}. Sneaky little F!",'n0/3':"Is and his and as and has, all of them buzz with a Z like jazz!",
+'n0/0':"The word I is always tall. It stands up straight because it is so proud.",'n0/1':"In the word is, the letter S puts on a bee suit. It buzzes like this: {zːː}!",'n0/2':"In the word of, the letter F sounds like a V: {vːː}. Sneaky little F!",'n0/3':"Is and his and as and has, all of them buzz with a Z like jazz!",
 'n1/2':"In my, the letter Y dresses up and pretends to be I.",'n1/3':"He, she, we and me, last in line and shouting E!",
 'n2/0':"C and K are best mates. They make the same sound, so they share it.",'n2/3':"Quick, quick, C and K stick! Back and sock and duck and kick!",
 'n4/0':"Two E's sit side by side and squeal together: bee, see, tree!",'n4/1':"In each and please, the E squeals and the A stays quiet.",'n4/2':"In these, the last E is magic. It sleeps while the first E shouts.",'n4/3':"Three bees in a tree, and every one of them says E!",
@@ -97,7 +99,7 @@ LINES={k:re.sub(r'[\[\]]','',t) for k,t in json.loads(subprocess.check_output(['
 WHYS=json.loads(subprocess.check_output(['node','-e',"const s=require('fs').readFileSync('why.js','utf8');eval('var L='+/const LINES_WHY=(\\{[^}]*\\})/.exec(s)[1]);console.log(JSON.stringify(L).replace(/\u2019/g,String.fromCharCode(39)))"],cwd=ROOT))
 CASES=json.loads(subprocess.check_output(['node','-e',"const s=require('fs').readFileSync('sleuth.js','utf8'),a=s.indexOf('const CASES='),b=s.indexOf('/* parts that go in front');eval(s.slice(a,b).replace('const CASES','var CASES'));console.log(JSON.stringify(CASES))"],cwd=ROOT))
 # Jokes that need other letters to be said well
-JSAY={"Hissss-tory!":"{hˈɪsːː}, tory!","A pie-thon!":"A {pˈaɪθɒn}!","A boa constructor!":"A {bˈəʊə}, constructor!","A fsh!":"A {fʃːː}!","The word wrong!":"The word, wrong!","A dino-snore!":"A dino snore!","An impasta!":"An {ɪmpˈɑːstə}!"}
+JSAY={"Hissss-tory!":"Hiss history!","A pie-thon!":"A python!","A boa constructor!":"A boa constructor!","A fsh!":"Fsh!","The word wrong!":"The word wrong!","A dino-snore!":"A dino snore!","An impasta!":"An impasta!","Igloos it together!":"Igloos it together!","Neptunes!":"Nep tunes!"}
 LV=json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(LEVELS.map(l=>({id:l.id,w:l.w.map(x=>[x.w,x.s]),b:[...l.beats.map(b=>b[1]),l.chant]}))))')"],cwd=ROOT))
 # The sentences of Write it down
 SILLY=re.search(r'const SILLY=`([^`]*)`',open(f'{ROOT}/write.js').read()).group(1).split('\n')
@@ -106,17 +108,36 @@ def setup():
     from kokoro_onnx import Kokoro;import sherpa_onnx as so
     K=Kokoro(f'{TTS}/kokoro-v1.0.onnx',f'{TTS}/voices-v1.0.bin');d=f'{TTS}/asr/sherpa-onnx-whisper-small.en/small.en-'
     ASR=so.OfflineRecognizer.from_whisper(encoder=d+'encoder.int8.onnx',decoder=d+'decoder.int8.onnx',tokens=d+'tokens.txt',num_threads=1)
-READ={'Mr':'Mister','Mrs':'Missus','meow':'miaow'}  # how to say words that the voice would spell out
-LONE={'live':'liv','read':'reed','use':'yooze','tear':'tare','aunt':'arnt'}  # on their own, these would be said the other way
-read=lambda t:re.sub(r'\b(Mr|Mrs|meow)\b',lambda m:READ[m[0]],t)
+READ={'Mr':'Mister','Mrs':'Missus','meow':'miaow','miaow':'miaow'}  # how to say words that the voice would spell out
+# British BATH and START vowels: the en-gb phonemiser still gives some of these a short American A.
+BRIT={'class':'clahss','grass':'grahss','after':'ahfter','fast':'fahst','last':'lahst','ask':'ahsk','asked':'ahsked',
+ 'laugh':'larf','laughter':'lahfter','dance':'dahnce','danced':'dahnced','aunt':'arnt','answer':'ahnswer','castle':'cahstle',
+ 'forecast':'forcahst','passed':'pahst','past':'pahst','plant':'plahnt','path':'pahth','bath':'bahth','example':'exahmple',
+ 'giraffe':'jirahf','moustache':'mustaash'}
+LONE={'live':'liv','read':'reed','use':'yooze','tear':'tair,','aunt':'arnt','meow':'miaow','gnaw':'naw'}  # on their own, these would be said the other way
+def read(t):
+    t=re.sub(r'\b(Mr|Mrs|meow|miaow)\b',lambda m:READ[m[0]],t)
+    t=re.sub(r'\b('+'|'.join(sorted(BRIT,key=len,reverse=True))+r')\b',lambda m:BRIT[m[0].lower()],t,flags=re.I)
+    t=re.sub(r'\bUse\b','Yooz',t);t=re.sub(r'\buse\b','yooz',t)
+    t=re.sub(r'\bI read\b','I red',t);t=re.sub(r'\bteacher read\b','teacher red',t,flags=re.I)
+    return t
 beats=lambda w:len(re.findall('[aɪʊəɛɒʌɜɑɔæiueɐoᵊ]+',ph(w))) if w else 0
 def ph(t):return K.tokenizer.phonemize(t,'en-gb')
-def talk(t,speed):
+def lift(a,up):
+    if abs(up-1)<1e-3:return a.astype(np.float32)
+    from scipy.signal import resample
+    return resample(a,max(1,int(len(a)/up))).astype(np.float32)
+def talk(t,speed,voice=VOICE,up=1):
+    t=read(t)
     t=re.sub(r'(?<![\w-])[a-z](?:-[a-z])+(?![\w-])',lambda m:m[0].upper().replace('-',' '),t)  # t-i-o-n is spelt out: T I O N
-    if '{' in t:t=' '.join(p[1:-1] if p[0]=='{' else ph(p) if re.search(r'\w',p) else p.strip() for p in re.split(r'(\{[^}]+\})',t) if p.strip());t=re.sub(r'\s+([,.!?:;])',r'\1',t);a,_=K.create(t,voice=VOICE,speed=speed,is_phonemes=True)
-    else:a,_=K.create(t,voice=VOICE,speed=speed,lang='en-gb')
+    if '{' in t:t=' '.join(p[1:-1] if p[0]=='{' else ph(p) if re.search(r'\w',p) else p.strip() for p in re.split(r'(\{[^}]+\})',t) if p.strip());t=re.sub(r'\s+([,.!?:;])',r'\1',t);a,_=K.create(t,voice=voice,speed=speed,is_phonemes=True)
+    else:a,_=K.create(t,voice=voice,speed=speed,lang='en-gb')
     w='' if t.rstrip(' .!?"').endswith('}') else re.findall(r"[\w']+",t)[-1]
-    return tidy(finish(a,w,.2) if beats(w)==1 and w[-1:] in 'bdgkpt' else a)  # elsewhere the dip could be the middle of a word, or the gap before it
+    a=finish(a,w,.2) if w and beats(w)==1 and w[-1:] in 'bdgkpt' else a  # elsewhere the dip could be the middle of a word, or the gap before it
+    return tidy(lift(a,up))
+def sssid(t,speed):
+    """Sssid's own speaking voice. Pitch stays at SID_UP so he sits below the teaching voice."""
+    return talk(JSAY.get(t,t),speed,SID,SID_UP)
 def tidy(a):
     e=np.convolve(np.abs(a),np.ones(240)/240,'same');k=np.where(e>.006)[0]
     if not len(k):return a
@@ -125,7 +146,7 @@ def tidy(a):
 def listen(a):
     s=ASR.create_stream();s.accept_waveform(SR,np.concatenate([np.zeros(6000),a,np.zeros(9000)]).astype(np.float32));ASR.decode_stream(s);return s.result.text.strip()
 flat=lambda t:re.sub(r"[^a-z ]",'',t.lower().replace('-',' ')).strip()
-ALIAS={**LONE,'mr':'mister','mrs':'missus','a clock':'oclock','meow':'miaow'}  # other ways the recogniser writes a right answer
+ALIAS={**LONE,**{v:k for k,v in BRIT.items()},'mr':'mister','mrs':'missus','a clock':'oclock','meow':'miaow','yooz':'use','yooze':'use','tair':'tear'}  # other ways the recogniser writes a right answer
 def same(a,b):
     a='three' if a.strip(' .')=='3' else flat(a);a,b=ALIAS.get(a,a),flat(b);z=lambda t:re.sub(r'[ˈˌː ]','',ph(t));return a==b or z(a)==z(b)
 close=lambda a,b:SequenceMatcher(None,flat(a),b).ratio()
@@ -149,7 +170,8 @@ ENDS={}
 def alone(w,lead,speed):
     """One word on its own. Asked for a single word, this voice adds a stray "uh" in front, so let it say a short
     lead-in as well and cut the word off at the quietest moment between the two."""
-    a,_=K.create(f'{lead} {w}.',voice=VOICE,speed=speed,lang='en-gb');e=np.convolve(np.abs(a),np.ones(480)/480,'same');end=np.where(e>.006)[0][-1]
+    said=w
+    a,_=K.create(f'{lead} {said}.',voice=VOICE,speed=speed,lang='en-gb');e=np.convolve(np.abs(a),np.ones(480)/480,'same');end=np.where(e>.006)[0][-1]
     if (lead,speed) not in ENDS:b,_=K.create(lead,voice=VOICE,speed=speed,lang='en-gb');ENDS[lead,speed]=np.where(np.convolve(np.abs(b),np.ones(480)/480,'same')>.006)[0][-1]
     n=ENDS[lead,speed]
     lo,hi=int(max(n-.4*SR,0)),int(min(n+.3*SR,end-.22*SR));z=np.where(e[lo:hi]<.01)[0];k=int(z[0]) if len(z) else int(np.argmin(e[lo:hi]));cut=lo+k+int(np.argmin(e[lo+k:min(hi,lo+k+1400)]));return tidy(finish(a[cut:],w)),float(e[cut])
@@ -159,7 +181,7 @@ def tries(w):
     for lead,sp in(('Here is the next one...',.85),('Here is the next one:',.85),('Say it now...',.85),('Here is the next one...',.75),('Try this one!',.8),('Here we go...',.8),('Your word is...',.9),('Listen for this one...',.8)):
         v=LONE.get(w,read(w));a0,q=alone(v,lead,sp);ok=False
         for cut in(0,.08,.12,.16)+((.2,.24) if v[-1:]=='x' else ()):  # a long soft ending can sound like an extra syllable
-            a=a0[:len(a0)-int(cut*SR)].copy();a[-700:]*=np.linspace(1,0,700);h=listen(a);ok=same(h,v);got.append((not ok,-close(h,v),q,a,h))
+            a=a0[:len(a0)-int(cut*SR)].copy();a[-700:]*=np.linspace(1,0,700);h=listen(a);ok=same(h,w) or same(h,v);got.append((not ok,-close(h,w),q,a,h))
             if ok or len(a)<.4*SR:break
         if ok and q<.02:break
     got.sort(key=lambda g:g[:3]);return got
@@ -181,50 +203,50 @@ def make(ids):
         if i=='jokes':
             idx['j']=[]
             for q,a in LV_JOKES:
-                for t in (q,a):b=talk(JSAY.get(t,t),.95);idx['j'].append(put(b));bad.append([t,listen(b)])
+                for t in (q,a):b=sssid(t,.84);idx['j'].append(put(b));bad.append([t,listen(b)])
         elif i=='lines':
             idx['l']={}
-            for k,t in LINES.items():b=talk(t,.85);idx['l'][k]=put(b);bad.append([t,listen(b)])
+            for k,t in LINES.items():b=talk(t,.80);idx['l'][k]=put(b);bad.append([t,listen(b)])
         elif i=='silly':
             idx['s']=[]
             for t in SILLY:
-                b=talk(t,.84);h=listen(b)
-                for sp in (.8,.88,.92,.76):
+                b=sssid(t,.80);h=listen(b)
+                for sp in (.76,.84,.88,.72):
                     if same(h,t):break
-                    b2=talk(t,sp);h2=listen(b2)
+                    b2=sssid(t,sp);h2=listen(b2)
                     if same(h2,t):b,h=b2,h2
                 idx['s'].append(put(b))
                 if not same(h,t):bad.append([t,h])
         elif i=='why':
             idx['l']={}
-            for k,t in WHYS.items():b=talk(t,.92);idx['l'][k]=put(b);bad.append([t,listen(b)])
+            for k,t in WHYS.items():b=talk(t,.86);idx['l'][k]=put(b);bad.append([t,listen(b)])
         elif re.match('case\\d',i):  # Word detective: a clue and then its word, for a quarter of the cases
             for n,c in enumerate(CASES):
                 if n%4!=int(i[4]):continue
                 idx[c['r']]={}
                 for o in c['w']:
-                    b=talk(o['clue'],.95);bad.append([o['clue'],listen(b)]);got=tries(o['w'])
+                    b=talk(o['clue'],.86);bad.append([o['clue'],listen(b)]);got=tries(o['w'])
                     idx[c['r']][o['w']]=[put(b),put(got[0][3])]
                     if got[0][0]:bad.append(['WORD '+o['w'],[g[4] for g in got]])
-        elif i=='extra':idx['c']=[put(talk(t,1.0)) for t in CHEERS]
+        elif i=='extra':idx['c']=[put(talk(t,.92)) for t in CHEERS]
         else:
             l=next(l for l in LV if l['id']==i);idx['w']={}
             for w,s in l['w']:
-                full=read(s.replace('___','arnt' if w=='aunt' else w));b=talk(full,.9);h=listen(b)
-                if not same(h,full):
-                    for sp,cut in((.82,0),(.9,1),(.82,1),(.96,0),(.96,1),(1.02,0),(.86,0),(.86,1)):  # cut: trim a stray hiss after the last word
+                full=read(s.replace('___',w));b=talk(full,.84);h=listen(b)
+                if not same(h,full) and not same(h,s.replace('___',w)):
+                    for sp,cut in((.78,0),(.84,1),(.78,1),(.90,0),(.90,1),(.94,0),(.80,0),(.80,1)):  # cut: trim a stray hiss after the last word
                         b2=talk(full,sp);b2=tidy(finish(b2,re.findall(r"[\w']+",full)[-1],.2)) if cut else b2;h2=listen(b2)
-                        if same(h2,full):b=b2;break
+                        if same(h2,full) or same(h2,s.replace('___',w)):b=b2;break
                     else:bad.append([full,h])
                 idx['w'][w]=put(b)
             idx['b']=[]
-            for j,t in enumerate(l['b']):a=talk(SAY.get(f'{i}/{j}',t),.95);idx['b'].append(put(a));bad.append([t,listen(a)])
+            for j,t in enumerate(l['b']):a=talk(SAY.get(f'{i}/{j}',t),.86);idx['b'].append(put(a));bad.append([t,listen(a)])
         write(i,clips);json.dump(idx,open(f'{TTS}/out/{i}.json','w'));json.dump(bad,open(f'{TTS}/out/{i}.bad','w'),ensure_ascii=False)
 def check(ws):
     """Try single words and print what the recogniser hears."""
     setup()
     for w in ws:
-        for lead,sp in(('Here is the next one...',.85),('Say it now...',.85)):a,q=alone(w,lead,sp);print(w,'=>',listen(a),round(len(a)/SR,2))
+        for lead,sp in(('Here is the next one...',.85),('Say it now...',.85)):a,q=alone(LONE.get(w,read(w)),lead,sp);print(w,'=>',listen(a),round(len(a)/SR,2))
 def index():
     d={}
     for i in [l['id'] for l in LV]+['extra','jokes','lines','why','silly','sfx']:
@@ -240,6 +262,6 @@ def index():
             for r,v in json.load(open(q)).items():d['cases'][r]={'f':f,**v}
     old=json.loads(open(f'{ROOT}/voice.js').read().split('const VOICE=',1)[1].strip().rstrip(';'))
     if 'snd' in old:d['snd']=old['snd']  # tools/sounds.py looks after these
-    open(f'{ROOT}/voice.js','w').write("/* Made by tools/voice.py. Where each clip starts and how long it is, in seconds.\n   w: word start and length in voice/LEVELw.mp3, sentence start and length in voice/LEVEL.mp3. b: story lines. c: cheers. j: jokes, question then answer. sfx: sound effects by name. */\nconst VOICE="+json.dumps(d,separators=(',',':'))+";\n")
+    open(f'{ROOT}/voice.js','w').write("/* Made by tools/voice.py. Where each clip starts and how long it is, in seconds.\n   w: word start and length in voice/LEVELw.mp3, sentence start and length in voice/LEVEL.mp3. b: story lines. c: cheers. j: jokes, question then answer, in Sssid's voice. s: write-it-down sentences, in Sssid's voice. sfx: sound effects by name. */\nconst VOICE="+json.dumps(d,separators=(',',':'))+";\n")
 if __name__=='__main__':
     os.makedirs(f'{TTS}/out',exist_ok=True);cmd,ids=sys.argv[1],sys.argv[2:];dict(check=lambda:check(ids),make=lambda:make(ids),words=lambda:words(ids),index=index)[cmd]()
