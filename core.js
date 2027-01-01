@@ -137,8 +137,8 @@ const lvl=i=>S.lv[LEVELS[i].id]||={},open=i=>!!S.lv[LEVELS[i].id]?.open;
    Levels from before that are left out. Levels before their own year begin with a quick check, so known words go fast. */
 const START=[1,1,2,3,3],from=(s=S)=>s.from||(s.skip1?2:1),skip=l=>l.g<from(),year=(s=S)=>s.yr||Math.max(2,from(s)),quick=l=>l.g===1||l.g<(S.yr||0);
 function setYear(id,y){const s=peek(id);s.yr=y;s.from=START[y-1];s.pu=Date.now();if(id===who.cur)save();else{s.u=Date.now();write(slot(id),s)}}
-/* the year whose word list the charts count. For an older child on quick checks that is their own year, not the one being checked */
-const aim=()=>{const L=LEVELS[nowLevel()];return quick(L)&&year()>2?year():L.g};
+/* the year whose word list Home and the charts count. On quick checks that is the child's own year, not the one being checked */
+const aim=()=>{const L=LEVELS[nowLevel()];return quick(L)&&year()>1?year():L.g};
 const waiting=()=>LEVELS.filter(l=>quick(l)&&!skip(l)&&!open(l.i)&&(lvl(l.i).chk||lvl(l.i).story)).map(l=>l.i);
 /* Levels added to the game after a child was already past that spot. They must not pull Play back: a quick check of three
    comes by once a day, and any from the child's own year come before the next year starts. */
@@ -369,7 +369,7 @@ const boxOf=(x,j)=>joined(x,j)||(vowelAt(x.w,j)?' vb':''),needsBox=(x,miss)=>mis
 const boxTip=()=>{if($('vo')?.textContent)return;if(S.bx)return;S.bx=1;save();const t='Joined boxes make one sound. Blue boxes are vowels.';note(t);setTimeout(()=>{if($('vo')?.textContent===t)note('')},6000)};
 const saysIt=s=>/^b(lows|uzz)/.test(s)?s:`says <b>${s}</b>`;
 /* the recording a letter team uses (qu shares its colour with wh, but not its sound), and a tile that plays it */
-const sndOf=t=>t.say==='kw'?'kw':t.c,tile=(t,k=t.k)=>`<button class="tm t-${t.c} s-${sndOf(t)}" aria-label="Hear the sound of ${t.k}">${k}</button>`;
+const sndOf=t=>t.say==='kw'?'kw':t.c,tile=(t,k=t.k)=>`<button class="tm t-${t.c} s-${sndOf(t)}" aria-label="${hasSnd(sndOf(t))?`Hear the sound of ${t.k}`:`${t.k}, ${t.say}`}">${k}</button>`;
 const teamSays=x=>x.t.length?`<span class="ts">${x.t.slice(0,2).map(t=>`${tile(t)} ${saysIt(t.say)}`).join(' &nbsp; ')}</span>`:'';
 const gapText=x=>x.own?'Your own word':esc(x.s).replace('___','<b aria-label="gap">_____</b>');
 const sentBox=x=>`<p class="sent" id="sent">${gapText(x)}</p>`;
