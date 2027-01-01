@@ -36,7 +36,7 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 | `fonts/` | Andika and Grandstander (Open Font License), Latin letters only |
 | `three.min.js` | three.js r128, MIT licence |
 
-The recorded voice is made with Kokoro 82M (Apache 2.0), British voice `bf_emma`. To use a person's voice instead, replace the files in `voice/` and the times in `voice.js`.
+The recorded teaching voice is made with Kokoro 82M (Apache 2.0), British voice `bf_emma`. Sssid's jokes, write-it-down sentences and short reactions use British `bm_fable`, kept lower than the teaching voice. Queen Coco says her marketplace line in `bf_alice`. To use a person's voice instead, replace the files in `voice/` and the times in `voice.js`.
 
 The pictures are rendered ahead of time, so a phone only has to show them. To make them again, install `bpy==5.3.1` and Pillow with Python 3.13, then run (about an hour and a half on four cores):
 
