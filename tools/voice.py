@@ -11,10 +11,11 @@ voices-v1.0.bin (kokoro-onnx releases on GitHub) and asr/sherpa-onnx-whisper-sma
   voice.py make LEVEL_ID...   record sentences and stories for the given levels (or "extra" for the cheers)
   voice.py words LEVEL_ID...  record the single words
   voice.py index              write ../voice.js from what has been recorded
+  TEACH=bf_isabella VOICE_OUT=voice/alt voice.py ...   the other teaching voice, without changing the default
 """
 import json,os,re,subprocess,sys,numpy as np
 from difflib import SequenceMatcher
-HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(HERE);TTS=os.environ.get('TTS','/tmp/tts');OUT=os.path.join(ROOT,'voice');SR=24000;VOICE='bf_emma';SID='bm_fable';SID_UP=1.0
+HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(HERE);TTS=os.environ.get('TTS','/tmp/tts');VOICE=os.environ.get('TEACH','bf_emma');ALT=VOICE!='bf_emma';OUT=os.path.join(ROOT,os.environ.get('VOICE_OUT','voice/alt' if ALT else 'voice'));WORK=os.path.join(TTS,'out-alt' if ALT else 'out');SR=24000;SID='bm_fable';SID_UP=1.0
 # Sssid's jokes: the question, then the answer. The game shows the words from JOKES in words.js.
 CHEERS=["Yes!","Brilliant!","You got it!","Woohoo!","Super spelling!","Nailed it!","Nearly!","So close!","Have another go!","Oopsie!","We'll come back to that one.","Golden word!"]
 # Lines that a reading voice gets wrong as written. {x} is a sound, in phonetic letters.
@@ -187,17 +188,17 @@ def tries(w):
     got.sort(key=lambda g:g[:3]);return got
 def words(ids):
     """The words of each level, in voice/LEVELw.mp3."""
-    setup();os.makedirs(OUT,exist_ok=True)
+    setup();os.makedirs(OUT,exist_ok=True);os.makedirs(WORK,exist_ok=True)
     for i in ids:
         clips=[];put=putter(clips);idx={};bad=[]
         for w,_ in next(l for l in LV if l['id']==i)['w']:
             got=tries(w)
             idx[w]=put(got[0][3])
             if got[0][0]:bad.append([w,[g[4] for g in got]])
-        write(i+'w',clips);json.dump(idx,open(f'{TTS}/out/{i}w.json','w'));json.dump(bad,open(f'{TTS}/out/{i}w.bad','w'),ensure_ascii=False)
+        write(i+'w',clips);json.dump(idx,open(f'{WORK}/{i}w.json','w'));json.dump(bad,open(f'{WORK}/{i}w.bad','w'),ensure_ascii=False)
 def make(ids):
     """The sentences and story lines of each level, in voice/LEVEL.mp3."""
-    setup();os.makedirs(OUT,exist_ok=True)
+    setup();os.makedirs(OUT,exist_ok=True);os.makedirs(WORK,exist_ok=True)
     for i in ids:
         clips=[];put=putter(clips);idx={};bad=[]
         if i=='jokes':
@@ -241,7 +242,7 @@ def make(ids):
                 idx['w'][w]=put(b)
             idx['b']=[]
             for j,t in enumerate(l['b']):a=talk(SAY.get(f'{i}/{j}',t),.86);idx['b'].append(put(a));bad.append([t,listen(a)])
-        write(i,clips);json.dump(idx,open(f'{TTS}/out/{i}.json','w'));json.dump(bad,open(f'{TTS}/out/{i}.bad','w'),ensure_ascii=False)
+        write(i,clips);json.dump(idx,open(f'{WORK}/{i}.json','w'));json.dump(bad,open(f'{WORK}/{i}.bad','w'),ensure_ascii=False)
 def check(ws):
     """Try single words and print what the recogniser hears."""
     setup()
@@ -249,19 +250,22 @@ def check(ws):
         for lead,sp in(('Here is the next one...',.85),('Say it now...',.85)):a,q=alone(LONE.get(w,read(w)),lead,sp);print(w,'=>',listen(a),round(len(a)/SR,2))
 def index():
     d={}
-    for i in [l['id'] for l in LV]+['extra','jokes','lines','why','silly','sfx']:
-        if not os.path.exists(f'{TTS}/out/{i}.json'):print('missing',i);continue
-        d[i]=json.load(open(f'{TTS}/out/{i}.json'));p=f'{TTS}/out/{i}w.json'
+    for i in [l['id'] for l in LV]+(['extra','lines','why'] if ALT else ['extra','jokes','lines','why','silly','sfx']):
+        if not os.path.exists(f'{WORK}/{i}.json'):print('missing',i);continue
+        d[i]=json.load(open(f'{WORK}/{i}.json'));p=f'{WORK}/{i}w.json'
         if 'w' in d[i]:
             one=json.load(open(p)) if os.path.exists(p) else print('missing words',i) or {}
             d[i]['w']={w:one.get(w,[])+c[-2:] for w,c in d[i]['w'].items()}
     d['cases']={}
     for f in range(4):
-        q=f'{TTS}/out/case{f}.json'
+        q=f'{WORK}/case{f}.json'
         if os.path.exists(q):
             for r,v in json.load(open(q)).items():d['cases'][r]={'f':f,**v}
+    if ALT:
+        open(f'{ROOT}/voice-alt.js','w').write("/* Made by tools/voice.py. Alternate teaching voice bf_isabella. Same layout as voice.js, for the teaching clips only. */\nconst VOICE_ALT="+json.dumps(d,separators=(',',':'))+";\n")
+        return
     old=json.loads(open(f'{ROOT}/voice.js').read().split('const VOICE=',1)[1].strip().rstrip(';'))
     if 'snd' in old:d['snd']=old['snd']  # tools/sounds.py looks after these
     open(f'{ROOT}/voice.js','w').write("/* Made by tools/voice.py. Where each clip starts and how long it is, in seconds.\n   w: word start and length in voice/LEVELw.mp3, sentence start and length in voice/LEVEL.mp3. b: story lines. c: cheers. j: jokes, question then answer, in Sssid's voice. s: write-it-down sentences, in Sssid's voice. sfx: sound effects by name. */\nconst VOICE="+json.dumps(d,separators=(',',':'))+";\n")
 if __name__=='__main__':
-    os.makedirs(f'{TTS}/out',exist_ok=True);cmd,ids=sys.argv[1],sys.argv[2:];dict(check=lambda:check(ids),make=lambda:make(ids),words=lambda:words(ids),index=index)[cmd]()
+    os.makedirs(WORK,exist_ok=True);os.makedirs(OUT,exist_ok=True);cmd,ids=sys.argv[1],sys.argv[2:];dict(check=lambda:check(ids),make=lambda:make(ids),words=lambda:words(ids),index=index)[cmd]()

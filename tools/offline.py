@@ -8,7 +8,11 @@ pairs = [(f, os.path.join(root, f)) for f in names]
 # Recordings and pictures are served from app storage. Hash the repository copies, which stay in git.
 for d in ('img', 'voice'):
     src = os.path.join(root, d)
-    pairs += [(f'__cursor/assets/{d}/{f}', os.path.join(src, f)) for f in os.listdir(src)]
+    for dirpath, _, files in os.walk(src):
+        rel = os.path.relpath(dirpath, src)
+        for f in files:
+            name = f if rel == '.' else f'{rel}/{f}'.replace('\\', '/')
+            pairs.append((f'__cursor/assets/{d}/{name}', os.path.join(dirpath, f)))
 files = {name: hashlib.sha256(open(path, 'rb').read()).hexdigest()[:8] for name, path in sorted(pairs)}
 path = os.path.join(root, 'sw.js'); old = open(path).read(); new = re.sub(r'const FILES=\{.*?\};', lambda m: 'const FILES=' + json.dumps(files, separators=(',', ':')) + ';', old, count=1)
 if '--check' in sys.argv: sys.exit(0 if new == old else 'sw.js is out of date: run python tools/offline.py')
