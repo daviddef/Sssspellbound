@@ -187,7 +187,7 @@ function daily(){own();const d=today(),D=S.dc;if(D&&D.d>=d)return D;if(D)S.dh=[.
 /* the words still to ask today */
 const fiveLeft=()=>{const D=daily();return D.done?[]:D.w.filter(w=>D.r[w]!=='y'&&!D.f[w])};
 /* a treat after each quick check: a different game each time, mostly with words the check did not ask */
-const other=(i,not)=>any(['snake','jumble','potion','cross','feed','case','slip','write','write','toot','line'].filter(g=>g!==not&&canPlay(g,i)));
+const other=(i,not)=>any(['snake','jumble','potion','cross','feed','case','slip','write','write','toot','line'].filter(g=>g!==not&&canPlay(g,i)&&!(year()===1&&g==='write')));
 /* the level a crossword is made from: the one the child is up to, or the nearest one before or after it that has enough words */
 const crossAt=()=>{const n=nowLevel(),l=LEVELS.map(l=>l.i).filter(i=>unlocked(i)&&canPlay('cross',i)).sort((a,b)=>Math.abs(a-n)-Math.abs(b-n));return l[0]??LEVELS.findIndex((_,i)=>canPlay('cross',i))};
 const treat=set=>{const i=any(set);return{g:other(i,S.last?.k),i}};
@@ -267,8 +267,12 @@ let TTS=null;if(window.claude?.use)window.claude.use('tts').then(t=>{TTS=t},()=>
 const synth=window.speechSynthesis,nice=v=>(/premium|natural|neural/i.test(v.name+v.voiceURI)?8:/enhanced/i.test(v.name+v.voiceURI)?6:0)+(/en.AU/i.test(v.lang)?3:/en.GB/i.test(v.lang)?2:0)-(/compact|eloquence|espeak/i.test(v.voiceURI)?4:0);
 async function say(t,rate=.85){const n=++sayN;quiet();if(TTS)try{await TTS.speak(t,{language:'en',rate});return true}catch(e){if(n!==sayN||e?.code==='viewer_stopped')return true}
  try{const vs=synth.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return false;const u=new SpeechSynthesisUtterance(t);u.voice=vs.sort((a,b)=>nice(b)-nice(a))[0];u.lang=u.voice.lang;u.rate=rate;synth.speak(u);return true}catch{return false}}
-async function hear(x,short){if(x.own)return hearOwn(x);again=()=>hear(x);const id=LEVELS[x.l].id,c=VOICE[id]?.w[x.w],n=sayN+1;if(c?.length===4){const one=[c[0],c[1],id+'w'];if(await speak(id,short?[one]:[one,c.slice(2),one],.55))return}
+async function hear(x,short){if(x.own)return hearOwn(x);if(year()===1){short=1;showPic(x)}again=()=>hear(x,short);const id=LEVELS[x.l].id,c=VOICE[id]?.w[x.w],n=sayN+1;if(c?.length===4){const one=[c[0],c[1],id+'w'];if(await speak(id,short?[one]:[one,c.slice(2),one],.55))return}
  if(n!==sayN)return;const ok=await say(short?x.w:`${x.w}. ${x.s.replace('___',x.w)} ${x.w}.`);if(n+1!==sayN)return;if(!ok)flash(x.w);note('The voice didn’t load.','Try again')}
+/* Year 1: hear the word, see a picture when there is one, and hear the word again after spelling */
+const picWord=x=>typeof ALIVE!=='undefined'&&!!ALIVE[x.w];
+const showPic=x=>{if(year()!==1||!picWord(x)||!$('host')||!SS.ready)return;SS.yes(x.w)};
+const afterSpell=x=>{if(year()===1)hear(x,1)};
 /* One letter team's sound. VOICE.snd holds real recordings, made by tools/sounds.py. Until one exists the tile still lights up and a note says the sound. */
 const hasSnd=k=>VOICE.snd?.[k]?.length>1,sndClip=k=>[...VOICE.snd[k],'sounds'],SAYS={sh:'shh',ch:'ch',th:'a soft blowing sound',dh:'a buzzing sound',f:'f',k:'k',w:'w',kw:'kw',h:'h',ng:'ng',j:'j',n:'n',r:'r',m:'m'};
 const glow=(els,s=.9)=>{els=[...els];els.forEach(e=>e.classList.add('lit'));setTimeout(()=>els.forEach(e=>e.classList.remove('lit')),s*1000)};
@@ -372,7 +376,11 @@ const saysIt=s=>/^b(lows|uzz)/.test(s)?s:`says <b>${s}</b>`;
 const sndOf=t=>t.say==='kw'?'kw':t.c,tile=(t,k=t.k)=>`<button class="tm t-${t.c} s-${sndOf(t)}" aria-label="${hasSnd(sndOf(t))?`Hear the sound of ${t.k}`:`${t.k}, ${t.say}`}">${k}</button>`;
 const teamSays=x=>x.t.length?`<span class="ts">${x.t.slice(0,2).map(t=>`${tile(t)} ${saysIt(t.say)}`).join(' &nbsp; ')}</span>`:'';
 const gapText=x=>x.own?'Your own word':esc(x.s).replace('___','<b aria-label="gap">_____</b>');
-const sentBox=x=>`<p class="sent" id="sent">${gapText(x)}</p>`;
+const clueLong=x=>(x.s||'').replace('___',x.w).split(/\s+/).filter(Boolean).length>6;
+const sentBox=x=>{if(year()!==1||x.own)return `<p class="sent" id="sent">${gapText(x)}</p>`;
+ if(picWord(x))return `<p class="sent y1" id="sent">Listen, then spell.</p>`;
+ if(clueLong(x))return `<p class="sent y1" id="sent"><b>Listen, then spell.</b><small>${gapText(x)}</small></p>`;
+ return `<p class="sent" id="sent">${gapText(x)}</p>`};
 /* the speaker lives in the top corner of every spelling game */
 const clockIcon='<svg viewBox="0 0 40 40" width="30" aria-hidden="true"><circle cx="20" cy="22" r="13" fill="#fffdf4" stroke="currentColor" stroke-width="3.500"/><path d="M20 14v8l5 4M16 4h8M20 4v5" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const HEAR=`<span class="rt"><button class="clk" aria-label="Clock" aria-pressed="false">${clockIcon}<b id="secs"></b></button><button class="ear" data-do="hear" aria-label="Hear it again"><svg viewBox="0 0 30 30" width="32"><path d="M3 11h6l8-7v22l-8-7H3z" fill="currentColor"/><path d="M21 10q4 5 0 10M24.5 6q7 9 0 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></span>`;
