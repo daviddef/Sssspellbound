@@ -43,7 +43,7 @@ V.sayit=(k,solo)=>{const D=TALK[k],rec=n=>hasSnd(n),W2=w=>WORDS.find(x=>x.w===w)
  const ok=y=>{if(busy)return;SFX.pop();SS.do(any(['proud','stare','bow','peer']));if(!y){near++;if(!solo){const q=R();q.near[st()]=(q.near[st()]||0)+1;q.t=today();save()}}next()};
  act={hear:()=>{if(!busy)play()},yes:()=>ok(1),no:()=>ok(0),said(){said=true;talkB();play()},
   pick(w){if(busy)return;const b=[...$('tb').children].find(q=>q.dataset.do==='pick '+w);if(w===want){busy=true;b.classList.add('ok');SFX.yes();later(next,700);return}
-   b.classList.add('off');b.disabled=true;SFX.tick();$('tk').innerHTML=`<h2>That one is ${esc(w)}. Hear them both.</h2>`;again=play;speak('x',[wc(w),wc(want)],.6)}};
+   b.classList.add('off');b.disabled=true;SFX.tick();$('tk').innerHTML=`<h2>That one is ${esc(w)}. Hear them both.</h2><p>Tap the other word.</p>`;again=play;speak('x',[wc(w),wc(want)],.6)}};
  const end=()=>{const q=R();q.n++;q.t=today();save();hush();SFX.win();confetti(40);head();$('tk').innerHTML=`<h2>${near>1?'That was a great try!':'You said it all!'}</h2><p>${near>1?`Some sounds take a while to grow. Come back to <b>${SAYT(k)}</b> another day.`:`You practised <b>${SAYT(k)}</b>.`}</p>`;$('tb').innerHTML=`<button data-go="talk ${solo}">Another sound</button><button class="go huge" data-go="home">Done</button>`;act={hear(){}};SS.do('dance')};
  TK={want:()=>want,step:()=>st(),busy:()=>busy,n:()=>n};draw()};
 let TK=null;
