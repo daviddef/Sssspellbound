@@ -52,6 +52,6 @@
 .toon .kb button{box-shadow:inset 0 0 0 2px #1b1f2a,inset 0 -5px 0 rgb(0 0 0/.16)}
 .toon .node{box-shadow:inset 0 0 0 3px #1b1f2a,inset 0 -6px 0 rgb(0 0 0/.14),0 4px 0 #1b1f2a!important}
 .toon :is(.home,.stage,.in,#app) .card{box-shadow:0 0 0 3px #1b1f2a}.toon .rep .card,.toon .home .card.wl{box-shadow:inset 0 0 0 3px #1b1f2a,inset 0 -8px 0 rgb(0 0 0/.1),0 5px 0 #1b1f2a}.toon .rep .card{box-shadow:none}
-.toon #map .band{image-rendering:auto}.toon .gm .mk i{background-image:url(img/kt.webp)}.toon #bb,.toon .lnk,.toon button.tm,.toon .days button{box-shadow:none}
+.toon #map .band{image-rendering:auto}.toon .gm .mk i{background-image:url(/__cursor/assets/img/kt.webp)}.toon #bb,.toon .lnk,.toon button.tm,.toon .days button{box-shadow:none}
 @media(orientation:landscape) and (max-height:480px){.toon .home .quad button{padding-bottom:7px}.quad svg{width:44px}.toon .home .wl{padding-bottom:12px}}
 .toon .slots span:not(.f){box-shadow:inset 0 0 0 2.5px #1b1f2a!important}.toon .slots .hot:not(.ok){box-shadow:inset 0 0 0 2.5px #1b1f2a,inset 0 -8px 0 var(--gold)!important}.toon .cw button{box-shadow:inset 0 0 0 1.5px #1b1f2a}.toon .sent{box-shadow:0 0 0 2.5px #1b1f2a}

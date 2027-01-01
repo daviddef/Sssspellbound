@@ -225,7 +225,7 @@ const unpack=d=>new Promise((y,n)=>new(window.OfflineAudioContext||window.webkit
 const files=new Map,banks=new Map,wait=ms=>new Promise(y=>setTimeout(y,ms));
 function bytes(id){let p=files.get(id);if(p)return p;
  if(id.startsWith('me:')){p=clipGet(id.slice(3));files.set(id,p);p.catch(()=>files.delete(id));return p}
- const get=async()=>{const c=new AbortController,t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(`voice/${id}.mp3`,{priority:'high',signal:c.signal});if(!r.ok)throw 0;return await r.arrayBuffer()}finally{clearTimeout(t)}};
+ const get=async()=>{const c=new AbortController,t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(`/__cursor/assets/voice/${id}.mp3`,{priority:'high',signal:c.signal});if(!r.ok)throw 0;return await r.arrayBuffer()}finally{clearTimeout(t)}};
  p=get().catch(()=>wait(600).then(get)).catch(()=>wait(1500).then(get));files.set(id,p);p.catch(()=>{if(files.get(id)===p)files.delete(id)});return p}
 function bank(id){let b=banks.get(id);if(b){banks.delete(id);banks.set(id,b);return b}
  b=bytes(id).then(d=>{files.delete(id);return unpack(d)});
