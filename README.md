@@ -36,7 +36,7 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 | `fonts/` | Andika and Grandstander (Open Font License), Latin letters only |
 | `three.min.js` | three.js r128, MIT licence |
 
-The recorded teaching voice is made with Kokoro 82M (Apache 2.0), British voice `bf_emma`. Sssid's jokes, write-it-down sentences and short reactions use British `bm_fable`, kept lower than the teaching voice. Queen Coco says her marketplace line in `bf_alice`. To use a person's voice instead, replace the files in `voice/` and the times in `voice.js`.
+The recorded teaching voice is made with Kokoro 82M (Apache 2.0), British voice `bf_emma`. Sssid's jokes, write-it-down sentences and short reactions use British `bm_fable`, kept lower than the teaching voice. Queen Coco says her marketplace line in `bf_alice`. Settings can switch the teaching voice to British `bf_isabella`, recorded the same offline way into `voice/alt/` with times in `voice-alt.js`. Sssid, Queen Coco and letter sounds stay on the default recordings. To use a person's voice instead, replace the files in `voice/` and the times in `voice.js`.
 
 The pictures are rendered ahead of time, so a phone only has to show them. To make them again, install `bpy==5.3.1` and Pillow with Python 3.13, then run (about an hour and a half on four cores):
 
@@ -66,7 +66,7 @@ In the monster duel and Today’s 5, a child can choose “Say it, then spell”
 
 Year 1 play prefers a shorter path: hear the word, see the picture or sentence, spell a short word, then hear the word again. Write it down still offers the whole sentence for children who are ready. Play does not send a Year 1 child into full-sentence writing.
 
-Tonight, All words, the teacher’s word list, and sharing the report sit behind the same times-table question as Settings. The map and the level screen show each level’s full title, with the short code and level number kept secondary.
+Tonight, See every word, the teacher’s word list, and sharing the report sit behind the same times-table question as Settings. The map and the level screen show each level’s full title, with the short code and level number kept secondary.
 
 Each child has a school year, set when they are added or under Grown-ups, Settings. Play starts with quick checks of the words from the year before (Years 3 and 4 for a Year 5 child), three levels at a time. A level is skipped when its three words are all right first go, and taught when they are not. The map and word book show the levels from there up to the year after the child's own.
 

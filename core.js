@@ -218,22 +218,28 @@ const eggOn=()=>S.egg>=3||S.hday!==today(),warm=()=>{if(eggOn())S.egg=Math.min(3
 const coins=()=>S.gem-S.spent;
 
 /* sound: recordings in voice/, played through one audio context. voice.js says where each clip starts. */
+const VKEY=KEY+'-voice',HOLD=id=>/^(sfx|jokes|silly|sounds)$/.test(id);
+const altReady=()=>typeof VOICE_ALT==='object'&&VOICE_ALT&&VOICE_ALT.n0;
+const altOn=()=>altReady()&&read(VKEY)==='alt';
+const VP=()=>altOn()?VOICE_ALT:VOICE;
+const teachId=id=>!id||id.startsWith('me:')||id.startsWith('alt/')||HOLD(id)?id:altOn()?'alt/'+id:id;
+function setVoice(k){write(VKEY,k==='alt'&&altReady()?'alt':'emma');files.clear();banks.clear();fxBuf=null}
 let ac;const audio=()=>{if(!ac)try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}ac=new(window.AudioContext||window.webkitAudioContext);const c=ac;c.addEventListener('statechange',()=>{if(c===ac&&c.state==='interrupted')stuck=true})}catch{}return ac};
 /* unpacking a voice file does not need the live context, so that one can be closed at any time */
 const unpack=d=>new Promise((y,n)=>new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100).decodeAudioData(d,y,n));
 /* bytes: a file on its way or waiting. A failed download is tried three times. banks: files ready to play */
 const files=new Map,banks=new Map,wait=ms=>new Promise(y=>setTimeout(y,ms));
-function bytes(id){let p=files.get(id);if(p)return p;
+function bytes(id){id=teachId(id);let p=files.get(id);if(p)return p;
  if(id.startsWith('me:')){p=clipGet(id.slice(3));files.set(id,p);p.catch(()=>files.delete(id));return p}
  const get=async()=>{const c=new AbortController,t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(`/__cursor/assets/voice/${id}.mp3`,{priority:'high',signal:c.signal});if(!r.ok)throw 0;return await r.arrayBuffer()}finally{clearTimeout(t)}};
  p=get().catch(()=>wait(600).then(get)).catch(()=>wait(1500).then(get));files.set(id,p);p.catch(()=>{if(files.get(id)===p)files.delete(id)});return p}
-function bank(id){let b=banks.get(id);if(b){banks.delete(id);banks.set(id,b);return b}
+function bank(id){id=teachId(id);let b=banks.get(id);if(b){banks.delete(id);banks.set(id,b);return b}
  b=bytes(id).then(d=>{files.delete(id);return unpack(d)});
  b.catch(()=>{if(banks.get(id)===b)banks.delete(id)});banks.set(id,b);
  /* word files are small, so more of them stay ready than the long ones */
  const small=k=>/w$/.test(k),old=[...banks.keys()].filter(k=>!/^(sfx|extra|sounds)$/.test(k)&&small(k)===small(id));while(old.length>(small(id)?14:6))banks.delete(old.shift());return b}
 /* fetch the word files a game is about to need, one at a time and in order, so no word has to wait for its voice */
-let aheadN=0;async function ahead(l){const n=++aheadN;for(const id of [...new Set(l.map(x=>x.own?'me:'+x.w:LEVELS[x.l].id+'w'))].slice(0,12)){if(n!==aheadN)return;if(!banks.has(id))try{await bytes(id)}catch{}}}
+let aheadN=0;async function ahead(l){const n=++aheadN;for(const id of [...new Set(l.map(x=>x.own?'me:'+x.w:LEVELS[x.l].id+'w'))].slice(0,12)){if(n!==aheadN)return;if(!banks.has(teachId(id)))try{await bytes(id)}catch{}}}
 /* A phone can leave the sound switched off or frozen, after a call or another app. True once it really runs. */
 let stuck=false;
 async function awake(){if(!audio())return false;const live=async()=>{const c=audio();if(c?.state!=='running')return false;const t=c.currentTime;for(let k=0;k<6;k++){await wait(50);if(c.currentTime>t)return c===ac}return false};
@@ -267,7 +273,7 @@ let TTS=null;if(window.claude?.use)window.claude.use('tts').then(t=>{TTS=t},()=>
 const synth=window.speechSynthesis,nice=v=>(/premium|natural|neural/i.test(v.name+v.voiceURI)?8:/enhanced/i.test(v.name+v.voiceURI)?6:0)+(/en.AU/i.test(v.lang)?3:/en.GB/i.test(v.lang)?2:0)-(/compact|eloquence|espeak/i.test(v.voiceURI)?4:0);
 async function say(t,rate=.85){const n=++sayN;quiet();if(TTS)try{await TTS.speak(t,{language:'en',rate});return true}catch(e){if(n!==sayN||e?.code==='viewer_stopped')return true}
  try{const vs=synth.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return false;const u=new SpeechSynthesisUtterance(t);u.voice=vs.sort((a,b)=>nice(b)-nice(a))[0];u.lang=u.voice.lang;u.rate=rate;synth.speak(u);return true}catch{return false}}
-async function hear(x,short){if(x.own)return hearOwn(x);if(year()===1){short=1;showPic(x)}again=()=>hear(x,short);const id=LEVELS[x.l].id,c=VOICE[id]?.w[x.w],n=sayN+1;if(c?.length===4){const one=[c[0],c[1],id+'w'];if(await speak(id,short?[one]:[one,c.slice(2),one],.55))return}
+async function hear(x,short){if(x.own)return hearOwn(x);if(year()===1){short=1;showPic(x)}again=()=>hear(x,short);const id=LEVELS[x.l].id,c=VP()[id]?.w[x.w],n=sayN+1;if(c?.length===4){const one=[c[0],c[1],id+'w'];if(await speak(id,short?[one]:[one,c.slice(2),one],.55))return}
  if(n!==sayN)return;const ok=await say(short?x.w:`${x.w}. ${x.s.replace('___',x.w)} ${x.w}.`);if(n+1!==sayN)return;if(!ok)flash(x.w);note('The voice didn’t load.','Try again')}
 /* Year 1: hear the word, see a picture when there is one, and hear the word again after spelling */
 const picWord=x=>typeof ALIVE!=='undefined'&&!!ALIVE[x.w];
@@ -279,14 +285,14 @@ const glow=(els,s=.9)=>{els=[...els];els.forEach(e=>e.classList.add('lit'));setT
 async function sound(k,els=()=>[]){again=()=>sound(k,els);if(!hasSnd(k)){glow(els());note(`These letters say: ${SAYS[k]}`);const n=sayN;later(()=>n===sayN&&note(''),2600);return}
  const c=sndClip(k);if(await speak('sounds',[c]))glow(els(),c[1])}
 /* after a mistake in a letter team: its own sound with the tile lit, then the word again */
-async function teamAgain(x,t,els=()=>[]){const id=LEVELS[x.l].id,c=VOICE[id]?.w[x.w],k=sndOf(t);if(!hasSnd(k)||c?.length!==4){glow(els());return hear(x,1)}again=()=>teamAgain(x,t,els);
+async function teamAgain(x,t,els=()=>[]){const id=LEVELS[x.l].id,c=VP()[id]?.w[x.w],k=sndOf(t);if(!hasSnd(k)||c?.length!==4){glow(els());return hear(x,1)}again=()=>teamAgain(x,t,els);
  const s=sndClip(k);if(await speak(id,[s,[c[0],c[1],id+'w']],.35))glow(els(),s[1]);else hear(x,1)}
 /* a tap on any letter team tile, in a game or on a page, plays only that sound */
 document.addEventListener('click',e=>{const b=e.target.closest?.('.slots .tl,button.tm');const k=b&&/ s-(\w+)/.exec(b.className)?.[1];if(!k)return;
  sound(k,()=>{if(b.matches('button'))return [b];const l=[...document.querySelectorAll('.slots>span')];let i=l.indexOf(b);if(i<0)return [];while(i>0&&!l[i].classList.contains('ta'))i--;const o=[l[i]];while(!l[i].classList.contains('tz')&&l[++i])o.push(l[i]);return o})});
-async function tell(i,b){again=()=>tell(i,b);const l=LEVELS[i],n=sayN+1;if(!await speak(l.id,[VOICE[l.id]?.b[b]])&&n===sayN)say(b<3?l.beats[b][1]:l.chant,.86)}
+async function tell(i,b){again=()=>tell(i,b);const l=LEVELS[i],n=sayN+1;if(!await speak(l.id,[VP()[l.id]?.b[b]])&&n===sayN)say(b<3?l.beats[b][1]:l.chant,.86)}
 const CHEER={yes:[0,1,2,3,4,5],no:[6,7,8,9],skip:[10],gold:[11]};
-const cheer=k=>{const c=older()?CHEER[k].filter(j=>![3,4,9].includes(j)):CHEER[k];return speak('extra',[VOICE.extra?.c[c[Math.random()*c.length|0]]],.42,1)};
+const cheer=k=>{const c=older()?CHEER[k].filter(j=>![3,4,9].includes(j)):CHEER[k];return speak('extra',[VP().extra?.c[c[Math.random()*c.length|0]]],.42,1)};
 /* sound effects. The first sound in the file tells how far this browser's decoder shifts it. */
 let fxBuf=null,fxShift=0;const fxLoad=()=>fxBuf||bank('sfx').then(b=>{const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.03)i++;fxShift=Math.min(.08,Math.max(-.08,i/b.sampleRate-VOICE.sfx.on));fxBuf=b},()=>{});
 function fx(k,o={}){const c=VOICE.sfx?.[k];if(!c)return;if(!fxBuf){fxLoad();return}try{clipAt(fxBuf,c,ac.currentTime,{...o,shift:fxShift-.004}).addEventListener('ended',()=>{})}catch{}}
