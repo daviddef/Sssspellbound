@@ -83,7 +83,7 @@ function joinUp(pick){const J=JOIN,here=players().map(p=>({p,s:peek(p.id)})),emp
  M={code:J.code,dev:newDev(),rev:J.rev,h:''};JOIN=null;keepM();sync();go('match','names')}
 const snakePic=o=>SS.ready?SS.pic(o.skin,fitOf(o)):SS.off?hero(o.skin,fitOf(o)):'';
 const kidLine=o=>`${snakePic(o)}<span>Year ${year(o)}<small>${Object.values(o.w||{}).filter(r=>r.n).length} words tried</small></span>`;
-V.match=(m,x)=>{if(!grown)return go('gate');if(!canMatch)return go('parent','set');
+V.match=(m,x)=>{if(!grown)return go('gate','set');if(!canMatch)return go('parent','set');
  if(m==='which'&&JOIN){inMatch('Who is who?',`<h2>Is this the same child?</h2><p>Your other device has ${JOIN.kids.length===1?'one child':JOIN.kids.length+' children'}. Pick the snake that belongs to each child here.</p>${players().map((p,i)=>`<fieldset class="card wh"><legend>${esc(callName(p))}</legend>${JOIN.kids.map(q=>`<label><input type="radio" name="w${i}" value="${q.id}">${kidLine({...blank(),...JOIN.o.saves[q.id]})}</label>`).join('')}<label><input type="radio" name="w${i}" value="new"><span>Not on the other device</span></label></fieldset>`).join('')}${says}<button class="go" data-do="joinup">Join them</button>`);
   act={joinup(){const o={},seen={};for(const[i,p]of players().entries()){const v=document.querySelector(`[name="w${i}"]:checked`)?.value;if(!v)return tellM(`Please choose for ${callName(p)}.`);if(v!=='new'&&seen[v])return tellM('Two children have the same snake. Each child needs their own.');seen[v]=1;o[p.id]=v}
    if(Object.keys(o).length+JOIN.kids.length-Object.values(o).filter(v=>v!=='new').length>6)return tellM('That makes more than six players. Remove one first.');joinUp(o)}};return}

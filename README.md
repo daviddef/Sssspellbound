@@ -62,6 +62,12 @@ Three finished games make Sssid's egg ready, and it hatches into a baby snake to
 
 The clock is off until a child taps it. Running out of time never counts as a mistake.
 
+In the monster duel and Today’s 5, a child can choose “Say it, then spell”. They hear the word, say it out loud, a grown-up or the child taps that they said it, then they spell. There is no microphone and no speech score. Speaking practice does not change the spelling record, golden words, or the report. The screen says it is practice, not a speech check.
+
+Year 1 play prefers a shorter path: hear the word, see the picture or sentence, spell a short word, then hear the word again. Write it down still offers the whole sentence for children who are ready. Play does not send a Year 1 child into full-sentence writing.
+
+Tonight, All words, the teacher’s word list, and sharing the report sit behind the same times-table question as Settings. The map and the level screen show each level’s full title, with the short code and level number kept secondary.
+
 Each child has a school year, set when they are added or under Grown-ups, Settings. Play starts with quick checks of the words from the year before (Years 3 and 4 for a Year 5 child), three levels at a time. A level is skipped when its three words are all right first go, and taught when they are not. The map and word book show the levels from there up to the year after the child's own.
 
 There are 1164 words in 115 levels: 359 in Year 1, 290 in Year 2, 180 in Year 3, 157 in Year 4 and 178 in Year 5. Years 1, 2 and the start of Year 3 follow the family's own plan. The rest are picked to practise the spelling skills that the Australian Curriculum (version 9) sets for Years 3 to 5: prefixes and suffixes, rules for adding endings, homophones, less common letter patterns, plurals and word origins. The Sound Waves scope and sequence helped to place each pattern in a year. The first two years also cover five school lists: Little Learners Love Literacy heart words (stages 1 to 6), Mrs Learning Bee set 4, the InitiaLit tricky words, and the University of Florida (UFLI) heart word cards. `ORDER` in `words.js` sets the order.
