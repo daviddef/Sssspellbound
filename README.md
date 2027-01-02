@@ -13,6 +13,7 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 | `slither.js` | The snake game: Sssid follows the finger and swallows the letters in order |
 | `toot.js` | Sssid's Fart Back: bonk the monkeys that hold the letters, from Monkey Madness |
 | `line.js` | Sssid's One Line: draw one thin line freely on an open board through the letters, without crossing it, from TraceLine! |
+| `dig.js` | Sssid's Big Dig: tunnel to the letters while moles chase, in the spirit of old digging arcade games |
 | `games.js` | Potion, sneeze scramble (drag the letters into order), crossword and the from-memory duel |
 | `screens.js` | Home, map, stories, results, the egg and babies, rewards, and the word tracker, the teacher's words, practice sheet and report for grown-ups |
 | `why.js` | What went wrong in a try, in one line, the page that shows it, and Feed the monsters |
@@ -67,7 +68,7 @@ In the monster duel and Today’s 5, a child can choose “Say it, then spell”
 
 Year 1 play prefers a shorter path: hear the word, see the picture or sentence, spell a short word, then hear the word again. Write it down still offers the whole sentence for children who are ready. Play does not send a Year 1 child into full-sentence writing.
 
-Tonight, See every word, the teacher’s word list, and sharing the report sit behind the same times-table question as Settings. The map and the level screen show each level’s full title, with the short code and level number kept secondary.
+See every word, the teacher’s word list, and sharing the report sit behind the same times-table question as Settings. The map and the level screen show each level’s full title, with the short code and level number kept secondary.
 
 Each child has a school year, set when they are added or under Grown-ups, Settings. Play starts with quick checks of the words from the year before (Years 3 and 4 for a Year 5 child), three levels at a time. A level is skipped when its three words are all right first go, and taught when they are not. The map and word book show the levels from there up to the year after the child's own.
 
