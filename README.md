@@ -80,4 +80,4 @@ Each child has their own save. The first player's save keeps the original storag
 
 ## Playing without internet
 
-On a website, `sw.js` keeps the game on the device. The Home Screen version also fetches every recording (about 25 MB in all). A new version downloads only the files that changed, and takes over at the home screen, never in the middle of a game. On iPhone the Home Screen version does not share progress with Safari, so Settings explains how to move it with a copy. None of this runs inside Claude. To try it on your own computer, open `index.html?offline`.
+On a website, `sw.js` keeps the game on the device. The Home Screen version also fetches every recording (about 25 MB in all). A new version downloads only the files that changed, then takes over and reloads the open game so the new files run. On iPhone the Home Screen version does not share progress with Safari, so Settings explains how to move it with a copy. None of this runs inside Claude. To try it on your own computer, open `index.html?offline`.
