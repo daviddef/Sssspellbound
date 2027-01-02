@@ -15,7 +15,7 @@ const molePic=p=>drawn('dig'+p,96,84,g=>{const el=(x,y,a,b,f,r=0)=>{g.fillStyle=
 /* the toot in this game: a bright cloud that shows up against dark soil */
 const stinkPic=()=>drawn('mstink',96,96,g=>{const B=[[48,50,28],[26,54,17],[70,54,17],[36,32,17],[60,31,16],[47,72,16]];for(const[f,o,a]of[['#4f8a14',4,.9],['#a9e03c',0,.95],['#d8ff86',-9,.8]]){g.globalAlpha=a;g.fillStyle=f;for(const[x,y,r]of B){g.beginPath();g.arc(x-(o<0?3:0),y-(o<0?4:0),r+o,0,7);g.fill()}}});
 let BD=null;
-V.dig=i=>{const k=seen(LEVELS[i].world),fits=x=>x.w===x.w.toLowerCase()&&/^[a-z]+$/.test(x.w)&&x.w.length>1&&unitsOf(x).length<10,list=choose(i,4,fits);ahead(list);world(k);
+V.dig=i=>{const k=seen(LEVELS[i].world),fits=hunts,list=choose(i,4,fits);ahead(list);world(k);
  show(bar('<span id="cnt"></span>','home',HEAR,1)+`<div class="game slith oneline digg"><canvas id="cv" tabindex="0" aria-label="Letters under the ground. Dig with a finger, or steer with the arrow keys. Space makes a toot."></canvas><div class="in"><div class="hd"><div id="sb"></div><div class="slots" id="slots" role="status"></div></div></div><p class="tell pillow" id="tip" role="status"></p><button class="gasb" id="gb" data-do="gas" aria-label="Toot at the moles"><canvas width="112" height="112"></canvas></button></div>`);
  const START='Dig to each letter. Watch out for moles!',cv=$('cv'),area=cv.parentElement,g=cv.getContext('2d'),d=Math.min(2,devicePixelRatio||1),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  $('gb').firstChild.getContext('2d').drawImage(stinkPic(),0,0,112,112);
@@ -43,6 +43,9 @@ V.dig=i=>{const k=seen(LEVELS[i].world),fits=x=>x.w===x.w.toLowerCase()&&/^[a-z]
   const D=LEVELS[i].d,size=Math.min(3,1+(yr>2||D>12?1:0)+(yr>3?1:0)),wrong=wrongUnits(x(),size+1);let rocks=2+(w>600?1:0),gems=4,N=U.length+wrong.length+rocks+gems;const room=()=>Math.sqrt((w-16)*(low-top-50)/N)*.3;
   while(room()<22&&(rocks>1||wrong.length>1||gems)){if(gems>2)gems--;else if(wrong.length>1)wrong.pop();else if(rocks>1)rocks--;else gems--;N--}
   R=Math.max(17,Math.min(33,room()));H=Math.max(34,Math.min(54,R*1.65));floor=Math.round((top+H*.55)/C)*C;const P=shuf(scatter(N,R+10,floor+H*.5+R+12,w-R-10-(h<500?80:0),low-R,R));
+  /* nothing may sit under the toot button in the bottom corner */
+  const cx=w-86-R,cy=h-86-R,near=(q,o)=>Math.min(...P.filter(z=>z!==o).map(z=>Math.hypot(z[0]-q[0],z[1]-q[1])));
+  for(const p of P)if(p[0]>cx&&p[1]>cy){const [q]=[[p[0],cy],[cx,p[1]],[cx,cy]].sort((m,n)=>near(n,p)-near(m,p));p[0]=q[0];p[1]=q[1]}
   /* rocks go in the upper half, so there is somewhere to fall */
   const up=[...P].sort((a,b)=>a[1]-b[1]).slice(0,Math.ceil(P.length*.6));G.rocks=shuf(up).slice(0,rocks).map(p=>{P.splice(P.indexOf(p),1);return{x:p[0],y:p[1],r:R*.92,s:0,rock:1}});
   G.T=[...U,...wrong].map((u,j)=>({u,x:P[j][0],y:P[j][1],r:R}));G.gems=P.slice(G.T.length).map((p,j)=>({x:p[0],y:p[1],c:GEMS[j%5]}));lay();home();
