@@ -4,7 +4,8 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 
 | File | What it holds |
 | --- | --- |
-| `words.js` | The game's name, all words, sentences, rule stories and starting prizes. Never change a level's id, because saved progress uses it. |
+| `words.js` | The game's name, all spelling words, sentences, rule stories and starting prizes. Never change a level's id, because saved progress uses it. |
+| `speech.js` | Speech targets for sh, ch and the two th sounds, kept apart from the spelling book. The mouth tips have not been checked by a speech pathologist. |
 | `core.js` | Saving, players, word records, sound, the keyboard and moving between screens |
 | `arcade.js` | The three side games (Sky Slither, Gem Rain, Wall Whacker) and the games page |
 | `sync.js` | Match my devices: locks the progress and keeps it the same on two devices |
@@ -20,7 +21,7 @@ A spelling game for children in Years 1 to 5. Plain JavaScript with no build ste
 | `mine.js` | A grown-up's own school words, with recordings of their voice kept on the device |
 | `sleuth.js` | Word detective (build words from parts) and Find the mistake, for older children |
 | `prizes.js` | Real rewards a grown-up sets, the three ways to win one, and the ticket |
-| `talk.js` | Say it with Sssid: sound practice for sh, ch and both th sounds. Real recordings only, packed by `tools/sounds.py` |
+| `talk.js` | Say it with Sssid, and Sssid's hidden board: sound practice for sh, ch and both th sounds. Real sound recordings only, packed by `tools/sounds.py`. A missing sound is said by a grown-up, never by a computer voice. |
 | `snake3d.js` | Sssid, his skins, hats and reactions, his eggs and the babies |
 | `alive.js` | Words that come alive: which words have a little 3D scene, and the scenes. To add a word, put it in the list beside a scene |
 | `outfits.js` | The ten whole outfits: clothes, 3D pieces, how each one moves while he waits, and its own big move. Names, prices and the word families that win three of them are in `FITS.out`, `OUTACT` and `FAMILY` in `art.js` |
