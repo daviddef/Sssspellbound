@@ -46,7 +46,7 @@
 .toon button:active:not(:disabled){box-shadow:inset 0 0 0 3px #1b1f2a,inset 0 4px 0 rgb(0 0 0/.14)}
 .toon button.go,.toon .home .five{background-image:linear-gradient(rgb(255 255 255/.3),rgb(255 255 255/.3));background-size:calc(100% - 26px) 26%;background-position:50% 9px;background-repeat:no-repeat;background-origin:border-box}
 .toon button.go{background-color:#ff2f74;text-shadow:0 2px 0 rgb(0 0 0/.35)}.toon .home #play{background-color:#ff2f74;-webkit-text-stroke:7px #1b1f2a;paint-order:stroke;text-shadow:0 4px 0 #1b1f2a}
-.toon .quad button:nth-child(1){background:#ffd98a}.toon .quad button:nth-child(2){background:#9fe3ff}.toon .quad button:nth-child(3){background:#c9f08a}.toon .home .quad button{padding-bottom:12px}.quad svg{width:min(78%,92px);height:auto;aspect-ratio:118/112}
+.toon .quad button:nth-child(1){background:#dccbff}.toon .quad button:nth-child(2){background:#ffd98a}.toon .quad button:nth-child(3){background:#9fe3ff}.toon .quad button:nth-child(4){background:#c9f08a}.toon .home .quad button{padding-bottom:12px}.quad svg{width:min(78%,92px);height:auto;aspect-ratio:118/112}
 .toon .home .wl{padding-bottom:18px}.toon .meter{box-shadow:inset 0 0 0 3px #1b1f2a;padding:3px}.toon .meter i{border-radius:99px}
 .toon .bar button:not(.on):not(.lk2),.toon .tabs button,.toon .wares button{box-shadow:inset 0 0 0 2.5px #1b1f2a,inset 0 -4px 0 rgb(0 0 0/.13)}
 .toon .kb button{box-shadow:inset 0 0 0 2px #1b1f2a,inset 0 -5px 0 rgb(0 0 0/.16)}
