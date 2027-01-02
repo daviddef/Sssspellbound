@@ -1,4 +1,4 @@
-"""Render the four pictures on the main screen: letter blocks, a coiled snake, a treasure chest and a clipboard.  pip install bpy pillow
+"""Render the pictures on the main screen: letter blocks, a coiled snake, a treasure chest, a clipboard and a game controller (kept inside toon.js).  pip install bpy pillow
 usage: python tools/icons.py OUT_DIR SIZE SAMPLES [index ...]   (img/i0.webp and so on)"""
 import bpy, math, sys, os
 from mathutils import Vector
@@ -39,9 +39,18 @@ def clipboard():
     L.append(tube('tick', [(-.56, -.18, .42), (-.4, -.18, .24), (-.06, -.18, .7)], [.065, .07, .06], mat('tk', '#e5285f', .3, 0, .4), 14, 12))
     for o in L: o.parent = e
     e.location = (0, 0, 1.12); e.rotation_euler = (-.1, 0, .22)
-ALL = [words, snake, chest, clipboard]
+def pad():
+    b = mat('b', '#7a5be0', .3, .08, .6); k = mat('k', '#2b2150', .4, .05, .4); e = bpy.data.objects.new('e', None); bpy.context.collection.objects.link(e); L = [box((0, 0, 0), (1.7, .55, .95), b, .26)]
+    for s in (-1, 1): L.append(ball('grip', (s*.84, 0, -.26), (.46, .32, .68), b, 48, (0, -s*.34, 0)))
+    for z in ((.52, .17), (.17, .52)): L.append(box((-.62, -.33, .08), (z[0], .16, z[1]), k, .04))
+    for x, z, c in ((.62, .3, '#ffc21f'), (.62, -.14, '#2fa84f'), (.4, .08, '#1fb6e8'), (.84, .08, '#e5285f')): L.append(ball('bt', (x, -.34, z), (.13, .1, .13), mat(c, c, .2, .05, .7), 32))
+    for s in (-1, 1): L.append(ball('eye', (s*.13, -.3, .12), (.1, .05, .13), k, 24))
+    L.append(tube('sm', [(-.16, -.33, -.12), (0, -.34, -.2), (.16, -.33, -.12)], [.03]*3, k, 12))
+    for o in L: o.parent = e
+    e.location = (0, 0, 1.05); e.rotation_euler = (-.25, -.12, .12)
+ALL = [words, snake, chest, clipboard, pad]
 if __name__ == '__main__':
     os.makedirs(K.OUT, exist_ok=True)
-    for i in K.IDS or range(4):
-        K.scene(.34); sc = bpy.context.scene; sc.render.resolution_x = sc.render.resolution_y = K.SIZE; sc.camera.data.ortho_scale = [2.5, 2.7, 3, 2.7][i]; sc.camera.location.z += [.02, .15, .15, .12][i]
+    for i in K.IDS or range(5):
+        K.scene(.34); sc = bpy.context.scene; sc.render.resolution_x = sc.render.resolution_y = K.SIZE; sc.camera.data.ortho_scale = [2.5, 2.7, 3, 2.7, 2.9][i]; sc.camera.location.z += [.02, .15, .15, .12, .05][i]
         ALL[i](); sc.render.filepath = f'{K.OUT}/i{i}.png'; bpy.ops.render.render(write_still=True); print('done', i, flush=True)
