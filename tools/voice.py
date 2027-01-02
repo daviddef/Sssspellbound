@@ -95,7 +95,7 @@ SAY={'z0/0':"In walked and jumped, E D sounds like a T. But you still write E D!
 'v14/2':"Who sits in parliament? Liam does! {pˈɑː}, Liam, {mˈənt}.",'v15/2':"Conscience has science inside it. {kˈɒn}, science. Conscious keeps the S C I too."}
 LV_JOKES=json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(JOKES))')"],cwd=ROOT))
 # The silly lines of Say it with Sssid. Single sounds are never made here: they are real recordings, see tools/sounds.py.
-LINES={k:re.sub(r'[\[\]]','',t) for k,t in json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('words.js','utf8')+';console.log(JSON.stringify(Object.fromEntries(Object.entries(TALK).map(([k,d])=>[k,d.line]))))')"],cwd=ROOT)).items()}
+LINES={k:re.sub(r'[\[\]]','',t) for k,t in json.loads(subprocess.check_output(['node','-e',"eval(require('fs').readFileSync('speech.js','utf8')+';console.log(JSON.stringify(Object.fromEntries(Object.entries(SPEECH).map(([k,d])=>[k,d.line]))))')"],cwd=ROOT)).items()}
 # What went wrong in a try, from LINES_WHY in why.js
 WHYS=json.loads(subprocess.check_output(['node','-e',"const s=require('fs').readFileSync('why.js','utf8');eval('var L='+/const LINES_WHY=(\\{[^}]*\\})/.exec(s)[1]);console.log(JSON.stringify(L).replace(/\u2019/g,String.fromCharCode(39)))"],cwd=ROOT))
 CASES=json.loads(subprocess.check_output(['node','-e',"const s=require('fs').readFileSync('sleuth.js','utf8'),a=s.indexOf('const CASES='),b=s.indexOf('/* parts that go in front');eval(s.slice(a,b).replace('const CASES','var CASES'));console.log(JSON.stringify(CASES))"],cwd=ROOT))
