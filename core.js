@@ -148,7 +148,11 @@ const unlocked=i=>S.all||open(i)||i===nowLevel()||!!(lvl(i).chk||lvl(i).story)||
 const beaten=()=>LEVELS.filter(l=>open(l.i)).length;
 /* The one Play button: old words first, then the next step of the next level. */
 /* The puzzle changes from level to level. The scramble comes up most from Year 2 on, where words are longer. */
-const canPlay=(g,i)=>{const w=LEVELS[i].w.map(x=>x.w);return g==='jumble'?w.filter(x=>x.length>2).length>4:g==='feed'?!!feedPick():g==='case'?year()>3:g==='write'?lineFor(i).length>2:g==='slip'?year()>2&&LEVELS[i].w.filter(slipFit).length>3:g==='cross'?w.filter(x=>x.length>1&&x===x.toLowerCase()).length>4:true};
+/* words the letter-hunting games can use: no capitals, no apostrophes and not too long */
+const hunts=x=>x.w===x.w.toLowerCase()&&/^[a-z]+$/.test(x.w)&&x.w.length>1&&unitsOf(x).length<10;
+/* the child's own level for a game picked from the Games page, or the closest level before it that suits the game */
+const levelFor=g=>{const n=nowLevel();for(let i=n;i>=0;i--)if(canPlay(g,i))return i;return Math.max(0,LEVELS.findIndex(l=>canPlay(g,l.i)))};
+const canPlay=(g,i)=>{const w=LEVELS[i].w.map(x=>x.w);return g==='jumble'?w.filter(x=>x.length>2).length>4:['toot','line','dig'].includes(g)?LEVELS[i].w.filter(hunts).length>3:g==='feed'?!!feedPick():g==='case'?year()>3:g==='write'?lineFor(i).length>2:g==='slip'?year()>2&&LEVELS[i].w.filter(slipFit).length>3:g==='cross'?w.filter(x=>x.length>1&&x===x.toLowerCase()).length>4:true};
 const puzzle=i=>{const g=LEVELS[i].g===1?['potion','cross','jumble'][i%3]:i%2?'jumble':i%4?'cross':'potion';return canPlay(g,i)?g:'potion'};
 /* where a word is up to: gold, ok (right last time), needs (wrong last time) or none (not tested) */
 const status=w=>{const r=S.w[w];if(!r||!(r.b||r.m))return 'none';if(r.g)return 'gold';return !r.b||(r.k==null?r.x?.at(-1)?.[0]===r.t:!r.k)?'needs':'ok'};
